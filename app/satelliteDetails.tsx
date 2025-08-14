@@ -32,7 +32,7 @@ export default function SatelliteDetails() {
         const positionAndVelocity = satellite.propagate(satrec, now);
         const gmst = satellite.gstime(now);
 
-        if (!positionAndVelocity.position || !positionAndVelocity.velocity) {
+        if (!positionAndVelocity ||!positionAndVelocity.position || !positionAndVelocity.velocity) {
           setSatelliteData({ ...sat, error: 'Could not compute position' });
           return;
         }

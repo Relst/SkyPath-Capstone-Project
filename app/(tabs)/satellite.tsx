@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, FlatList, TouchableOpacity, Button } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { queryAndSaveSatellites } from '../..//services/ApiQuery'; // adjust path if needed
+import { queryAndSaveSatellites } from '../..//services/ApiQuery';
 
 export default function SatelliteList() {
   const [satellites, setSatellites] = useState<any[]>([]);
@@ -16,7 +16,9 @@ export default function SatelliteList() {
       const keys = await AsyncStorage.getAllKeys();
       const satKeys = keys.filter(k => k.startsWith('satellite:'));
       const satData = await AsyncStorage.multiGet(satKeys);
-      const sats = satData.map(([_, value]) => JSON.parse(value));
+      const sats = satData.map(([_, value]) => value ? JSON.parse(value) : null)
+          .filter(sat => sat !== null);
+
       setSatellites(sats);
     } catch (err) {
       console.error('Error loading satellites:', err);
