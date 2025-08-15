@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "temp-structure",
-    "slug": "temp-structure",
+    "name": "SkyPath",
+    "slug": "skypath",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tempstructure",
+    "scheme": "skypath",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
