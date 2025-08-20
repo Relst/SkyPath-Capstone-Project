@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams } from 'expo-router';
 import * as satellite from 'satellite.js';
+import { querySatelliteById } from '@/services/dbService';
 
 export default function SatelliteDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [satelliteData, setSatelliteData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // Example: observer location (Auckland, NZ)
+  // Observer location (Auckland, NZ)
   const OBSERVER_LAT = 36.9060;
   const OBSERVER_LON = 174.7771;
   const OBSERVER_ALT = 0.02; // km
@@ -18,38 +18,52 @@ export default function SatelliteDetails() {
     let interval: ReturnType<typeof setInterval>;
 
     async function fetchAndTrackSatellite() {
-      const data = await AsyncStorage.getItem(`satellite:${id}`);
-      if (!data) {
-        setSatelliteData(null);
+      const noradId = parseInt(id, 10);
+      if (isNaN(noradId)) {
+        setSatelliteData({ error: 'Invalid satellite ID' });
         setLoading(false);
         return;
       }
-      const sat = JSON.parse(data);
-      const satrec = satellite.twoline2satrec(sat.line1, sat.line2);
 
-      interval = setInterval(() => {
-        const now = new Date();
-        const positionAndVelocity = satellite.propagate(satrec, now);
-        const gmst = satellite.gstime(now);
-
-        if (!positionAndVelocity ||!positionAndVelocity.position || !positionAndVelocity.velocity) {
-          setSatelliteData({ ...sat, error: 'Could not compute position' });
+      try {
+        const sat = await querySatelliteById(noradId);
+        if (!sat) {
+          setSatelliteData({ error: 'Satellite not found in DB' });
+          setLoading(false);
           return;
         }
 
-        const geodetic = satellite.eciToGeodetic(positionAndVelocity.position, gmst);
+        const satrec = satellite.twoline2satrec(sat.tle1, sat.tle2);
 
-        setSatelliteData({
-          ...sat,
-          position: positionAndVelocity.position,
-          velocity: positionAndVelocity.velocity,
-          latitude: satellite.degreesLat(geodetic.latitude),
-          longitude: satellite.degreesLong(geodetic.longitude),
-          altitude: geodetic.height, // km
-          timestamp: now,
-        });
+        interval = setInterval(() => {
+          const now = new Date();
+          const positionAndVelocity = satellite.propagate(satrec, now);
+          const gmst = satellite.gstime(now);
+
+          if (!positionAndVelocity || !positionAndVelocity.position || !positionAndVelocity.velocity) {
+            setSatelliteData({ ...sat, error: 'Could not compute position' });
+            return;
+          }
+
+          const geodetic = satellite.eciToGeodetic(positionAndVelocity.position, gmst);
+
+          setSatelliteData({
+            ...sat,
+            position: positionAndVelocity.position,
+            velocity: positionAndVelocity.velocity,
+            latitude: satellite.degreesLat(geodetic.latitude),
+            longitude: satellite.degreesLong(geodetic.longitude),
+            altitude: geodetic.height, // km
+            timestamp: now,
+          });
+
+          setLoading(false);
+        }, 1000); // update every 1 second
+      } catch (err) {
+        console.error('Error fetching satellite:', err);
+        setSatelliteData({ error: 'Error fetching satellite data' });
         setLoading(false);
-      }, 1000); // update every 1 second
+      }
     }
 
     fetchAndTrackSatellite();
@@ -87,7 +101,7 @@ export default function SatelliteDetails() {
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>NORAD ID:</Text>
-        <Text style={styles.value}>{satelliteData.id}</Text>
+        <Text style={styles.value}>{satelliteData.noradId}</Text>
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Latitude:</Text>

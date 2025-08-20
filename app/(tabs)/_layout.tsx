@@ -1,8 +1,10 @@
 import { Tabs } from 'expo-router';
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import { Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {queryAndSaveSatellites} from '../../services/ApiQuery';
+import { Stack } from "expo-router";
+import { initApp } from '@/services/initService';
+
+
 
 
 import { HapticTab } from '@/components/HapticTab';
@@ -13,33 +15,14 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
-    async function initSatellites() {
-      try {
-        const keys = await AsyncStorage.getAllKeys();
-        const satKeys = keys.filter(k => k.startsWith('satellite:'));
-        if (satKeys.length === 0) {
-          console.log('No satellites found in storage, fetching from Celestrak...');
-          await queryAndSaveSatellites();
-        } else {
-          console.log('Satellites already stored, skipping fetch.');
-          const satData = await AsyncStorage.multiGet(satKeys);
-
-        satData.forEach(([key, value]) => {
-          if (value) {
-            const sat = JSON.parse(value);
-            console.log(`ID: ${sat.id}, Name: ${sat.name}`);
-            console.log(`Line1: ${sat.line1}`);
-            console.log(`Line2: ${sat.line2}`);
-          }
-        });
-
-        }
-      } catch (err) {
-        console.error('Error initializing satellites:', err);
-      }
-    }
-    initSatellites();
+    const bootstrap = async () => {
+      await initApp();
+      setReady(true);
+    };
+    bootstrap();
   }, []);
 
 
@@ -79,6 +62,14 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="laser.burst" color={color} />,
         }}
       />
+        <Tabs.Screen
+        name="CelestrakView"
+        options={{
+          title: 'CelestrakView',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="point.3.connected.trianglepath.dotted" color={color} />,
+        }}
+      />
+
     </Tabs>
   );
 }
