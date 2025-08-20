@@ -1,0 +1,9 @@
+{
+  "querySatellites": [
+    { "name": "FLYING LAPTOP", "id": "40967" },
+    { "name": "ISS (ZARYA)", "id": "25544" },
+    { "name": "QUBE", "id": "60476" },
+    { "name": "CUBEL", "id": "47448" },
+    { "name": "AJISAI (EGS)", "id": "22576" }
+  ]
+}
