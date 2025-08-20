@@ -65,6 +65,21 @@ export async function fetchSatellitesById(noradIds: number[]): Promise<{ name: s
   return satellites;
 }
 
+
+function formatLocalUTCStyle(date: Date | number) {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZoneName: 'short', // shows GMT+12, PDT, etc.
+  }).format(new Date(date));
+}
+
 /**
  * Refresh satellites in database based on query list
  */
@@ -73,7 +88,7 @@ export async function refreshSatellitesIfNeeded(querySatellites: number[] | 'ALL
 
   const now = Date.now();
   const threshold = now - UPDATE_THRESHOLD_MS;
-  console.log('Update threshold:', new Date(threshold).toUTCString());
+  console.log('Update threshold:', formatLocalUTCStyle(threshold));
 
   const isAll = (querySatellites === 'ALL');
 
@@ -83,11 +98,11 @@ export async function refreshSatellitesIfNeeded(querySatellites: number[] | 'ALL
   const shouldUpdate = oldestUpdateTime < threshold;
 
   console.log(
-    'Oldest satellite timestamp:',
-    new Date(oldestUpdateTime).toUTCString(),
-    'Should update?',
-    shouldUpdate
-  );
+  'Oldest satellite timestamp:',
+  formatLocalUTCStyle(oldestUpdateTime),
+  'Should update?',
+  shouldUpdate
+);
 
   if (shouldUpdate || force) {
     (await isAll) ? updateSimultaneous(fetchAllSatellites) : updateSimultaneous(fetchSatellitesById, querySatellites)
