@@ -47,26 +47,30 @@ export default function HomeScreen() {
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />
       </View>
       {/* Satellites section - Horizontal scrolling*/}
-      <Text style={styles.sectionTitle}>Satellites</Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.satelliteRow}
-      >
-        {/* Makes each satellite a clickable link*/}
-        {satellites.map((sat, idx) => (
-          <TouchableOpacity
-            key={idx} //unique key for each item
-            style={styles.satelliteBox}
-            onPress={() => navigation.navigate(sat.link)} //Replace with actual link
-          >
-            <View style={styles.satelliteIcon} />
-            {/* Placeholder for satellite clickable box*/}
-            <Text style={styles.satelliteName}>{sat.name}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-</View>
+      <View>
+        <Text style={styles.sectionTitle}>Satellites</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.satelliteRow}
+          // contentContainerStyle: set styles inside scrollview component
+          // might be useful for padding stuff later on
+          // contentContainerStyle={styles.satelliteRowContent}
+        >
+          {/* Makes each satellite a clickable link*/}
+          {satellites.map((sat, idx) => (
+            <TouchableOpacity
+              key={idx} //unique key for each item
+              style={styles.satelliteBox}
+              onPress={() => navigation.navigate(sat.link)} //Replace with actual link
+            >
+              <View style={styles.satelliteIcon} />
+              {/* Placeholder for satellite clickable box*/}
+              <Text style={styles.satelliteName}>{sat.name}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
 
       <View>
         <Text style={{ color: "white" }}>
