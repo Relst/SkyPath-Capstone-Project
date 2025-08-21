@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useRouter } from "expo-router";
 import {
   ScrollView,
   StyleSheet,
@@ -21,7 +21,7 @@ const satellites = [
 //creates a new page
 export default function HomeScreen() {
   //creates a React component 'HomeScreen'
-  const navigation = useNavigation(); //gets navigation object for changing screens
+  const router = useRouter(); //gets navigation object for changing screens
 
   return (
     <View style={styles.container}>
@@ -62,7 +62,7 @@ export default function HomeScreen() {
             <TouchableOpacity
               key={idx} //unique key for each item
               style={styles.satelliteBox}
-              onPress={() => navigation.navigate(sat.link)} //Replace with actual link
+              onPress={() => router.push(sat.link)} //Replace with actual link
             >
               <View style={styles.satelliteIcon} />
               {/* Placeholder for satellite clickable box*/}
