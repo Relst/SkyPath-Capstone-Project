@@ -47,7 +47,7 @@ export default function HomeScreen() {
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />
       </View>
       {/* Satellites section - Horizontal scrolling*/}
-      <View>
+      <View style={styles.satellitesList}>
         <Text style={styles.sectionTitle}>Satellites</Text>
         <ScrollView
           horizontal
@@ -130,6 +130,11 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginTop: 10,
     marginBottom: 8,
+  },
+
+  // subject to change
+  satellitesList: {
+    marginBottom: 10,
   },
 
   satelliteRow: {
