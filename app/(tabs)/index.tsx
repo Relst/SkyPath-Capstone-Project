@@ -25,7 +25,6 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      {" "}
       {/*UI Structure*/}
       <View style={styles.header}>
         {/* Change to SkyPath logo */}
@@ -61,7 +60,7 @@ export default function HomeScreen() {
             style={styles.satelliteBox}
             onPress={() => navigation.navigate(sat.link)} //Replace with actual link
           >
-            <View style={styles.satelliteIcon} />{" "}
+            <View style={styles.satelliteIcon} />
             {/* Placeholder for satellite clickable box*/}
             <Text style={styles.satelliteName}>{sat.name}</Text>
           </TouchableOpacity>
