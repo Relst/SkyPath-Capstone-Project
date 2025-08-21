@@ -133,6 +133,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
+  // satelliteRowContent: {
+  //   alignItems: "flex-start",
+  // },
+
   satelliteBox: {
     alignItems: "center",
     marginRight: 16,
