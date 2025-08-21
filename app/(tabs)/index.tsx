@@ -66,6 +66,19 @@ export default function HomeScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
+</View>
+
+      <View>
+        <Text style={{ color: "white" }}>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. In in justo
+          metus. Vestibulum id purus non nibh feugiat accumsan et vel lorem.
+          Integer ipsum metus, pulvinar in varius quis, lobortis eu augue.
+          Nullam facilisis commodo justo, suscipit fermentum ante lobortis
+          efficitur. Integer lacinia vestibulum erat sed lobortis. Suspendisse
+          in ornare tortor. Donec nisi lorem, molestie finibus finibus vel,
+          commodo vel magna.
+        </Text>
+      </View>
     </View>
   );
 }
