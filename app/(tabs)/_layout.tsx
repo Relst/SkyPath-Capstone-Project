@@ -19,8 +19,10 @@ export default function TabLayout() {
 
   useEffect(() => {
     const bootstrap = async () => {
-      await initApp();
+
+        await initApp();
       setReady(true);
+
     };
     bootstrap();
   }, []);

@@ -9,10 +9,6 @@ export default function SatelliteDetails() {
   const [satelliteData, setSatelliteData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // Observer location (Auckland, NZ)
-  const OBSERVER_LAT = 36.9060;
-  const OBSERVER_LON = 174.7771;
-  const OBSERVER_ALT = 0.02; // km
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -47,6 +43,14 @@ export default function SatelliteDetails() {
 
           const geodetic = satellite.eciToGeodetic(positionAndVelocity.position, gmst);
 
+          const observerGd = {
+            latitude: satellite.degreesToRadians(-37.0308),
+            longitude: satellite.degreesToRadians(174.9613422),
+            height: 0 // Observer's height in km
+          }
+          const positionEcf = satellite.eciToEcf(positionAndVelocity.position, gmst);
+          const lookAngles = satellite.ecfToLookAngles(observerGd, positionEcf)
+
           setSatelliteData({
             ...sat,
             position: positionAndVelocity.position,
@@ -55,6 +59,8 @@ export default function SatelliteDetails() {
             longitude: satellite.degreesLong(geodetic.longitude),
             altitude: geodetic.height, // km
             timestamp: now,
+            azimuth: satellite.radiansToDegrees(lookAngles.azimuth),
+            elevation : satellite.radiansToDegrees(lookAngles.elevation),
           });
 
           setLoading(false);
@@ -120,6 +126,14 @@ export default function SatelliteDetails() {
         <Text style={styles.value}>
           X: {satelliteData.velocity.x.toFixed(2)} km/s, Y: {satelliteData.velocity.y.toFixed(2)} km/s, Z: {satelliteData.velocity.z.toFixed(2)} km/s
         </Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Azimuth:</Text>
+        <Text style={styles.value}>{satelliteData.azimuth.toFixed(2)}°</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Elevation:</Text>
+        <Text style={styles.value}>{satelliteData.elevation.toFixed(2)}°</Text>
       </View>
     </ScrollView>
   );
