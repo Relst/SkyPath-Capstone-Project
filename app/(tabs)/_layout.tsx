@@ -64,14 +64,6 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="laser.burst" color={color} />,
         }}
       />
-        <Tabs.Screen
-        name="CelestrakView"
-        options={{
-          title: 'CelestrakView',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="point.3.connected.trianglepath.dotted" color={color} />,
-        }}
-      />
-
     </Tabs>
   );
 }
