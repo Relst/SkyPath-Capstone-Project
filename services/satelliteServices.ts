@@ -135,7 +135,7 @@ export async function updateSimultaneous(
 
   console.log(`Fetched ${satellites.length} satellites. Inserting into DB...`);
 
-  await insertSatellitesSimultaneously(satellites, now);
+  await insertSatellitesSimultaneously(satellites);
 
   console.log('All satellites inserted/updated successfully at', new Date(now).toUTCString());
 }

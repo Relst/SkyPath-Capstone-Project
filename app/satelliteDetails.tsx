@@ -1,150 +1,137 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { ScrollView, ActivityIndicator, Text, View, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import * as satellite from 'satellite.js';
-import { querySatelliteById } from '@/services/dbService';
+import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
+import { SatelliteInfo } from '@/components/SatelliteInfo';
+import { SatellitePasses } from '@/components/SatellitePasses';
+import { SatellitePassViewField } from '@/components/SatellitePassViewField';
+import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
+import { useEffect, useState } from 'react';
+import { SatellitePass } from '@/types/satellite';
+import { getSettings } from '@/services/utils';
+import { Picker } from '@react-native-picker/picker';
 
 export default function SatelliteDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [satelliteData, setSatelliteData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const noradId = parseInt(id, 10);
+  const { satelliteData, loading } = useSatelliteTracking(noradId);
 
+  const [passes, setPasses] = useState<SatellitePass[]>([]);
+  const [calculating, setCalculating] = useState(false);
+  const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
+  const minElevation = 10;
 
+  // Load satellite passes
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-
-    async function fetchAndTrackSatellite() {
-      const noradId = parseInt(id, 10);
-      if (isNaN(noradId)) {
-        setSatelliteData({ error: 'Invalid satellite ID' });
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const sat = await querySatelliteById(noradId);
-        if (!sat) {
-          setSatelliteData({ error: 'Satellite not found in DB' });
-          setLoading(false);
-          return;
-        }
-
-        const satrec = satellite.twoline2satrec(sat.tle1, sat.tle2);
-
-        interval = setInterval(() => {
-          const now = new Date();
-          const positionAndVelocity = satellite.propagate(satrec, now);
-          const gmst = satellite.gstime(now);
-
-          if (!positionAndVelocity || !positionAndVelocity.position || !positionAndVelocity.velocity) {
-            setSatelliteData({ ...sat, error: 'Could not compute position' });
-            return;
-          }
-
-          const geodetic = satellite.eciToGeodetic(positionAndVelocity.position, gmst);
-
-          const observerGd = {
-            latitude: satellite.degreesToRadians(-37.0308),
-            longitude: satellite.degreesToRadians(174.9613422),
-            height: 0 // Observer's height in km
-          }
-          const positionEcf = satellite.eciToEcf(positionAndVelocity.position, gmst);
-          const lookAngles = satellite.ecfToLookAngles(observerGd, positionEcf)
-
-          setSatelliteData({
-            ...sat,
-            position: positionAndVelocity.position,
-            velocity: positionAndVelocity.velocity,
-            latitude: satellite.degreesLat(geodetic.latitude),
-            longitude: satellite.degreesLong(geodetic.longitude),
-            altitude: geodetic.height, // km
-            timestamp: now,
-            azimuth: satellite.radiansToDegrees(lookAngles.azimuth),
-            elevation : satellite.radiansToDegrees(lookAngles.elevation),
-          });
-
-          setLoading(false);
-        }, 1000); // update every 1 second
-      } catch (err) {
-        console.error('Error fetching satellite:', err);
-        setSatelliteData({ error: 'Error fetching satellite data' });
-        setLoading(false);
-      }
+    async function loadPasses() {
+      setCalculating(true);
+      const daysLookAhead = (await getSettings()).DaysToLookAhead;
+      const computed = await computeSatellitePassesForSatellite(noradId, minElevation, daysLookAhead);
+      setPasses(computed);
+      if (computed.length > 0) setViewingPassId(1); // auto-select first pass
+      setCalculating(false);
     }
+    loadPasses();
+  }, [noradId]);
 
-    fetchAndTrackSatellite();
+  if (loading) return <ActivityIndicator style={{ flex: 1 }} size="large" />;
+  if (!satelliteData?.name) return <Text style={{ flex: 1 }}>Satellite not found</Text>;
 
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [id]);
-
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
-  if (!satelliteData) {
-    return (
-      <View style={styles.center}>
-        <Text>Satellite not found</Text>
-      </View>
-    );
-  }
+  const currentPass = passes[viewingPassId - 1]; // 1-indexed
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>{satelliteData.name}</Text>
+    <ScrollView style={{ flex: 1, padding: 16 }}>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 16 }}>
+        {satelliteData.name}
+      </Text>
 
-      {satelliteData.error && <Text style={styles.error}>{satelliteData.error}</Text>}
+      {/* Render SatellitePassViewField only if current pass and TLE exist */}
+      {currentPass && satelliteData && (
+        <View style={{ marginTop: 16 }}>
+          <SatellitePassViewField
+            ViewingPassId={viewingPassId}
+            start={new Date(currentPass.aos)}
+            end={new Date(currentPass.los)}
+            tle1={satelliteData.tle1}
+            tle2={satelliteData.tle2}
+            resolution={20}
+          />
+        </View>
+      )}
 
-      <View style={styles.row}>
-        <Text style={styles.label}>Timestamp:</Text>
-        <Text style={styles.value}>{satelliteData.timestamp.toLocaleTimeString()}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>NORAD ID:</Text>
-        <Text style={styles.value}>{satelliteData.noradId}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>Latitude:</Text>
-        <Text style={styles.value}>{satelliteData.latitude.toFixed(4)}°</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>Longitude:</Text>
-        <Text style={styles.value}>{satelliteData.longitude.toFixed(4)}°</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>Altitude:</Text>
-        <Text style={styles.value}>{satelliteData.altitude.toFixed(2)} km</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>Velocity (ECI):</Text>
-        <Text style={styles.value}>
-          X: {satelliteData.velocity.x.toFixed(2)} km/s, Y: {satelliteData.velocity.y.toFixed(2)} km/s, Z: {satelliteData.velocity.z.toFixed(2)} km/s
-        </Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>Azimuth:</Text>
-        <Text style={styles.value}>{satelliteData.azimuth.toFixed(2)}°</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>Elevation:</Text>
-        <Text style={styles.value}>{satelliteData.elevation.toFixed(2)}°</Text>
-      </View>
+      {/* Pass navigation */}
+      {passes.length > 0 && (
+        <View style={{ alignItems: "center", marginVertical: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
+            <TouchableOpacity
+              disabled={viewingPassId <= 1}
+              onPress={() => setViewingPassId(viewingPassId - 1)}
+              style={{
+                padding: 8,
+                marginHorizontal: 12,
+                borderRadius: 6,
+                backgroundColor: viewingPassId > 1 ? "blue" : "lightgray",
+              }}
+            >
+              <Text style={{ color: "white" }}>◀ Prev</Text>
+            </TouchableOpacity>
+
+            <Text style={{ fontSize: 16 }}>
+              {`Pass ${viewingPassId} of ${passes.length}`}
+            </Text>
+
+            <TouchableOpacity
+              disabled={viewingPassId >= passes.length}
+              onPress={() => setViewingPassId(viewingPassId + 1)}
+              style={{
+                padding: 8,
+                marginHorizontal: 12,
+                borderRadius: 6,
+                backgroundColor: viewingPassId < passes.length ? "blue" : "lightgray",
+              }}
+            >
+              <Text style={{ color: "white" }}>Next ▶</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Dropdown to jump to a pass */}
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: "gray",
+              borderRadius: 6,
+              width: "80%",
+              backgroundColor: "white",
+            }}
+          >
+            <Picker
+              selectedValue={viewingPassId}
+              onValueChange={(value) => setViewingPassId(value)}
+            >
+              {passes.map((pass, index) => (
+                <Picker.Item
+                  key={index}
+                  label={`Pass ${index + 1}: ${new Date(pass.aos).toLocaleTimeString()} → ${new Date(pass.los).toLocaleTimeString()}`}
+                  value={index + 1}
+                />
+              ))}
+            </Picker>
+          </View>
+        </View>
+      )}
+
+
+      {/* Fallback if no passes */}
+      {passes.length === 0 && !calculating && (
+        <Text style={{ textAlign: 'center', marginTop: 16 }}>No upcoming passes available</Text>
+      )}
+
+      <SatelliteInfo data={satelliteData} />
+      {calculating && <ActivityIndicator size="small" />}
+
+      {/* List of passes */}
+      <SatellitePasses passes={passes} minElevation={minElevation} />
+
+
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  container: { flex: 1, padding: 16, backgroundColor: '#f9f9f9' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 16, textAlign: 'center' },
-  row: { marginBottom: 12 },
-  label: { fontWeight: '600' },
-  value: { marginTop: 2 },
-  error: { color: 'red', marginBottom: 16, textAlign: 'center' },
-});
