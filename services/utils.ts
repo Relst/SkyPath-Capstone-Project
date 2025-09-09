@@ -1,37 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {DEFAULT_USER_SETTINGS, LOCATION, USER_SETTINGS, validateSettings} from "@/types/Settings";
-
-
-export async function getSettings() : Promise<USER_SETTINGS> {
-    let settingsString = await AsyncStorage.getItem('userSettings');
-    if (settingsString !== null) {
-        let parsed = JSON.parse(settingsString);
-        //console.log(parsed);
-        let valid = validateSettings(parsed)
-        //valid ? console.log("Settings loaded and valid.") : console.log("Settings loaded but invalid, loading defaults.");
-        return valid ? parsed : DEFAULT_USER_SETTINGS;
-
-    } else {
-        console.log("Settings not found, loading defaults.");
-        return DEFAULT_USER_SETTINGS;
-    }
-}
-
-
-export async function setSettings(newSettings: USER_SETTINGS) {
-    let valid = validateSettings(newSettings);
-    if (valid) {
-        await AsyncStorage.setItem('userSettings', JSON.stringify(newSettings));
-        console.log("Settings saved.");
-    }
-}
+import {LOCATION, USER_SETTINGS} from "@/types/Settings";
+import {getSettings} from "@/services/settingServices";
 
 
 export async function loadAsyncItems() {
     loadSettings().then((settings) => console.log("Settings loaded:", settings));
     return true;
 }
-
 
 export async function loadSettings(): Promise<USER_SETTINGS> {
   const settings = await getSettings();
@@ -44,7 +19,6 @@ export const normalizedLongitude = (lon: number) => {
     // Normalize longitude to be within the range of -180 to 180 degrees
     return (((lon + 180) % 360 + 360) % 360) - 180;
 }
-
 
 
 //Other UTILS
@@ -70,5 +44,5 @@ export function formatDuration(seconds: number): string {
 
 export async function getLocationFromSettings(): Promise<LOCATION> {
   const settings = await getSettings();
-  return settings.Location;
+  return settings.LOCATION;
 }

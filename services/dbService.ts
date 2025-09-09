@@ -1,6 +1,8 @@
 import * as SQLite from 'expo-sqlite';
 import * as FileSystem from 'expo-file-system';
 import {Satellite, SatelliteRow} from "@/types/satellite";
+import {fetchAllSatellites, fetchSatellitesById} from "@/services/ApiQuery";
+import {get} from "node:http";
 
 
 
@@ -146,6 +148,57 @@ export async function insertSatellite(satellite: Satellite): Promise<void> {
 }
 
 
+/**
+ * Fetch all satellites from Celestrak and store in DB
+ */
+export async function fetchAndStoreAllSatellites(): Promise<number> {
+  console.log("Starting fetch and store of all satellites...");
+  const raw = await fetchAllSatellites();
+
+  // Map to Satellite type
+  const satellites: Satellite[] = raw.map(r => ({
+    noradId: r.noradId,
+    name: r.name,
+    tle1: r.tle1,
+    tle2: r.tle2,
+    wishToQuery: 1,
+    lastUpdated: Date.now(),
+  }));
+
+  await insertSatellitesSimultaneously(satellites);
+  console.log("All satellites stored successfully");
+  return satellites.length;
+}
+
+/**
+ * Fetch specific satellites by NORAD ID and store in DB
+ */
+export async function fetchAndStoreSatellitesById(noradIds: number[]): Promise<{ inserted : number, total: number , updated : number}> {
+  const displayIds = noradIds.length > 10 ? [...noradIds.slice(0, 10), '...'] : noradIds;
+  console.log('Starting fetch and store of specific satellites:', displayIds);
+  const raw = await fetchSatellitesById(noradIds);
+
+  const satellites: Satellite[] = raw.map(r => ({
+    noradId: r.noradId,
+    name: r.name,
+    tle1: r.tle1,
+    tle2: r.tle2,
+    wishToQuery: 1,
+    lastUpdated: Date.now(),
+  }));
+
+  let initally = await getNumberOfSatellites();
+
+  await insertSatellitesSimultaneously(satellites);
+  console.log("Specific satellites stored successfully");
+
+  let total = await  getNumberOfSatellites();
+
+  return {inserted : satellites.length, total : total, updated : total - initally};
+}
+
+
+
 // Query a satellite by NORAD ID - returns properly typed SatelliteTable
 export async function querySatelliteById(noradId: number): Promise<SatelliteRow | null> {
   const db = await openDatabase();
@@ -165,10 +218,19 @@ export async function getAllSatellites(): Promise<SatelliteRow[]> {
 
 
 // Get NORAD IDs of satellites to query
-export async function satellitesIdToQuery(): Promise<number[]> {
+export async function getCanQuerySatelliteIds(): Promise<number[]> {
   const db = await openDatabase();
   const satellites = await db.getAllAsync<{ noradId: number }>(
     "SELECT noradId FROM Satellites WHERE wishToQuery = 1"
+  );
+  return satellites.map((s) => s.noradId);
+}
+
+// Get ALL NORAD IDs of satellites
+export async function getAllSatelliteIds(): Promise<number[]> {
+  const db = await openDatabase();
+  const satellites = await db.getAllAsync<{ noradId: number }>(
+    "SELECT noradId FROM Satellites"
   );
   return satellites.map((s) => s.noradId);
 }
@@ -199,16 +261,16 @@ export async function getSatelliteCountByStatus(): Promise<{ total: number; toQu
 
 
 // Get the oldest lastUpdated timestamp from all satellites
-export async function getOldestUpdatedSatellite(): Promise<number> {
+export async function getOldestUpdatedSatellite(): Promise<number | null> {
   const db = await openDatabase();
   const row = await db.getFirstAsync<{ oldest: number }>(`SELECT MIN(lastUpdated) as oldest FROM Satellites`);
-  return row?.oldest ?? 0; // 0 if DB empty
+  return row?.oldest ?? null; // 0 if DB empty
 }
 
 
 // Get the oldest lastUpdated timestamp for filtered NORAD IDs
-export async function getOldestUpdatedSatelliteFiltered(noradIds: number[]): Promise<number> {
-  if (noradIds.length === 0) return 0;
+export async function getOldestUpdatedSatelliteFiltered(noradIds: number[]): Promise<number | null> {
+  if (noradIds.length === 0) return null;
 
   const db = await openDatabase();
   const placeholders = noradIds.map(() => '?').join(',');
@@ -217,7 +279,7 @@ export async function getOldestUpdatedSatelliteFiltered(noradIds: number[]): Pro
     noradIds
   );
 
-  return row?.oldest ?? 0;
+  return row?.oldest ?? null;
 }
 
 
@@ -344,4 +406,13 @@ export async function getDatabaseStats(): Promise<{
     oldestUpdate: oldestResult?.oldest ?? 0,
     newestUpdate: newestResult?.newest ?? 0
   };
+}
+
+
+export async function getNumberOfSatellites(): Promise<number> {
+  const db = await openDatabase();
+  const row = await db.getFirstAsync<{ count: number }>(
+    `SELECT COUNT(*) as count FROM Satellites`
+  );
+  return row?.count ?? 0;
 }

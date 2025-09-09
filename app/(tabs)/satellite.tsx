@@ -165,18 +165,6 @@ export default function SatelliteList() {
     );
   }
 
-  // Render empty state
-  if (satellites.length === 0) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.emptyTitle}>No satellites found</Text>
-        <Text style={styles.emptySubtitle}>
-          Try refreshing to load satellite data
-        </Text>
-        <Button title="Refresh Satellites" onPress={refreshFromAPI} />
-      </View>
-    );
-  }
 
   // Render main list
   return (
@@ -376,6 +364,3 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
-
-// Export the notifier for use in other components
-export { DatabaseChangeNotifier };

@@ -2,8 +2,9 @@
 import * as satellite from 'satellite.js';
 import { SatellitePass } from '@/types/satellite';
 import {querySatelliteById} from "@/services/dbService";
-import {getLocationFromSettings, getSettings} from "@/services/utils";
+import {getLocationFromSettings} from "@/services/utils";
 import {AzmElevPoint} from "@/types/satellite";
+import {getSettings} from "@/services/settingServices";
 
 function getObserverGd(latitude: number, longitude: number, heightKm = 0) {
   return {
@@ -185,10 +186,11 @@ export async function computeSatellitePassesForSatellite(noradId : number, minEl
   if (!satellite) {
     return [];
   }
+  let settings = await getSettings();
 
-  let lat = (await getSettings()).Location.latitude
-  let long = (await getSettings()).Location.longitude
-  let alt = (await getSettings()).Location.altitude
+  let lat = settings.LOCATION.LATITUDE;
+  let long = settings.LOCATION.LONGITUDE;
+  let alt = settings.LOCATION.ALTITUDE;
   return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt);
 }
 
@@ -216,9 +218,9 @@ export async function getPathAzmElev(
   let location = await getLocationFromSettings();
   //console.log("Observer location from settings:", location);
 
-  const observerLat = location.latitude;
-  const observerLon = location.longitude;
-  const observerHeightKm = location.altitude;
+  const observerLat = location.LATITUDE;
+  const observerLon = location.LONGITUDE;
+  const observerHeightKm = location.ALTITUDE;
 
   const satrec = satellite.twoline2satrec(tle1, tle2);
   //console.log("Created satrec:", satrec);

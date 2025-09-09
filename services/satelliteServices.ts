@@ -1,72 +1,14 @@
-import {getOldestUpdatedSatellite, getOldestUpdatedSatelliteFiltered, insertSatellitesSimultaneously} from './dbService';
+import {
+  getOldestUpdatedSatellite,
+  getOldestUpdatedSatelliteFiltered,
+  getCanQuerySatelliteIds,
+  getAllSatelliteIds
+} from './dbService';
+import { getSettings } from "@/services/settingServices";
+import { REFRESH } from "@/types/Settings";
+import { fetchAndStoreAllSatellites, fetchAndStoreSatellitesById } from "@/services/dbService";
 
-const CELESTRAK_URL = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle';
-const UPDATE_THRESHOLD_MS = 72 * 60 * 60 * 1000; // 72 hours
-
-/**
- * Fetch TLE data from Celestrak
- */
-async function fetchAllSatellites(): Promise<{ name: string, tle1: string, tle2: string, noradId: number }[]> {
-  console.log('Fetching all active satellites from Celestrak...');
-  const response = await fetch(CELESTRAK_URL);
-  const text = await response.text();
-
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-  console.log(`Total lines received: ${lines.length}`);
-
-  const satellites: { name: string; tle1: string; tle2: string; noradId: number }[] = [];
-
-  for (let i = 0; i < lines.length; i += 3) {
-    const name = lines[i];
-    const tle1 = lines[i + 1];
-    const tle2 = lines[i + 2];
-    const noradId = parseInt(tle2.slice(2, 7)); // crude NORAD ID extract
-
-    satellites.push({ name, tle1, tle2, noradId });
-    if ((i / 3 + 1) <= 5) { // log first 5 satellites as a sample
-      console.log(`Satellite ${i / 3 + 1}: ${name} (${noradId})`);
-    }
-  }
-
-  console.log(`Fetched ${satellites.length} satellites in total`);
-  return satellites;
-}
-
-/**
- * Fetch TLE data for a specific NORAD ID from Celestrak
- */
-export async function fetchSatellitesById(noradIds: number[]): Promise<{ name: string; tle1: string; tle2: string; noradId: number }[]> {
-  console.log('Fetching specific satellites from Celestrak by NORAD ID:', noradIds);
-
-  const satellites: { name: string; tle1: string; tle2: string; noradId: number }[] = [];
-
-  for (const id of noradIds) {
-    try {
-      console.log(`Fetching NORAD ID ${id}...`);
-      const url = `https://celestrak.org/NORAD/elements/gp.php?CATNR=${encodeURIComponent(id)}&FORMAT=TLE`;
-      const response = await fetch(url);
-      const text = await response.text();
-
-      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-
-      if (lines.length >= 3) {
-        const [name, tle1, tle2] = lines;
-        satellites.push({ name, tle1, tle2, noradId: id });
-        console.log(`Fetched: ${name} (${id})`);
-      } else {
-        console.warn(`No TLE data found for NORAD ID ${id}`);
-      }
-    } catch (err) {
-      console.error(`Failed to fetch satellite ${id}:`, err);
-    }
-  }
-
-  console.log(`Fetched ${satellites.length} satellites out of requested ${noradIds.length}`);
-  return satellites;
-}
-
-
-function formatLocalUTCStyle(date: Date | number) {
+export function formatLocalUTCStyle(date: Date | number) {
   return new Intl.DateTimeFormat(undefined, {
     weekday: 'short',
     day: '2-digit',
@@ -76,66 +18,72 @@ function formatLocalUTCStyle(date: Date | number) {
     minute: '2-digit',
     second: '2-digit',
     hour12: false,
-    timeZoneName: 'short', // shows GMT+12, PDT, etc.
+    timeZoneName: 'short',
   }).format(new Date(date));
 }
 
+
+export type RefreshResult = {
+  didUpdate: boolean;
+  inserted: number;
+  updated: number;
+  total: number;
+  lastUpdated?: number;
+};
+
+
 /**
- * Refresh satellites in database based on query list
+ * Refresh satellites in database based on query list or all, depending on settings
  */
-export async function refreshSatellitesIfNeeded(querySatellites: number[] | 'ALL', force: Boolean = false) {
-  console.log('Starting refreshSatellitesIfNeeded with query:', querySatellites);
+export async function refreshSatellitesIfNeeded(): Promise<RefreshResult> {
+  const settings = await getSettings();
+  const isAll = settings.REFRESH_METHOD == REFRESH.ALL
+
+  const satelliteIds = isAll ? await getAllSatelliteIds() : await getCanQuerySatelliteIds();
+  console.log(`Satellite IDs to check: ${satelliteIds.length}`);
+
+  if (satelliteIds.length === 0) {
+    console.log('No satellites in DB to update, skipping refresh.');
+    return { didUpdate: false, inserted: 0, updated: 0, total: 0 };
+  }
+
 
   const now = Date.now();
-  const threshold = now - UPDATE_THRESHOLD_MS;
+  const threshold = now - settings.TIME_TO_UPDATE * 60 * 60 * 1000;
   console.log('Update threshold:', formatLocalUTCStyle(threshold));
 
-  const isAll = (querySatellites === 'ALL');
-
-  const oldestUpdateTime = isAll ? await getOldestUpdatedSatellite() :
-      await getOldestUpdatedSatelliteFiltered(querySatellites);
-
-  const shouldUpdate = oldestUpdateTime < threshold;
+  const oldestUpdateTime = await getOldestUpdatedSatelliteFiltered(satelliteIds);
+  const shouldUpdate = oldestUpdateTime !== null && oldestUpdateTime < threshold;
 
   console.log(
-  'Oldest satellite timestamp:',
-  formatLocalUTCStyle(oldestUpdateTime),
-  'Should update?',
-  shouldUpdate
-);
+    'Oldest satellite timestamp:',
+    oldestUpdateTime !== null ? formatLocalUTCStyle(oldestUpdateTime) : "Doesn't Exist",
+    '| Should update?',
+    shouldUpdate
+  );
 
-  if (shouldUpdate || force) {
-    (await isAll) ? updateSimultaneous(fetchAllSatellites) : updateSimultaneous(fetchSatellitesById, querySatellites)
+  if (shouldUpdate) {
+    console.log('Fetching and storing satellites...');
+    const stored = await fetchAndStoreSatellitesById(satelliteIds);
+    console.log(
+      `Inserted: ${stored.inserted} | Updated: ${stored.updated} | Total in DB: ${stored.total}`
+    );
+
+    return {
+      didUpdate: true,
+      inserted: stored.inserted - stored.updated,
+      updated: stored.updated,
+      total: stored.total,
+      lastUpdated: Date.now(),
+    };
   } else {
     console.log('No satellites need updating');
+    return {
+      didUpdate: false,
+      inserted: 0,
+      updated: 0,
+      total: satelliteIds.length,
+      lastUpdated: oldestUpdateTime ?? undefined,
+    };
   }
-
-  console.log('refreshSatellitesIfNeeded complete');
-}
-
-
-export async function updateSimultaneous(
-  fetchFn:
-    | (() => Promise<{ name: string; tle1: string; tle2: string; noradId: number }[]>)
-    | ((ids: number[]) => Promise<{ name: string; tle1: string; tle2: string; noradId: number }[]>),
-  queryIds?: number[]
-) {
-  console.log('updateSimultaneous: fetching satellites...');
-
-  const now = Date.now();
-  let satellites: { name: string; tle1: string; tle2: string; noradId: number }[] = [];
-
-  if (queryIds && queryIds.length > 0) {
-    console.log('Fetching satellites by ID');
-    satellites = await (fetchFn as (ids: number[]) => Promise<any[]>)(queryIds);
-  } else {
-    console.log('Fetching All satellites');
-    satellites = await (fetchFn as () => Promise<any[]>)();
-  }
-
-  console.log(`Fetched ${satellites.length} satellites. Inserting into DB...`);
-
-  await insertSatellitesSimultaneously(satellites);
-
-  console.log('All satellites inserted/updated successfully at', new Date(now).toUTCString());
 }

@@ -2,10 +2,10 @@
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SatellitePass } from '@/types/satellite';
 import { formatDuration } from '@/services/utils';
+import {formatLocalUTCStyle} from "@/services/satelliteServices";
 
-export function SatellitePasses({ passes, minElevation }: { passes: SatellitePass[], minElevation: number }) {
+export function SatellitePasses({ passes, minElevation, calculating }: { passes: SatellitePass[], minElevation: number , calculating : boolean }) {
   if (!passes || passes.length === 0) return <Text style={styles.noPasses}>No passes found</Text>;
-
   return (
     <ScrollView>
   <Text style={styles.title}>Upcoming Passes</Text>
@@ -18,9 +18,7 @@ export function SatellitePasses({ passes, minElevation }: { passes: SatellitePas
         <Text style={styles.passTitle}>Pass {idx + 1}</Text>
 
         <Text style={styles.subTitle}>
-          Date: {`${new Date(pass.aos).getFullYear()}-${(new Date(pass.aos).getMonth() + 1)
-            .toString()
-            .padStart(2, "0")}-${new Date(pass.aos).getDate().toString().padStart(2, "0")}`}
+          Date: {formatLocalUTCStyle(new Date(pass.aos0))}
         </Text>
 
         {/* AOS */}
@@ -105,10 +103,18 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     fontSize: 16,
   },
+  subBlock: {
+    marginBottom: 8,
+    paddingLeft: 8,
+  },
+  subTitle: {
+    fontWeight: '600',
+    marginBottom: 4,
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   label: {
     fontWeight: '600',
@@ -123,5 +129,11 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     marginVertical: 20,
     color: '#666',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
   },
 });

@@ -1,75 +1,81 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-const LIST_OF_SATELLITES = [
-  { name: 'FLYING LAPTOP', id: '40967' },
-  { name: 'ISS (ZARYA)', id: '25544' },
-  { name: 'QUBE', id: '60476' },
-  { name: 'CUBEL', id: '47448' },
-  { name: 'AJISAI (EGS)', id: '22576' },
-];
- // For now only use these examples
+import {getApiUrl} from "@/services/settingServices";
 
 /**
-This method has issues in which we may get multiple satellites for a singular query...
+ * Fetch TLE data from Celestrak
  */
-//async function fetchTLEByNAME(name: string) {
-//  const url = `https://celestrak.org/NORAD/elements/gp.php?NAME=${encodeURIComponent(name)}&FORMAT=TLE`;
-//
-//  const res = await fetch(url);
-//  if (!res.ok) throw new Error(`Failed to fetch ${name}`);
-//  return await res.text();
-//}
+export async function fetchAllSatellites(): Promise<{ name: string, tle1: string, tle2: string, noradId: number }[]> {
+  console.log('Fetching all active satellites from Celestrak...');
 
-async function fetchTLEByID(noradID: string) {
-  const url = `https://celestrak.org/NORAD/elements/gp.php?CATNR=${encodeURIComponent(noradID)}&FORMAT=TLE`;
+  const API_URL = await getApiUrl();
 
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to fetch NORAD ID ${noradID}`);
-  return await res.text();
-}
+  const response = await fetch(API_URL);
+  const text = await response.text();
 
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  console.log(`Total lines received: ${lines.length}`);
 
+  const satellites: { name: string; tle1: string; tle2: string; noradId: number }[] = [];
 
-/**
- * Parse raw TLE text into an object { id, name, line1, line2 }
- */
-function parseTLE(name: string, tleText: string) {
-  const lines = tleText.trim().split('\n');
-  if (lines.length < 2) throw new Error(`Invalid TLE for ${name}`);
+  for (let i = 0; i < lines.length; i += 3) {
+    const name = lines[i];
+    const tle1 = lines[i + 1];
+    const tle2 = lines[i + 2];
+    const noradId = parseInt(tle2.slice(2, 7)); // crude NORAD ID extract
 
-  // If tleText includes name line, adjust accordingly
-  let line1: string, line2: string, satName: string;
-  if (lines.length === 3) {
-    satName = lines[0].trim();
-    line1 = lines[1].trim();
-    line2 = lines[2].trim();
-  } else {
-    satName = name;
-    line1 = lines[0].trim();
-    line2 = lines[1].trim();
-  }
-
-  return {
-    id: line1.split(' ')[1], // Extract NORAD ID from line 1
-    name: satName,
-    line1,
-    line2,
-  };
-}
-
-
-
-/**
- * Fetch and save all satellites to AsyncStorage
- */
-export async function queryAndSaveSatellites() {
-  for (const sat of LIST_OF_SATELLITES) {
-    try {
-      const tleText = await fetchTLEByID(sat.id);
-      const satObj = parseTLE(sat.name, tleText);
-      await AsyncStorage.setItem(`satellite:${satObj.id}`, JSON.stringify(satObj));
-    } catch (err) {
-      console.error(`Error saving ${sat.name}:`, err);
+    satellites.push({ name, tle1, tle2, noradId });
+    if ((i / 3 + 1) <= 5) { // log first 5 satellites as a sample
+      console.log(`Satellite ${i / 3 + 1}: ${name} (${noradId})`);
     }
   }
+
+  console.log(`Fetched ${satellites.length} satellites in total`);
+  return satellites;
+}
+
+/**
+ * Fetch TLE data for specific NORAD IDs from Celestrak
+ * If there are more than 50 IDs, fetch all satellites and filter locally.
+ */
+export async function fetchSatellitesById(
+  noradIds: number[]
+): Promise<{ name: string; tle1: string; tle2: string; noradId: number }[]> {
+  console.log('Fetching satellites for NORAD IDs:', noradIds);
+
+  // Handle the "too many IDs" case
+  if (noradIds.length > 50) {
+    console.log(`Too many IDs (${noradIds.length}), fetching all satellites and filtering...`);
+    const allSatellites = await fetchAllSatellites(); // Make sure this returns {name, tle1, tle2, noradId}[]
+    const filtered = allSatellites.filter(s => noradIds.includes(s.noradId));
+    console.log(`Filtered to ${filtered.length} satellites matching requested IDs`);
+    return filtered;
+  }
+
+  const satellites: { name: string; tle1: string; tle2: string; noradId: number }[] = [];
+
+  for (const id of noradIds) {
+    try {
+      console.log(`Fetching NORAD ID ${id}...`);
+      const url = `https://celestrak.org/NORAD/elements/gp.php?CATNR=${encodeURIComponent(id)}&FORMAT=TLE`;
+      const response = await fetch(url);
+      const text = await response.text();
+
+      const lines = text
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (lines.length >= 3) {
+        const [name, tle1, tle2] = lines;
+        satellites.push({ name, tle1, tle2, noradId: id });
+        console.log(`Fetched: ${name} (${id})`);
+      } else {
+        console.warn(`No TLE data found for NORAD ID ${id}`);
+      }
+    } catch (err) {
+      console.error(`Failed to fetch satellite ${id}:`, err);
+    }
+  }
+
+  console.log(`Fetched ${satellites.length} satellites out of requested ${noradIds.length}`);
+  return satellites;
 }

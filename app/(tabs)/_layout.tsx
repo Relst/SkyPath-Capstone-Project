@@ -1,184 +1,170 @@
-import { Tabs } from 'expo-router';
-import React, {useEffect, useRef, useState} from 'react';
-import {Alert, Platform, SafeAreaView} from 'react-native';
-import { initApp } from '@/services/initService';
-import { HapticTab } from '@/components/HapticTab';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import TabBarBackground from '@/components/ui/TabBarBackground';
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
-import {} from '@/app/modals/initialisationModal'
-import {satellitesIdToQuery} from "@/services/dbService";
-import {refreshSatellitesIfNeeded, updateSimultaneous} from "@/services/satelliteServices";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
-
-interface InitializationState {
-  ready: boolean;
-  appInitialized: boolean;
-  hasRunInitialDataLoad: boolean;
-  showQueryModal: boolean;
-  modalStep: 'selection' | 'confirmAll' | 'specificInput' | 'confirmSpecific' | 'loading';
-  modalLoading: boolean;
-}
+import { Tabs } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
+import { Platform, Alert } from "react-native";
+import { HapticTab } from "@/components/HapticTab";
+import { IconSymbol } from "@/components/ui/IconSymbol";
+import TabBarBackground from "@/components/ui/TabBarBackground";
+import { Colors } from "@/constants/Colors";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { bootstrapApp, InitializationState, formatManualRefreshMessage } from "@/services/initService";
+import InitialisationModal from "@/app/modals/initialisationModal";
+import ResultModal, { ResultModalType } from "@/app/modals/ResultModal";
+import { fetchAndStoreAllSatellites, fetchAndStoreSatellitesById } from "@/services/dbService";
+import { refreshSatellitesIfNeeded } from "@/services/satelliteServices";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const hasInitialized = useRef(false);
-  const [ready, setReady] = useState(false);
 
   const [state, setState] = useState<InitializationState>({
-    ready: false,
     appInitialized: false,
-    hasRunInitialDataLoad: false,
+    ready: false,
     showQueryModal: false,
-    modalStep: 'selection',
-    modalLoading: false,
+    showResultModal: false,
+    resultModalType: 'info',
+    resultModalMessage: ''
   });
 
-  // Bootstrap the app
   useEffect(() => {
-    const bootstrap = async () => {
-      if (hasInitialized.current) return;
-      hasInitialized.current = true;
-
-      try {
-        console.log('Initializing app...');
-        const status = await initApp();
-
-        setState(prev => ({
-          ...prev,
-          ready: true,
-          appInitialized: status,
-        }));
-
-        if (status) {
-          await checkSatellitesToQuery();
-        }
-      } catch (error) {
-        console.error('App initialization failed:', error);
-        Alert.alert(
-          'Initialization Error',
-          'Failed to initialize the app. Please restart the application.',
-          [{ text: 'OK' }]
-        );
-        setState(prev => ({ ...prev, ready: true }));
-      }
-    };
-
-    bootstrap();
+    bootstrapApp(state, setState, hasInitialized)
+      .then(() => console.log('Application Bootstrapped'))
+      .catch(err => console.error(err));
   }, []);
 
-  const checkSatellitesToQuery = async () => {
+  // Async handlers for the initialization modal
+  const handleQueryAll = async () => {
     try {
-      const ids = await satellitesIdToQuery();
-      console.log(`Satellites to query: ${ids.length} found`);
+      const result = await fetchAndStoreAllSatellites();
+      return result;
+    } catch (err) {
+      Alert.alert("Error", "Failed to fetch all satellites");
+      throw err;
+    }
+  };
 
-      if (ids.length === 0) {
-        setState(prev => ({
-          ...prev,
-          showQueryModal: true,
-          modalStep: 'selection',
-        }));
-        await performDataLoad(ids)
-      } else {
-        console.log(`Found ${ids.length} satellites to query, proceeding with data load...`);
-        await performDataLoad(ids);
-      }
+  const handleQueryByIds = async (ids: number[]) => {
+    try {
+      const result = await fetchAndStoreSatellitesById(ids);
+      return result;
+    } catch (err) {
+      Alert.alert("Error", "Failed to fetch specific satellites");
+      throw err;
+    }
+  };
+
+  // Handle successful query completion from InitialisationModal
+  const handleQueryComplete = (message: string, type: 'queryAll' | 'queryByIds') => {
+    // Close initialization modal and show result modal
+    setState(prev => ({
+      ...prev,
+      showQueryModal: false,
+      ready: true, // Now the app is ready
+      showResultModal: true,
+      resultModalType: 'success',
+      resultModalTitle: type === 'queryAll' ? 'All Satellites Loaded' : 'Satellites Loaded',
+      resultModalMessage: message
+    }));
+  };
+
+  const showResultModal = (
+    message: string,
+    type: ResultModalType = 'info',
+    title?: string,
+    dismissable: boolean = true
+  ) => {
+    setState(prev => ({
+      ...prev,
+      showResultModal: true,
+      resultModalType: type,
+      resultModalMessage: message,
+      resultModalTitle: title
+    }));
+  };
+
+  // Function to close result modal
+  const hideResultModal = () => {
+    setState(prev => ({
+      ...prev,
+      showResultModal: false,
+      resultModalMessage: '',
+      resultModalTitle: undefined
+    }));
+  };
+
+
+  const handleManualRefresh = async () => {
+    try {
+      showResultModal("Refreshing satellite data...", "info", "Please Wait", false);
+
+      const result = await refreshSatellitesIfNeeded();
+      const message = formatManualRefreshMessage(result);
+
+      showResultModal(message, "refresh", "Refresh Complete");
+
     } catch (error) {
-      console.error('Error checking satellites to query:', error);
-      Alert.alert(
-        'Database Error',
-        'Failed to check satellite data. Please try again.',
-        [{ text: 'OK' }]
+      showResultModal(
+        "Failed to refresh satellite data. Please check your internet connection and try again.",
+        "error",
+        "Refresh Failed"
       );
     }
   };
 
-  const performDataLoad = async (satelliteValue: number[] | string) => {
-  if (state.hasRunInitialDataLoad) return;
-
-  try {
-    // Show loading modal
-    setState(prev => ({
-      ...prev,
-      showQueryModal: true,
-      modalStep: 'loading',
-      modalLoading: true,
-    }));
-
-    console.log(`Loading data for ${Array.isArray(satelliteValue) ? satelliteValue.length : 'all'} satellites...`);
-
-
-    console.log('Initial data load completed successfully');
-
-    setState(prev => ({
-      ...prev,
-      hasRunInitialDataLoad: true,
-      showQueryModal: false,
-      modalLoading: false,
-      modalStep: 'selection',
-    }));
-
-  } catch (error) {
-    console.error('Data loading failed:', error);
-    Alert.alert(
-      'Data Load Error',
-      'Failed to load satellite data. You can try refreshing from the satellite list.',
-      [{ text: 'OK' }]
-    );
-
-    setState(prev => ({
-      ...prev,
-      modalLoading: false,
-      modalStep: 'selection',
-    }));
-  }
-};
-
-
-
-
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Use a transparent background on iOS to show the blur effect
-            position: 'absolute',
-          },
-          default: {},
-        }),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
+    <>
+      {/* Initialization Modal - shown when database is empty */}
+      <InitialisationModal
+        visible={state.showQueryModal}
+        onQueryAll={handleQueryAll}
+        onQueryByIds={handleQueryByIds}
+        onClose={() => setState(prev => ({ ...prev, showQueryModal: false }))}
+        onQueryComplete={handleQueryComplete}
       />
+
+      {/* Result Modal - shown for all result displays */}
+      <ResultModal
+        visible={state.showResultModal}
+        title={state.resultModalTitle}
+        message={state.resultModalMessage}
+        type={state.resultModalType}
+        onClose={hideResultModal}
+      />
+
+      <Tabs
+        screenOptions={{
+          tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+          headerShown: false,
+          tabBarButton: HapticTab,
+          tabBarBackground: TabBarBackground,
+          tabBarStyle: Platform.select({
+            ios: { position: "absolute" },
+            default: {},
+          }),
+        }}
+      >
         <Tabs.Screen
-        name="satellite"
-        options={{
-          title: 'Satellite',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="laser.burst" color={color} />,
-        }}
-      />
+          name="index"
+          options={{
+            title: "Home",
+            tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          }}
+        />
+        <Tabs.Screen
+          name="satellite"
+          options={{
+            title: "Satellite",
+            tabBarIcon: ({ color }) => <IconSymbol size={28} name="laser.burst" color={color} />,
+          }}
+        />
         <Tabs.Screen
           name="settings"
           options={{
-            title: 'Settings',
-            tabBarIcon: ({ color }) => (
-              <IconSymbol size={28} name="gearshape.fill" color={color} />
-            ),
-            headerShown: false, // hide header so Settings manages its own
+            title: "Settings",
+            tabBarIcon: ({ color }) => <IconSymbol size={28} name="gearshape.fill" color={color} />,
+            headerShown: false,
           }}
         />
-
-    </Tabs>
+      </Tabs>
+    </>
   );
 }

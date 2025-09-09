@@ -20,9 +20,9 @@ export function useSatelliteTracking(noradId: number) {
 
       const satrec = satellite.twoline2satrec(sat.tle1, sat.tle2);
       let location = await getLocationFromSettings();
-      const observerLat = location.latitude;
-      const observerLon = location.longitude;
-      const observerHeightKm = location.altitude;
+      const observerLat = location.LATITUDE;
+      const observerLon = location.LONGITUDE;
+      const observerHeightKm = location.ALTITUDE;
 
       interval = setInterval(() => {
         const now = new Date();

@@ -7,8 +7,8 @@ import { SatellitePassViewField } from '@/components/SatellitePassViewField';
 import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
 import { useEffect, useState } from 'react';
 import { SatellitePass } from '@/types/satellite';
-import { getSettings } from '@/services/utils';
 import { Picker } from '@react-native-picker/picker';
+import {getSettings} from "@/services/settingServices";
 
 export default function SatelliteDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,7 +24,7 @@ export default function SatelliteDetails() {
   useEffect(() => {
     async function loadPasses() {
       setCalculating(true);
-      const daysLookAhead = (await getSettings()).DaysToLookAhead;
+      const daysLookAhead = (await getSettings()).DAYS_TO_LOOK_AHEAD;
       const computed = await computeSatellitePassesForSatellite(noradId, minElevation, daysLookAhead);
       setPasses(computed);
       if (computed.length > 0) setViewingPassId(1); // auto-select first pass
@@ -129,7 +129,7 @@ export default function SatelliteDetails() {
       {calculating && <ActivityIndicator size="small" />}
 
       {/* List of passes */}
-      <SatellitePasses passes={passes} minElevation={minElevation} />
+      <SatellitePasses passes={passes} minElevation={minElevation} calculating = {calculating} />
 
 
     </ScrollView>
