@@ -1,3 +1,5 @@
+import {type} from "node:os";
+
 export const enum REFRESH {
   ALL= "ALL",
   SPECIFIC = "SPECIFIC"
@@ -45,21 +47,47 @@ export type USER_SETTINGS = {
 
 // Validates we have correct values for settings if not reset to defaults
 export function validateSettings(settings: USER_SETTINGS): boolean {
-  if (!SETTINGS_OPTIONS.REFRESH_METHOD.includes(settings.REFRESH_METHOD)) return false;
+  // console.log("Starting settings validation...");
 
-  if (settings.TIME_TO_UPDATE < SETTINGS_OPTIONS.TIME_TO_UPDATE.min ||
-      settings.TIME_TO_UPDATE > SETTINGS_OPTIONS.TIME_TO_UPDATE.max) return false;
+  // REFRESH_METHOD
+  if (!SETTINGS_OPTIONS.REFRESH_METHOD.includes(settings.REFRESH_METHOD)) {
+    // console.log(`REFRESH_METHOD invalid: ${settings.REFRESH_METHOD}`);
+    return false;
+  }
+  // console.log(`REFRESH_METHOD valid: ${settings.REFRESH_METHOD}`);
 
-  if (settings.DAYS_TO_LOOK_AHEAD < SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.min ||
-      settings.DAYS_TO_LOOK_AHEAD > SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.max) return false;
+  const isValidNumber = (value: any, min: number, max: number) => {
+    return typeof value === "number" && !isNaN(value) && value >= min && value <= max;
+  };
 
+  // TIME_TO_UPDATE
+  if (!isValidNumber(settings.TIME_TO_UPDATE, SETTINGS_OPTIONS.TIME_TO_UPDATE.min, SETTINGS_OPTIONS.TIME_TO_UPDATE.max)) {
+    // console.log(`TIME_TO_UPDATE invalid: ${settings.TIME_TO_UPDATE}`);
+    return false;
+  }
+  // console.log(`TIME_TO_UPDATE valid: ${settings.TIME_TO_UPDATE}`);
+
+  // DAYS_TO_LOOK_AHEAD
+  if (!isValidNumber(settings.DAYS_TO_LOOK_AHEAD, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.min, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.max)) {
+    // console.log(`DAYS_TO_LOOK_AHEAD invalid: ${settings.DAYS_TO_LOOK_AHEAD}`);
+    return false;
+  }
+  // console.log(`DAYS_TO_LOOK_AHEAD valid: ${settings.DAYS_TO_LOOK_AHEAD}`);
+
+  // LOCATION
   const loc = settings.LOCATION;
-  if (loc.LATITUDE < SETTINGS_OPTIONS.LOCATION.LATITUDE.min || loc.LATITUDE > SETTINGS_OPTIONS.LOCATION.LATITUDE.max) return false;
-  if (loc.LONGITUDE < SETTINGS_OPTIONS.LOCATION.LONGITUDE.min || loc.LONGITUDE > SETTINGS_OPTIONS.LOCATION.LONGITUDE.max) return false;
-  if (loc.ALTITUDE < SETTINGS_OPTIONS.LOCATION.ALTITUDE.min || loc.ALTITUDE > SETTINGS_OPTIONS.LOCATION.ALTITUDE.max) return false;
+  for (const key of ["LATITUDE", "LONGITUDE", "ALTITUDE"] as const) {
+    if (!isValidNumber(loc[key], SETTINGS_OPTIONS.LOCATION[key].min, SETTINGS_OPTIONS.LOCATION[key].max)) {
+      // console.log(`${key} invalid: ${loc[key]}`);
+      return false;
+    }
+    // console.log(`${key} valid: ${loc[key]}`);
+  }
 
   return true;
 }
+
+
 
 export type LOCATION = {
   LONGITUDE: number;

@@ -39,8 +39,6 @@ export async function fetchAllSatellites(): Promise<{ name: string, tle1: string
 export async function fetchSatellitesById(
   noradIds: number[]
 ): Promise<{ name: string; tle1: string; tle2: string; noradId: number }[]> {
-  console.log('Fetching satellites for NORAD IDs:', noradIds);
-
   // Handle the "too many IDs" case
   if (noradIds.length > 50) {
     console.log(`Too many IDs (${noradIds.length}), fetching all satellites and filtering...`);

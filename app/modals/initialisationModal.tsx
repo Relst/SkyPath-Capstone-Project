@@ -95,11 +95,11 @@ export default function InitialisationModal({
       if (!isMounted.current) return;
 
       const message = `Query Results:\n` +
-                     `• Attempted: ${parsedIds.length} satellites\n` +
+                     `• Attempted To Load: ${parsedIds.length} satellites\n` +
                      `• Found: ${result.inserted} satellites\n` +
-                     `• Inserted: ${result.inserted - result.updated}\n` +
-                     `• Updated: ${result.updated}\n` +
-                     `• Total in DB: ${result.total}`;
+                     `• Inserted: ${result.inserted - result.updated} satellites\n` +
+                     `• Updated: ${result.updated}\n satellites` +
+                     `• Total Satellites in DB: ${result.total}`;
 
       setResultText(message);
       setStep("result");
@@ -240,18 +240,6 @@ export default function InitialisationModal({
                 </>
               )}
 
-              {/* Result Step */}
-              {step === "result" && (
-                <>
-                  <Text style={styles.title}>
-                    {resultText.includes("Failed") ? "Operation Failed" : "Success!"}
-                  </Text>
-                  <ScrollView style={styles.resultScroll}>
-                    <Text style={styles.resultText}>{resultText}</Text>
-                  </ScrollView>
-                  <ModalButton label="Close" onPress={() => resetModal()} />
-                </>
-              )}
 
             </View>
           </TouchableWithoutFeedback>

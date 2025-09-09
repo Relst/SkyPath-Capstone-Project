@@ -18,6 +18,7 @@ export async function getSettings(): Promise<USER_SETTINGS> {
 
 export async function setSettings(newSettings: USER_SETTINGS) {
     let valid = validateSettings(newSettings);
+    console.log(newSettings);
     if (valid) {
         await AsyncStorage.setItem('userSettings', JSON.stringify(newSettings));
         console.log("Settings saved.");
