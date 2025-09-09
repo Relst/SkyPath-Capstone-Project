@@ -5,6 +5,32 @@ import { useForm, Controller } from "react-hook-form";
 import { SETTINGS_OPTIONS, DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
 import { getSettings, setSettings } from "@/services/settingServices";
 
+type NumericInputProps = {
+  value: number | '';
+  onChange: (val: number | string) => void;
+  min: number;
+  max: number;
+  error?: string;
+  placeholder?: string;
+};
+
+const NumericInput = ({ value, onChange, min, max, error, placeholder }: NumericInputProps) => (
+  <View style={{ marginBottom: 8 }}>
+    <TextInput
+      style={[styles.input, error && styles.inputError]}
+      keyboardType="numeric"
+      placeholder={placeholder}
+      value={value.toString()}
+      onChangeText={val => {
+        if (val === '') return onChange('');
+        const n = Number(val);
+        onChange(isNaN(n) ? val : n);
+      }}
+    />
+    {error && <Text style={styles.errorText}>{error}</Text>}
+  </View>
+);
+
 export default function UserSettings() {
   const [initialSettings, setInitialSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
 
@@ -23,38 +49,29 @@ export default function UserSettings() {
     }, [])
   );
 
-  const { control, handleSubmit, formState: { errors }, reset } = useForm({
+  const { control, handleSubmit, reset, formState: { errors, isValid } } = useForm({
     defaultValues: initialSettings,
-    mode: "onChange"
+    mode: "onChange",
   });
 
   useEffect(() => {
-    reset(initialSettings); // Update form when settings are loaded
+    reset(initialSettings);
   }, [initialSettings]);
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: USER_SETTINGS) => {
     try {
       await setSettings(data);
       Alert.alert("Success", "Settings saved!");
     } catch (err) {
       console.error(err);
-      Alert.alert("Error", "Failed to save settings");
+      Alert.alert("Error", err instanceof Error ? err.message : "Failed to save settings");
     }
   };
 
-  // Keep raw input as string, only validate for numbers
-  const handleNumericChange = (val: string, onChange: (v: string | number) => void) => {
-    onChange(val);
-  };
-
-  const validateNumber = (value: string | number, min: number, max: number) => {
-    if (value === "" || value === null || value === undefined) return "This field is required";
-
-    const n = typeof value === "string" ? Number(value) : value;
-
-    if (isNaN(n)) return "Must be a number";
-    if (n < min || n > max) return `Must be between ${min} and ${max}`;
-
+  const validateNumber = (value: number | '', min: number, max: number) => {
+    if (value === '' || value === null || value === undefined) return "This field is required";
+    if (isNaN(value)) return "Must be a number";
+    if (value < min || value > max) return `Must be between ${min} and ${max}`;
     return true;
   };
 
@@ -94,16 +111,14 @@ export default function UserSettings() {
             rules={{
               validate: value => validateNumber(value, SETTINGS_OPTIONS.TIME_TO_UPDATE.min, SETTINGS_OPTIONS.TIME_TO_UPDATE.max)
             }}
-            render={({ field: { value, onChange } }) => (
-              <>
-                <TextInput
-                  style={[styles.input, errors.TIME_TO_UPDATE && styles.inputError]}
-                  keyboardType="numeric"
-                  value={value.toString()}
-                  onChangeText={val => handleNumericChange(val, onChange)}
-                />
-                {errors.TIME_TO_UPDATE && <Text style={styles.errorText}>{errors.TIME_TO_UPDATE.message}</Text>}
-              </>
+            render={({ field: { value, onChange }, fieldState: { error } }) => (
+              <NumericInput
+                value={value}
+                onChange={onChange}
+                min={SETTINGS_OPTIONS.TIME_TO_UPDATE.min}
+                max={SETTINGS_OPTIONS.TIME_TO_UPDATE.max}
+                error={error?.message}
+              />
             )}
           />
         </View>
@@ -117,16 +132,14 @@ export default function UserSettings() {
             rules={{
               validate: value => validateNumber(value, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.min, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.max)
             }}
-            render={({ field: { value, onChange } }) => (
-              <>
-                <TextInput
-                  style={[styles.input, errors.DAYS_TO_LOOK_AHEAD && styles.inputError]}
-                  keyboardType="numeric"
-                  value={value.toString()}
-                  onChangeText={val => handleNumericChange(val, onChange)}
-                />
-                {errors.DAYS_TO_LOOK_AHEAD && <Text style={styles.errorText}>{errors.DAYS_TO_LOOK_AHEAD.message}</Text>}
-              </>
+            render={({ field: { value, onChange }, fieldState: { error } }) => (
+              <NumericInput
+                value={value}
+                onChange={onChange}
+                min={SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.min}
+                max={SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.max}
+                error={error?.message}
+              />
             )}
           />
         </View>
@@ -135,7 +148,7 @@ export default function UserSettings() {
         <View style={styles.card}>
           <Text style={styles.label}>LOCATION</Text>
           <View style={styles.locationRow}>
-            {(["LATITUDE", "LONGITUDE", "ALTITUDE"] as const).map((field) => (
+            {(["LATITUDE", "LONGITUDE", "ALTITUDE"] as const).map(field => (
               <Controller
                 key={field}
                 control={control}
@@ -143,19 +156,15 @@ export default function UserSettings() {
                 rules={{
                   validate: value => validateNumber(value, SETTINGS_OPTIONS.LOCATION[field].min, SETTINGS_OPTIONS.LOCATION[field].max)
                 }}
-                render={({ field: { value, onChange } }) => (
-                  <View style={{ flex: 1 }}>
-                    <TextInput
-                      style={[styles.locationInput, errors.LOCATION?.[field] && styles.inputError]}
-                      placeholder={field}
-                      keyboardType="numeric"
-                      value={value.toString()}
-                      onChangeText={val => handleNumericChange(val, onChange)}
-                    />
-                    {errors.LOCATION?.[field] && (
-                      <Text style={styles.errorText}>{errors.LOCATION[field]?.message}</Text>
-                    )}
-                  </View>
+                render={({ field: { value, onChange }, fieldState: { error } }) => (
+                  <NumericInput
+                    value={value}
+                    onChange={onChange}
+                    min={SETTINGS_OPTIONS.LOCATION[field].min}
+                    max={SETTINGS_OPTIONS.LOCATION[field].max}
+                    error={error?.message}
+                    placeholder={field}
+                  />
                 )}
               />
             ))}
@@ -174,9 +183,17 @@ export default function UserSettings() {
           />
         </View>
 
-        <TouchableOpacity style={styles.saveButton} onPress={handleSubmit(onSubmit)}>
+        <TouchableOpacity
+          style={[
+            styles.saveButton,
+            { backgroundColor: isValid ? "#4CAF50" : "#888" } // green if valid, gray if invalid
+          ]}
+          onPress={handleSubmit(onSubmit)}
+          disabled={!isValid}
+        >
           <Text style={styles.saveButtonText}>Save Settings</Text>
         </TouchableOpacity>
+
       </ScrollView>
     </SafeAreaView>
   );
@@ -189,7 +206,6 @@ const styles = StyleSheet.create({
   label: { fontSize: 16, fontWeight: "600", marginBottom: 8, color: "#EEE" },
   input: { borderWidth: 1, borderColor: "#444", borderRadius: 8, padding: 10, color: "#FFF", backgroundColor: "#2A2B38" },
   locationRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  locationInput: { flex: 1, borderWidth: 1, borderColor: "#444", borderRadius: 8, padding: 10, color: "#FFF", backgroundColor: "#2A2B38" },
   buttonRow: { flexDirection: "row", gap: 12 },
   optionButton: { flex: 1, paddingVertical: 10, borderRadius: 8, backgroundColor: "#444", alignItems: "center" },
   optionButtonActive: { backgroundColor: "#4CAF50" },

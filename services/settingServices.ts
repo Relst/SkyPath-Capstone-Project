@@ -23,6 +23,9 @@ export async function setSettings(newSettings: USER_SETTINGS) {
         await AsyncStorage.setItem('userSettings', JSON.stringify(newSettings));
         console.log("Settings saved.");
     }
+    else{
+        throw new Error("Invalid settings: validation failed")
+    }
 }
 
 export async function getApiUrl(): Promise<string> {

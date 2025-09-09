@@ -37,6 +37,8 @@ export type RefreshResult = {
  */
 export async function refreshSatellitesIfNeeded(): Promise<RefreshResult> {
   const settings = await getSettings();
+  console.log(`Refresh Method : ${settings.REFRESH_METHOD}`)
+
   const isAll = settings.REFRESH_METHOD == REFRESH.ALL
 
   const satelliteIds = isAll ? await getAllSatelliteIds() : await getCanQuerySatelliteIds();
