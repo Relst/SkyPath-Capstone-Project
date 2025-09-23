@@ -2,12 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {LOCATION, USER_SETTINGS} from "@/types/Settings";
 import {getSettings} from "@/services/settingServices";
 
-
-export async function loadAsyncItems() {
-    loadSettings().then((settings) => console.log("Settings loaded:", settings));
-    return true;
-}
-
 export async function loadSettings(): Promise<USER_SETTINGS> {
   const settings = await getSettings();
   await AsyncStorage.setItem('userSettings', JSON.stringify(settings));

@@ -4,6 +4,15 @@ import { SatelliteData } from '@/types/satellite';
 
 export function SatelliteInfo({ data }: { data: SatelliteData }) {
   if (!data) return null;
+  function azimuthToCompass(deg: number): string {
+  const directions = [
+    'N','NNE','NE','ENE','E','ESE','SE','SSE',
+    'S','SSW','SW','WSW','W','WNW','NW','NNW'
+  ];
+  const index = Math.round(deg / 22.5) % 16;
+  return directions[index];
+}
+
 
   return (
     <View style={styles.passBlock}>
@@ -25,11 +34,15 @@ export function SatelliteInfo({ data }: { data: SatelliteData }) {
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Azimuth:</Text>
-        <Text style={styles.value}>{data.azimuth.toFixed(2)}°</Text>
+        <Text style={styles.value}>{data.azimuth.toFixed(2)}°{azimuthToCompass(data.azimuth)}</Text>
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Elevation:</Text>
         <Text style={styles.value}>{data.elevation.toFixed(2)}°</Text>
+      </View>
+      <View style={styles.row}>
+          <Text style={styles.label}>Norad Id:</Text>
+        <Text style={styles.value}>{data.noradId}</Text>
       </View>
     </View>
   );

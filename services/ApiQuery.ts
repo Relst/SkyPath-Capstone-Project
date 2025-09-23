@@ -9,6 +9,12 @@ export async function fetchAllSatellites(): Promise<{ name: string, tle1: string
   const API_URL = await getApiUrl();
 
   const response = await fetch(API_URL);
+
+  if (!response.ok){
+    Alert.alert("Response Failed from Celestrak", response.statusText);
+    return;
+  }
+
   const text = await response.text();
 
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
@@ -76,4 +82,93 @@ export async function fetchSatellitesById(
 
   console.log(`Fetched ${satellites.length} satellites out of requested ${noradIds.length}`);
   return satellites;
+}
+
+
+
+
+
+// hooks/useRefreshQuota.ts
+import { useState, useEffect, useCallback } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {Alert} from "react-native";
+
+const STORAGE_KEY = "refresh_state";
+const MAX_SINGULAR = 5;
+const MAX_BULK = 5;
+
+interface StoredState {
+  hourTimestamp: number;
+  singularCount: number;
+  bulkCount: number;
+}
+
+function getCurrentHourTimestamp() {
+  const now = new Date();
+  now.setMinutes(0, 0, 0);
+  return now.getTime();
+}
+
+export function useRefreshQuota() {
+  const [state, setState] = useState<StoredState | null>(null);
+
+  // Load from AsyncStorage & reset if needed
+  useEffect(() => {
+    (async () => {
+      const currentHour = getCurrentHourTimestamp();
+      const json = await AsyncStorage.getItem(STORAGE_KEY);
+
+      let newState: StoredState;
+      if (!json) {
+        // First launch, initialize
+        newState = {
+          hourTimestamp: currentHour,
+          singularCount: 0,
+          bulkCount: 0,
+        };
+      } else {
+        const parsed: StoredState = JSON.parse(json);
+        if (parsed.hourTimestamp !== currentHour) {
+          parsed.hourTimestamp = currentHour;
+          parsed.singularCount = 0;
+          parsed.bulkCount = 0;
+        }
+        newState = parsed;
+      }
+
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newState));
+      setState(newState);
+    })();
+  }, []);
+
+  // Function to consume a refresh
+  const tryRefresh = useCallback(
+    async (type: "singular" | "bulk") => {
+      if (!state) return false;
+
+      const max = type === "singular" ? MAX_SINGULAR : MAX_BULK;
+      const count = type === "singular" ? state.singularCount : state.bulkCount;
+
+      if (count >= max) return false;
+
+      const updatedState = {
+        ...state,
+        singularCount:
+          type === "singular" ? state.singularCount + 1 : state.singularCount,
+        bulkCount: type === "bulk" ? state.bulkCount + 1 : state.bulkCount,
+      };
+
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedState));
+      setState(updatedState);
+      return true;
+    },
+    [state]
+  );
+
+  return {
+    singularRemaining: state ? MAX_SINGULAR - state.singularCount : MAX_SINGULAR,
+    bulkRemaining: state ? MAX_BULK - state.bulkCount : MAX_BULK,
+    tryRefresh,
+    isLoading: state === null,
+  };
 }

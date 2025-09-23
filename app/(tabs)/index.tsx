@@ -7,30 +7,94 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from "react-native"; //core UI
+  ActivityIndicator,
+} from "react-native";
+import { useRefreshQuota } from "@/services/ApiQuery";
+import {useEffect, useState} from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {NUMBER_OF_BULK_SATELLITE_REFRESHES, NUMBER_OF_SINGULAR_SATELLITE_REFRESHES} from "@/app/_layout"; // Adjust path if needed
 
-//List of satellites
 const satellites = [
-  { name: "CUBEL", link: "/aLink/" }, //Links will be replaced with actual navigation links
+  { name: "CUBEL", link: "/aLink/" },
   { name: "FOX-1A(A0-85)", link: "/aLink/" },
   { name: "ISS (ZARYA)", link: "/aLink/" },
   { name: "QUBE", link: "/aLink/" },
   { name: "SL-16 DEB", link: "/aLink/" },
 ];
 
-//creates a new page
+  function getTimeTillNextHour() {
+    const now = new Date();
+    const nextHour = new Date(now);
+    nextHour.setMinutes(0, 0, 0); // reset to start of current hour
+    nextHour.setHours(nextHour.getHours() + 1); // go to next hour
+    return toString(nextHour.getTime() - now.getTime()); // milliseconds left
+  }
+
+  const toString = ( date : number) =>{
+      const currentTime = new Date(date);
+      return {minutes : currentTime.getMinutes(), seconds : currentTime.getSeconds()};
+  }
+
+
+
 export default function HomeScreen() {
-  //creates a React component 'HomeScreen'
-  const router = useRouter(); //gets navigation object for changing screens
+  const router = useRouter();
+  const { singularRemaining, bulkRemaining, isLoading } = useRefreshQuota();
+  const [time, setTime] = useState(getTimeTillNextHour());
+
+
+
+  useEffect(() => {
+    (async () => {
+    const json = await AsyncStorage.getItem("refresh_state");
+    if (json) {
+      const state = JSON.parse(json);
+      if ((state.singularCount || 0) < NUMBER_OF_SINGULAR_SATELLITE_REFRESHES) {
+      state.singularCount = (state.bulkCount || 0) + 1;
+      await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
+    }
+      await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
+    }
+
+    console.log(json);
+    })();
+
+
+    const interval = setInterval(() => {
+      setTime(getTimeTillNextHour());
+    }, 1000);
+
+
+
+
+    return () => clearInterval(interval)
+  }, [])
+
 
   return (
     <View style={styles.container}>
-      {/*UI Structure*/}
       <View style={styles.header}>
-        {/* Change to SkyPath logo */}
         <Ionicons name="rocket" size={32} color="#fff" />
         <Text style={styles.title}>SkyPath</Text>
       </View>
+
+      {/* Quota Display */}
+      {isLoading ? (
+        <ActivityIndicator color="white" />
+      ) : (
+        <View style={styles.quotaRow}>
+          <Text style={styles.quotaText}>
+            Singular Refreshes Left: {singularRemaining}
+          </Text>
+          <Text style={styles.quotaText}>
+            Bulk Refreshes Left: {bulkRemaining}
+          </Text>
+          <Text style={styles.quotaText}>
+            Time Till Refresh Reset : {time.minutes} minutes and {time.seconds} seconds
+          </Text>
+        </View>
+      )}
+
       {/* Search Bar */}
       <View style={styles.searchRow}>
         <Ionicons
@@ -46,48 +110,27 @@ export default function HomeScreen() {
         />
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />
       </View>
-      {/* Satellites section - Horizontal scrolling*/}
+
+      {/* Satellites section */}
       <View style={styles.satellitesList}>
         <Text style={styles.sectionTitle}>Satellites</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.satelliteRow}
-          // contentContainerStyle: set styles inside scrollview component
-          // might be useful for padding stuff later on
-          // contentContainerStyle={styles.satelliteRowContent}
-        >
-          {/* Makes each satellite a clickable link*/}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}>
           {satellites.map((sat, idx) => (
             <TouchableOpacity
-              key={idx} //unique key for each item
+              key={idx}
               style={styles.satelliteBox}
-              onPress={() => router.push(sat.link)} //Replace with actual link
+              onPress={() => router.push(sat.link)}
             >
               <View style={styles.satelliteIcon} />
-              {/* Placeholder for satellite clickable box*/}
               <Text style={styles.satelliteName}>{sat.name}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
       </View>
-
-      <View>
-        <Text style={{ color: "white" }}>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. In in justo
-          metus. Vestibulum id purus non nibh feugiat accumsan et vel lorem.
-          Integer ipsum metus, pulvinar in varius quis, lobortis eu augue.
-          Nullam facilisis commodo justo, suscipit fermentum ante lobortis
-          efficitur. Integer lacinia vestibulum erat sed lobortis. Suspendisse
-          in ornare tortor. Donec nisi lorem, molestie finibus finibus vel,
-          commodo vel magna.
-        </Text>
-      </View>
     </View>
   );
 }
 
-//Stles for the HomeScreen
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -95,20 +138,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 70,
   },
-
   header: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 18,
   },
-
   title: {
     color: "#fff",
     fontSize: 28,
     fontWeight: "bold",
     marginLeft: 12,
   },
-
+  quotaRow: {
+    marginBottom: 12,
+  },
+  quotaText: {
+    color: "#fff",
+    fontSize: 14,
+  },
   searchRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -118,12 +165,10 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     height: 40,
   },
-
   searchInput: {
     flex: 1,
     color: "#fff",
   },
-
   sectionTitle: {
     color: "#fff",
     fontSize: 22,
@@ -131,26 +176,17 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 8,
   },
-
-  // subject to change
   satellitesList: {
     marginBottom: 10,
   },
-
   satelliteRow: {
     flexDirection: "row",
     marginBottom: 10,
   },
-
-  // satelliteRowContent: {
-  //   alignItems: "flex-start",
-  // },
-
   satelliteBox: {
     alignItems: "center",
     marginRight: 16,
   },
-
   satelliteIcon: {
     width: 80,
     height: 80,
@@ -158,7 +194,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#8791a8ff",
     marginBottom: 8,
   },
-
   satelliteName: {
     color: "#fff",
     fontSize: 14,

@@ -1,7 +1,5 @@
-// Learn more https://docs.expo.io/guides/customizing-metro
-
-//purely for webbased
 const { getDefaultConfig } = require('expo/metro-config');
+
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
 // Add wasm asset support
@@ -15,5 +13,7 @@ config.server.enhanceMiddleware = (middleware) => {
     middleware(req, res, next);
   };
 };
+
+config.resolver.sourceExts.push('sql'); // <--- add this
 
 module.exports = config;
