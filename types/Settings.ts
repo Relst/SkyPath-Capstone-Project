@@ -1,8 +1,9 @@
 import {type} from "node:os";
 
 export const enum REFRESH {
-  ALL= "ALL",
-  SPECIFIC = "SPECIFIC"
+  ALL = "ALL",
+  SPECIFIC = "SPECIFIC",
+  NONE = "NONE"
 }
 
 export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"

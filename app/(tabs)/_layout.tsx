@@ -1,143 +1,83 @@
-import { Tabs } from "expo-router";
+import {Tabs, useRouter} from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
-import { Platform, Alert } from "react-native";
+import { Platform } from "react-native";
 import { HapticTab } from "@/components/HapticTab";
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { bootstrapApp, InitializationState, formatManualRefreshMessage } from "@/services/initService";
-import InitialisationModal from "@/app/modals/initialisationModal";
-import ResultModal, { ResultModalType } from "@/app/modals/ResultModal";
-import { fetchAndStoreAllSatellites, fetchAndStoreSatellitesById } from "@/services/dbService";
-import { refreshSatellitesIfNeeded } from "@/services/satelliteServices";
+import { useDrizzleDB, useDrizzleWithMigrations } from "@/DB/Drizzle-Provider";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
+import {SatelliteCatalogue, Satellites} from "@/DB/schema";
+import {RunStartupLogic} from "@/services/initService";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const colorScheme = useColorScheme(); // light/dark mode
+  const db = useDrizzleDB();
+  const { success } = useDrizzleWithMigrations();
   const hasInitialized = useRef(false);
+  const router = useRouter();
 
-  const [state, setState] = useState<InitializationState>({
-    appInitialized: false,
-    ready: false,
-    showQueryModal: false,
-    showResultModal: false,
-    resultModalType: 'info',
-    resultModalMessage: ''
-  });
+  // Control modal visibility
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    bootstrapApp(state, setState, hasInitialized)
-      .then(() => console.log('Application Bootstrapped'))
-      .catch(err => console.error(err));
-  }, []);
+    if (!success || hasInitialized.current) return;
+      hasInitialized.current = true;
 
-  // Async handlers for the initialization modal
-  const handleQueryAll = async () => {
+      const initialize = async () => {
+        await RunStartupLogic();
+
+        const updateTimeStr = await AsyncStorage.getItem("SatCat_LastUpdated");
+        const updateTime = updateTimeStr ? parseInt(updateTimeStr) : 0;
+
+        const now = Date.now();
+        const oneWeek = 7 * 24 * 60 * 60 * 1000;
+        const numCatalogues = await db.$count(SatelliteCatalogue);
+
+        if (now - updateTime > oneWeek ||  numCatalogues == 0) {
+          const completed = await fetchAndStoreSatelliteCatalogue(db);
+        }
+        onFirstApplicationOpen();
+    };
+    initialize();
+  }, [success]);
+
+
+  // Show modal if database is empty
+  const onFirstApplicationOpen = async () => {
     try {
-      const result = await fetchAndStoreAllSatellites();
-      return result;
+      const count = await db.$count(Satellites);
+      console.log(count);
+      console.log((await db.select().from(Satellites)).length);
+      if (count === 0) setShowModal(true);
     } catch (err) {
-      Alert.alert("Error", "Failed to fetch all satellites");
-      throw err;
-    }
-  };
-
-  const handleQueryByIds = async (ids: number[]) => {
-    try {
-      const result = await fetchAndStoreSatellitesById(ids);
-      return result;
-    } catch (err) {
-      Alert.alert("Error", "Failed to fetch specific satellites");
-      throw err;
-    }
-  };
-
-  // Handle successful query completion from InitialisationModal
-  const handleQueryComplete = (message: string, type: 'queryAll' | 'queryByIds') => {
-    // Close initialization modal and show result modal
-    setState(prev => ({
-      ...prev,
-      showQueryModal: false,
-      ready: true, // Now the app is ready
-      showResultModal: true,
-      resultModalType: 'success',
-      resultModalTitle: type === 'queryAll' ? 'All Satellites Loaded' : 'Satellites Loaded',
-      resultModalMessage: message
-    }));
-  };
-
-  const showResultModal = (
-    message: string,
-    type: ResultModalType = 'info',
-    title?: string,
-    dismissable: boolean = true
-  ) => {
-    setState(prev => ({
-      ...prev,
-      showResultModal: true,
-      resultModalType: type,
-      resultModalMessage: message,
-      resultModalTitle: title
-    }));
-  };
-
-  // Function to close result modal
-  const hideResultModal = () => {
-    setState(prev => ({
-      ...prev,
-      showResultModal: false,
-      resultModalMessage: '',
-      resultModalTitle: undefined
-    }));
-  };
-
-
-  const handleManualRefresh = async () => {
-    try {
-      showResultModal("Refreshing satellite data...", "info", "Please Wait", false);
-
-      const result = await refreshSatellitesIfNeeded();
-      const message = formatManualRefreshMessage(result);
-
-      showResultModal(message, "refresh", "Refresh Complete");
-
-    } catch (error) {
-      showResultModal(
-        "Failed to refresh satellite data. Please check your internet connection and try again.",
-        "error",
-        "Refresh Failed"
-      );
+      console.error(err);
+      setShowModal(true);
     }
   };
 
   return (
     <>
-      {/* Initialization Modal - shown when database is empty */}
-      <InitialisationModal
-        visible={state.showQueryModal}
-        onQueryAll={handleQueryAll}
-        onQueryByIds={handleQueryByIds}
-        onClose={() => setState(prev => ({ ...prev, showQueryModal: false }))}
-        onQueryComplete={handleQueryComplete}
+      {/* RefreshApplicationModal handles all steps, validation, and batch progress internally */}
+      <RefreshApplicationModal
+        visible={showModal}
+        onClose={() => setShowModal(false)}
+        colorScheme={colorScheme}
+        router={router}
       />
 
-      {/* Result Modal - shown for all result displays */}
-      <ResultModal
-        visible={state.showResultModal}
-        title={state.resultModalTitle}
-        message={state.resultModalMessage}
-        type={state.resultModalType}
-        onClose={hideResultModal}
-      />
-
+      {/* Bottom Tabs */}
       <Tabs
         screenOptions={{
-          tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+          tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint, // active tab color
           headerShown: false,
           tabBarButton: HapticTab,
           tabBarBackground: TabBarBackground,
           tabBarStyle: Platform.select({
-            ios: { position: "absolute" },
+            ios: { position: "absolute" }, // overlay on iOS
             default: {},
           }),
         }}
@@ -150,9 +90,9 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="satellite"
+          name="SatelliteCataloguePage"
           options={{
-            title: "Satellite",
+            title: "Catalogue Page",
             tabBarIcon: ({ color }) => <IconSymbol size={28} name="laser.burst" color={color} />,
           }}
         />
@@ -161,7 +101,6 @@ export default function TabLayout() {
           options={{
             title: "Settings",
             tabBarIcon: ({ color }) => <IconSymbol size={28} name="gearshape.fill" color={color} />,
-            headerShown: false,
           }}
         />
       </Tabs>

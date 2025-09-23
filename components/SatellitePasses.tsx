@@ -61,6 +61,12 @@ export function SatellitePasses({ passes, minElevation, calculating }: { passes:
           <Text style={styles.value}>{formatDuration(Math.floor(pass.duration))}</Text>
         </View>
 
+        {/* Duration */}
+        <View style={styles.row}>
+          <Text style={styles.label}>Duration :</Text>
+          <Text style={styles.value}>{formatDuration(Math.floor((new Date(pass.los0).getTime() - new Date(pass.aos0).getTime())/1000))}</Text>
+        </View>
+
         {/* Time Till This Pass */}
         {(() => {
           const now = new Date();
