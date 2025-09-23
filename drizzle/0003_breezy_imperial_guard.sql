@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `SatelliteCatalogue_norad_cat_id_unique` ON `SatelliteCatalogue` (`norad_cat_id`);
