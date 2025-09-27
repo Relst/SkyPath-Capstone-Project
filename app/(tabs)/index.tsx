@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -90,7 +91,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="rocket" size={32} color="#fff" />
+        <Image source={require('../../assets/images/skypath-logo.png')} style={{ width: 50, height: 50 }} />
         <Text style={styles.title}>SkyPath</Text>
       </View>
 
@@ -163,7 +164,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#18213B",
+    backgroundColor: "#1B263B",
     paddingHorizontal: 20,
     paddingTop: 70,
   },
