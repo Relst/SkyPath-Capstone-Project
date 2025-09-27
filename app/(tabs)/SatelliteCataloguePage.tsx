@@ -1,3 +1,4 @@
+import AdvancedSearchDropdown from '@/components/AdvancedSearchDropdown';
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
 import { like, or } from 'drizzle-orm';
@@ -42,6 +43,9 @@ export default function SatelliteList() {
     satellites: CatalogueSatellites[];
     page: number;
   } | null>(null);
+
+  // ADVANCED SEARCH STATES
+  const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
 
   // Refs
   const debounceTimerRef = useRef<NodeJS.Timeout>();
@@ -242,6 +246,11 @@ export default function SatelliteList() {
     );
   };
 
+  // ADVANCED SEARCH TOGGLE
+  const toggleAdvancedSearch = () => {
+    setShowAdvancedSearch((prev) => !prev);
+  };
+
   return (
     <View style={styles.container}>
       {/* Search Bar */}
@@ -261,6 +270,12 @@ export default function SatelliteList() {
           </TouchableOpacity>
         )}
       </View>
+
+      {/* Advanced Search Dropdown */}
+      <AdvancedSearchDropdown 
+        isOpen={showAdvancedSearch}
+        onToggle={toggleAdvancedSearch}
+      />
 
       {/* Search Status */}
       <View style={styles.statusContainer}>
