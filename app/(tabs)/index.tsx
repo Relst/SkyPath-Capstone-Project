@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Image,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -23,70 +24,74 @@ const satellites = [
 ];
 
 const discoverItems = [
-  {name: "info1", 
-    text: "Title",
-    info: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"
+  {
+    name: "info1",
+    text: "Getting Started",
+    info:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
   },
-
-  {name: "info2", 
-    text: "Title", 
-    info: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"
+  {
+    name: "info2",
+    text: "Catalogue",
+    info:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
   },
-
-  {name: "info3", 
-    text: "Title", 
-    info: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"
+  {
+    name: "info3",
+    text: "Search & Filter",
+    info:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
   },
-]
+  {
+    name: "info4",
+    text: "Favourites",
+    info:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+  },
+];
 
-  function getTimeTillNextHour() {
-    const now = new Date();
-    const nextHour = new Date(now);
-    nextHour.setMinutes(0, 0, 0); // reset to start of current hour
-    nextHour.setHours(nextHour.getHours() + 1); // go to next hour
-    return toString(nextHour.getTime() - now.getTime()); // milliseconds left
-  }
+function getTimeTillNextHour() {
+  const now = new Date();
+  const nextHour = new Date(now);
+  nextHour.setMinutes(0, 0, 0); // reset to start of current hour
+  nextHour.setHours(nextHour.getHours() + 1); // go to next hour
+  return toString(nextHour.getTime() - now.getTime()); // milliseconds left
+}
 
-  const toString = ( date : number) =>{
-      const currentTime = new Date(date);
-      return {minutes : currentTime.getMinutes(), seconds : currentTime.getSeconds()};
-  }
-
-
+const toString = (date: number) => {
+  const currentTime = new Date(date);
+  return { minutes: currentTime.getMinutes(), seconds: currentTime.getSeconds() };
+};
 
 export default function HomeScreen() {
   const router = useRouter();
   const { singularRemaining, bulkRemaining, isLoading } = useRefreshQuota();
   const [time, setTime] = useState(getTimeTillNextHour());
 
-  //For discover info
+  // Discover info 
   const [modalVisible, setModalVisible] = useState(false);
-  const [modalInfo, setModalInfo] = useState({title: "", body: ""});
-
+  const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
 
   useEffect(() => {
     (async () => {
-    const json = await AsyncStorage.getItem("refresh_state");
-    if (json) {
-      const state = JSON.parse(json);
-      if ((state.singularCount || 0) < NUMBER_OF_SINGULAR_SATELLITE_REFRESHES) {
-      state.singularCount = (state.bulkCount || 0) + 1;
-      await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
-    }
-      await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
-    }
-
-    console.log(json);
+      const json = await AsyncStorage.getItem("refresh_state");
+      if (json) {
+        const state = JSON.parse(json);
+        if ((state.singularCount || 0) < NUMBER_OF_SINGULAR_SATELLITE_REFRESHES) {
+          state.singularCount = (state.bulkCount || 0) + 1;
+          await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
+        }
+        await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
+      }
+      console.log(json);
     })();
-
 
     const interval = setInterval(() => {
       setTime(getTimeTillNextHour());
     }, 1000);
 
-    return () => clearInterval(interval)
-  }, [])
-
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -145,21 +150,60 @@ export default function HomeScreen() {
         </ScrollView>
       </View>
 
-    {/* Divider line*/}
-    <View style={styles.divider} />
-      
-      {/*Discover section*/}
+      {/* Divider line*/}
+      <View style={styles.divider} />
+
+      <View style={styles.watchlistContainer}>
+        <Text style={styles.sectionTitle}>Watchlist</Text>
+      </View>
+
+
+      {/* Divider line*/}
+      <View style={styles.divider} />
+
+      {/* Discover section */}
       <Text style={styles.sectionTitle}>Discover</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}>
         {discoverItems.map((item) => (
-          <View key={item.name} style={styles.discoverBox}>
+          <TouchableOpacity
+            key={item.name}
+            style={styles.discoverBox}
+            onPress={() => {
+              setModalInfo({ title: item.text, body: item.info });
+              setModalVisible(true);
+            }}
+          >
             <Text style={styles.discoverText}>{item.text}</Text>
-          </View>
+          </TouchableOpacity>
         ))}
       </ScrollView>
+
+
+      {/* Modal for Discover Info */}
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <Text style={styles.modalTitle}>{modalInfo.title}</Text>
+            <Text style={styles.modalBody}>{modalInfo.body}</Text>
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={styles.modalButtonText}>Exit</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+
+
 
 const styles = StyleSheet.create({
   container: {
@@ -203,8 +247,8 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 22,
     fontWeight: "bold",
-    marginTop: 10,
-    marginBottom: 8,
+    marginTop: -8,
+    marginBottom: 18,
   },
   satellitesList: {
     marginBottom: 10,
@@ -218,8 +262,8 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   satelliteIcon: {
-    width: 80,
-    height: 80,
+    width: 90,
+    height: 90,
     borderRadius: 24,
     backgroundColor: "#8791a8ff",
     marginBottom: 8,
@@ -234,11 +278,18 @@ const styles = StyleSheet.create({
     marginVertical: 18,
     borderRadius: 2,
   },
+
+   watchlistContainer: {
+    marginTop: 20,
+    marginBottom: 24,
+    borderRadius: 18,
+  },
+  
   discoverBox: {
-    width: 120,
-    height: 80,
+    width: 150,
+    height: 85,
     borderRadius: 24,
-    backgroundColor: "#8791a8ff", 
+    backgroundColor: "#8791a8ff",
     marginRight: 16,
     justifyContent: "center",
     alignItems: "center",
@@ -246,7 +297,50 @@ const styles = StyleSheet.create({
   },
   discoverText: {
     color: "#fff",
-    fontSize: 14, 
+    fontSize: 14,
     textAlign: "center",
   },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalBox: {
+    width: '80%',
+    padding: 24,
+    backgroundColor: '#232C48',
+    borderRadius: 18,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalTitle: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 20,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  modalBody: {
+    color: '#fff',
+    fontSize: 16,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  modalButton: {
+    backgroundColor: '#3D4259',
+    paddingVertical: 8,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  modalButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+ 
 });
