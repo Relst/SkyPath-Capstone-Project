@@ -1,18 +1,17 @@
+import { NUMBER_OF_SINGULAR_SATELLITE_REFRESHES } from "@/app/_layout"; // Adjust path if needed
+import { useRefreshQuota } from "@/services/ApiQuery";
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
-  ActivityIndicator,
+  View
 } from "react-native";
-import { useRefreshQuota } from "@/services/ApiQuery";
-import {useEffect, useState} from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import {NUMBER_OF_BULK_SATELLITE_REFRESHES, NUMBER_OF_SINGULAR_SATELLITE_REFRESHES} from "@/app/_layout"; // Adjust path if needed
 
 const satellites = [
   { name: "CUBEL", link: "/aLink/" },
@@ -21,6 +20,23 @@ const satellites = [
   { name: "QUBE", link: "/aLink/" },
   { name: "SL-16 DEB", link: "/aLink/" },
 ];
+
+const discoverItems = [
+  {name: "info1", 
+    text: "Title",
+    info: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"
+  },
+
+  {name: "info2", 
+    text: "Title", 
+    info: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"
+  },
+
+  {name: "info3", 
+    text: "Title", 
+    info: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"
+  },
+]
 
   function getTimeTillNextHour() {
     const now = new Date();
@@ -42,6 +58,9 @@ export default function HomeScreen() {
   const { singularRemaining, bulkRemaining, isLoading } = useRefreshQuota();
   const [time, setTime] = useState(getTimeTillNextHour());
 
+  //For discover info
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalInfo, setModalInfo] = useState({title: "", body: ""});
 
 
   useEffect(() => {
@@ -64,9 +83,6 @@ export default function HomeScreen() {
       setTime(getTimeTillNextHour());
     }, 1000);
 
-
-
-
     return () => clearInterval(interval)
   }, [])
 
@@ -79,7 +95,7 @@ export default function HomeScreen() {
       </View>
 
       {/* Quota Display */}
-      {isLoading ? (
+      {/* {isLoading ? (
         <ActivityIndicator color="white" />
       ) : (
         <View style={styles.quotaRow}>
@@ -93,7 +109,7 @@ export default function HomeScreen() {
             Time Till Refresh Reset : {time.minutes} minutes and {time.seconds} seconds
           </Text>
         </View>
-      )}
+      )} */}
 
       {/* Search Bar */}
       <View style={styles.searchRow}>
@@ -105,7 +121,7 @@ export default function HomeScreen() {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search a Satellite"
+          placeholder="Search favourite Satellite"
           placeholderTextColor="#AAA"
         />
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />
@@ -113,7 +129,7 @@ export default function HomeScreen() {
 
       {/* Satellites section */}
       <View style={styles.satellitesList}>
-        <Text style={styles.sectionTitle}>Satellites</Text>
+        <Text style={styles.sectionTitle}>Favourites</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}>
           {satellites.map((sat, idx) => (
             <TouchableOpacity
@@ -127,6 +143,19 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
       </View>
+
+    {/* Divider line*/}
+    <View style={styles.divider} />
+      
+      {/*Discover section*/}
+      <Text style={styles.sectionTitle}>Discover</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}>
+        {discoverItems.map((item) => (
+          <View key={item.name} style={styles.discoverBox}>
+            <Text style={styles.discoverText}>{item.text}</Text>
+          </View>
+        ))}
+      </ScrollView>
     </View>
   );
 }
@@ -145,7 +174,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#fff",
-    fontSize: 28,
+    fontSize: 35,
     fontWeight: "bold",
     marginLeft: 12,
   },
@@ -197,5 +226,26 @@ const styles = StyleSheet.create({
   satelliteName: {
     color: "#fff",
     fontSize: 14,
+  },
+  divider: {
+    height: 2,
+    backgroundColor: "#222A3A",
+    marginVertical: 18,
+    borderRadius: 2,
+  },
+  discoverBox: {
+    width: 120,
+    height: 80,
+    borderRadius: 24,
+    backgroundColor: "#8791a8ff", 
+    marginRight: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  discoverText: {
+    color: "#fff",
+    fontSize: 14, 
+    textAlign: "center",
   },
 });
