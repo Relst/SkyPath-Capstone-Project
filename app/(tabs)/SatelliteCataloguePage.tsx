@@ -320,13 +320,9 @@ const styles = StyleSheet.create({
     paddingTop: 50
   },
   searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#232C48",
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    marginBottom: 20,
-    height: 40,
+    flexDirection: 'row',
+    margin: 16,
+    alignItems: 'center'
   },
   searchInput: {
     flex: 1,
@@ -334,7 +330,7 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
     borderWidth: 1,
     borderRadius: 8,
-    backgroundColor: '#232C48',
+    backgroundColor: '#fff',
     fontSize: 16,
   },
   clearButton: {
@@ -387,7 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     marginHorizontal: 16,
     marginVertical: 4,
-    borderRadius: 15,
+    borderRadius: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
