@@ -1,4 +1,4 @@
-import AdvancedSearchDropdown from '@/components/AdvancedSearchDropdown';
+import AdvancedSearchDropdown, { SearchFilters } from '@/components/AdvancedSearchDropdown';
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
 import { like, or } from 'drizzle-orm';
@@ -46,6 +46,7 @@ export default function SatelliteList() {
 
   // ADVANCED SEARCH STATES
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
+  const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
 
   // Refs
   const debounceTimerRef = useRef<NodeJS.Timeout>();
@@ -251,6 +252,10 @@ export default function SatelliteList() {
     setShowAdvancedSearch((prev) => !prev);
   };
 
+  const handleFiltersChange = useCallback((filters: SearchFilters) => {
+    setSearchFilters(filters);
+  }, []);
+
   return (
     <View style={styles.container}>
       {/* Search Bar */}
@@ -275,6 +280,8 @@ export default function SatelliteList() {
       <AdvancedSearchDropdown 
         isOpen={showAdvancedSearch}
         onToggle={toggleAdvancedSearch}
+        filters={searchFilters}
+        onFiltersChange={handleFiltersChange}
       />
 
       {/* Search Status */}
