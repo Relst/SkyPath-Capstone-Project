@@ -1,16 +1,55 @@
-import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { OWNERS } from "../types/CelestrakDatabaseTypes";
+
+import { FontAwesome5 } from "@expo/vector-icons";
+import { DropdownSelect } from "react-native-input-select";
+
+export interface SearchFilters {
+  launchSite?: string;
+  owner?: string;
+  objectType?: string;
+  opsStatus?: string;
+  orbitCenter?: string;
+  orbitType?: string;
+}
 
 interface AdvancedSearchDropdownProps {
   isOpen: boolean;
   onToggle: () => void;
+  filters: SearchFilters;
+  onFiltersChange: (filters: SearchFilters) => void;
+  onApplyFilters: () => void;
 }
 
 export default function AdvancedSearchDropdown({
   isOpen,
   onToggle,
+  filters,
+  onFiltersChange,
+  onApplyFilters,
 }: AdvancedSearchDropdownProps) {
+  const handleFilterChange = (
+    key: keyof SearchFilters,
+    value: string | undefined
+  ) => {
+    onFiltersChange({
+      ...filters,
+      [key]: value === "" ? undefined : value,
+    });
+  };
+
+  const clearAllFilters = () => {
+    onFiltersChange({});
+  };
+
+  const hasActiveFilters = Object.values(filters).some(
+    (value) => value !== undefined && value !== ""
+  );
+  const filterCount = Object.values(filters).filter(
+    (value) => value !== undefined && value !== ""
+  ).length;
+
   return (
     <View style={styles.container}>
       <Pressable
@@ -21,17 +60,54 @@ export default function AdvancedSearchDropdown({
         onPress={onToggle}
       >
         <Text style={styles.toggleText}>Advanced Search</Text>
-        <FontAwesome5 name="plus" size={16} color="#fff" />
+        {isOpen ? (
+          <FontAwesome5 name="angle-up" size={18} color="#fff" />
+        ) : (
+          <FontAwesome5 name="angle-down" size={18} color="#fff" />
+        )}
       </Pressable>
 
       {/* collapsible content here */}
       {isOpen && (
-        <View>
-          <Text>launch sites</Text>
-          <Text>ops status</Text>
-          <Text>object type</Text>
-          <Text>yadda yadda</Text>
-          <Text>yadda yadda yadda</Text>
+        <View style={styles.content}>
+          <ScrollView
+            style={styles.scrollContainer}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Owners Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Owner</Text>
+              <DropdownSelect
+                placeholder="Select a an owner..."
+                options={OWNERS}
+                selectedValue={filters.owner || ""}
+                onValueChange={(value: any) =>
+                  handleFilterChange("owner", value)
+                }
+                primaryColor="#007AFF"
+                dropdownStyle={styles.dropdownStyles}
+                dropdownIconStyle={{ top: "50%" }}
+                //modalOptionsContainerStyle={styles.modalStyles}
+                modalControls={{
+                  modalOptionsContainerStyle: styles.modalStyles,
+                }}
+                optionTextStyle={styles.optionTextStyles} // doesnt work
+                optionTextNumberOfLines={2} // doesnt work
+                placeholderStyle={styles.placeholderStyle}
+                isSearchable={true}
+                searchControls={{
+                  textInputStyle: styles.searchInputStyles,
+                  textInputContainerStyle: styles.searchContainer,
+                  textInputProps: {
+                    placeholder: "Search owners...",
+                  },
+                }}
+                checkboxControls={{
+                  checkboxLabelStyle: styles.checkboxLabelStyle,
+                }}
+              />
+            </View>
+          </ScrollView>
         </View>
       )}
     </View>
@@ -60,4 +136,55 @@ const styles = StyleSheet.create({
   toggleButtonPressed: {
     opacity: 0.6,
   },
+  content: {
+    marginHorizontal: 16,
+    backgroundColor: "#f9f9f9",
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+  },
+  dropdownContainer: {
+    //borderColor: "#F00", // temp
+    //borderWidth: 5,
+    //borderRadius: 8,
+    flex: 1,
+    alignItems: "flex-start",
+    //paddingHorizontal: 10,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    //marginHorizontal: 12,
+  },
+  dropdownStyles: {
+    borderColor: "#0f0", // temp
+    borderWidth: 2,
+    borderRadius: 8,
+    marginTop: 8,
+    minHeight: 30, // controls height of dropdown, idfk why it's minHeight, just height not work; 10 good
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    //width: "95%",
+    //marginHorizontal: 12,
+    //alignSelf: "center", // has a mind of its own, needs alignSelf to center as flex on container doesn't work
+    // flexDirection: "row",
+    // alignItems: "center", // used padding on parent of parent instead
+  },
+  optionTextStyles: {
+    fontSize: 20,
+    color: "#333",
+  },
+  checkboxLabelStyle: {
+    fontSize: 14,
+    flex: 1,
+    flexWrap: "wrap",
+    width: "100%",
+    maxHeight: 36, // roughly 2 lines at 18px line height
+    lineHeight: 18,
+    //textAlign: "left",
+  },
+  modalStyles: {
+    paddingHorizontal: 0,
+  },
+  // optionTextStyles: { fontSize: 16 },
 });
