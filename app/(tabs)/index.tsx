@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 35,
     fontWeight: "bold",
-    marginLeft: 12,
+    marginLeft: 5,
   },
   quotaRow: {
     marginBottom: 12,
@@ -322,11 +322,12 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     alignItems: 'center',
   },
   modalBox: {
-    width: '80%',
+    width: '100%',
+    height: '85%',
     padding: 24,
     backgroundColor: '#232C48',
     borderRadius: 18,
