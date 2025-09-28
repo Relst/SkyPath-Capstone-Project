@@ -39,10 +39,6 @@ export function SatelliteInfo({ data }: { data: SatelliteData }) {
         <Text style={styles.label}>Elevation:</Text>
         <Text style={styles.value}>{data.elevation.toFixed(2)}°</Text>
       </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>Norad Id:</Text>
-        <Text style={styles.value}>{data.noradId}</Text>
-      </View>
     </View>
   );
 }

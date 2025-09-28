@@ -215,7 +215,12 @@ export default function SatelliteDetails() {
       {calculating && <ActivityIndicator size="small" />}
 
       {/* List of passes */}
-      <SatellitePasses passes={passes} minElevation={minElevation} calculating = {calculating} />
+      <SatellitePasses
+        passes={passes}
+        minElevation={minElevation}
+        calculating={calculating}
+        viewingPassId={viewingPassId}
+      />
     </ScrollView>
   );
 }
