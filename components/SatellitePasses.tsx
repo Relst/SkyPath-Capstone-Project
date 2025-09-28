@@ -93,26 +93,43 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
             {/* Time Till This Pass */}
             {(() => {
               const now = new Date();
-              const passTime = new Date(selectedPass.aos);
-              const timeDiff = Math.max(0, Math.floor((passTime.getTime() - now.getTime()) / 1000));
-              if (passTime > now) {
+              const aos = new Date(selectedPass.aos);
+              const los = new Date(selectedPass.los);
+
+              let status = '';
+
+              if (now < aos) {
+                // Upcoming pass – show time till pass
+                const timeDiff = Math.floor((aos.getTime() - now.getTime()) / 1000);
                 const days = Math.floor(timeDiff / (60 * 60 * 24));
                 const hours = Math.floor((timeDiff % (60 * 60 * 24)) / (60 * 60));
                 const minutes = Math.floor((timeDiff % (60 * 60)) / 60);
+
                 let timeString = '';
                 if (days > 0) timeString += `${days}d `;
                 if (hours > 0 || days > 0) timeString += `${hours}h `;
-                timeString += `${minutes}m`;
-                return (
-                  <View style={styles.detailRow}>
-                    <Text style={styles.label}>T till pass:</Text>
-                    <Text style={styles.value}>
-                      {timeString.trim()}
-                    </Text>
-                  </View>
-                );
+                if (minutes > 0) timeString += `${minutes}m`;
+                if (minutes < 5 && hours == 0 && days == 0 ) {
+                  const seconds = Math.floor((timeDiff % (60)));
+                  timeString += `${minutes > 0 ? ' ' : ''}${seconds}s`;
+                };
+
+
+                status = `Time till pass: ${timeString.trim()}`;
+              } else if (now >= aos && now <= los) {
+                // Currently passing
+                status = 'Passing';
+              } else {
+                // Already passed
+                status = 'Pass Completed';
               }
-              return null;
+
+              return (
+                <View style={styles.detailRow}>
+                  <Text style={styles.label}>Status:</Text>
+                  <Text style={styles.value}>{status}</Text>
+                </View>
+              );
             })()}
           </View>
         </View>

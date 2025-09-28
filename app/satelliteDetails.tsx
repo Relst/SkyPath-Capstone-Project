@@ -36,7 +36,12 @@ export default function SatelliteDetails() {
       const daysLookAhead = (settings).DAYS_TO_LOOK_AHEAD;
       const computed = await computeSatellitePassesForSatellite(noradId, daysLookAhead);
       setPasses(computed);
-      if (computed.length > 0) setViewingPassId(1); // auto-select first pass
+      if (computed.length > 0) {
+          const now = new Date();
+          const firstUpcomingIndex = computed.findIndex(pass => new Date(pass.aos) > now);
+          // If all passes are in the past, fallback to the first pass
+          setViewingPassId(firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : 1);
+      }
       setCalculating(false);
     }
     loadPasses();
