@@ -135,18 +135,23 @@ export default function HomeScreen() {
 
       {/* Satellites section */}
       <View style={styles.satellitesList}>
-        <Text style={styles.sectionTitle}>Favourites</Text>
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionTitle}>Favourites</Text>
+          <TouchableOpacity onPress={() => router.push("/TemporaryPage")}>
+            <Text style={styles.seeAll}>See All</Text>
+          </TouchableOpacity>
+        </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}>
           {satellites.map((sat, idx) => (
-            <TouchableOpacity
-              key={idx}
-              style={styles.satelliteBox}
-              onPress={() => router.push(sat.link)}
-            >
-              <View style={styles.satelliteIcon} />
-              <Text style={styles.satelliteName}>{sat.name}</Text>
-            </TouchableOpacity>
-          ))}
+          <TouchableOpacity
+            key={idx}
+            style={styles.satelliteBox}
+            onPress={() => router.push(sat.link)}
+          >
+            <View style={styles.satelliteIcon} />
+            <Text style={styles.satelliteName}>{sat.name}</Text>
+          </TouchableOpacity>
+        ))}
         </ScrollView>
       </View>
 
@@ -243,11 +248,26 @@ const styles = StyleSheet.create({
     flex: 1,
     color: "#fff",
   },
+
+  sectionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+
+  seeAll: {
+    color: "#fff",
+    fontSize: 14,
+    opacity: 0.75,
+    marginRight: 4,
+  },
+
+  
   sectionTitle: {
     color: "#fff",
     fontSize: 22,
     fontWeight: "bold",
-    marginTop: -8,
     marginBottom: 18,
   },
   satellitesList: {
@@ -280,7 +300,6 @@ const styles = StyleSheet.create({
   },
 
    watchlistContainer: {
-    marginTop: 20,
     marginBottom: 24,
     borderRadius: 18,
   },
