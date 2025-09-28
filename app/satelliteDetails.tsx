@@ -15,6 +15,7 @@ export const navigationOptions = {
 };
 
 export default function SatelliteDetails() {
+  // const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const noradId = parseInt(id, 10);
   const { satelliteData, loading } = useSatelliteTracking(noradId);
@@ -45,7 +46,24 @@ export default function SatelliteDetails() {
 
   return (
     <ScrollView style={{ flex: 1, padding: 0, backgroundColor: '#1B263B' }}>
-      <View style={{ paddingTop: 28, paddingBottom: 12 }}>
+      {/* Back Button */}
+      <TouchableOpacity
+        //onPress={() => router.back()}
+        style={{
+          position: 'absolute',
+          top: 40,
+          left: 16,
+          zIndex: 10,
+          backgroundColor: '#202a3c',
+          borderRadius: 8,
+          paddingVertical: 6,
+          paddingHorizontal: 14,
+        }}
+      >
+        <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
+      </TouchableOpacity>
+
+      <View style={{ paddingTop: 44, paddingBottom: 12 }}>
         <Text
           style={{
             fontSize: 24,
@@ -86,7 +104,7 @@ export default function SatelliteDetails() {
 
       {/* Pass navigation */}
       {passes.length > 0 && (
-        <View style={{ alignItems: "center", marginVertical: 16 }}>
+        <View style={{ alignItems: "center", marginVertical: 0 }}>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
             <TouchableOpacity
               disabled={viewingPassId <= 1}
@@ -190,7 +208,9 @@ export default function SatelliteDetails() {
           No upcoming passes available
         </Text>
       )}
-
+      <Text style={{fontSize: 24, fontWeight: 'bold', marginVertical: 18, color: '#fff', textAlign: 'center',}}>
+        Live Satellite Info
+      </Text>
       <SatelliteInfo data={satelliteData} />
       {calculating && <ActivityIndicator size="small" />}
 

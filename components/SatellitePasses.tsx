@@ -7,7 +7,7 @@ export function SatellitePasses({ passes, minElevation, calculating }: { passes:
   if (!passes || passes.length === 0) return <Text style={styles.noPasses}>No passes found</Text>;
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.title}>Satellite Details</Text>
+      <Text style={styles.title}>Satellite Passes</Text>
       {passes.length === 0 && !calculating ? (
         <Text style={styles.noPasses}>No passes found for the selected criteria</Text>
       ) : (
@@ -115,6 +115,8 @@ export function SatellitePasses({ passes, minElevation, calculating }: { passes:
                 })()}
               </View>
             </View>
+            {/* White line at the bottom border */}
+            <View style={styles.bottomLine} />
           </View>
         ))
       )}
@@ -124,12 +126,12 @@ export function SatellitePasses({ passes, minElevation, calculating }: { passes:
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#182233',
+    backgroundColor: '#1B263B',
     flex: 1,
     paddingHorizontal: 0,
   },
   passBlock: {
-    marginVertical: 16,
+    marginVertical: 0,
     padding: 18,
     borderRadius: 0,
     backgroundColor: '#232d44',
@@ -137,9 +139,20 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
-    width: '100%',           // Make block take full width of parent
-    alignSelf: 'center',     // Center block in ScrollView
-    marginHorizontal: 0,     // Remove horizontal margin
+    width: '100%',
+    alignSelf: 'center',
+    marginHorizontal: 0,
+    position: 'relative', // Needed for absolute bottom line
+  },
+  bottomLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 1,
+    backgroundColor: '#bfc8e6',
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
   },
   headerRow: {
     flexDirection: 'row',

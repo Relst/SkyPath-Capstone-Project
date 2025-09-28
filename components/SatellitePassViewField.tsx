@@ -199,7 +199,7 @@ export function SatellitePassViewField({
         <SvgText
           key={`elev-label-${elev}`}
           x={center}
-          y={center - r - 4}
+          y={center - r + 4}
           fontSize={10}
           fill="#bfc8e6"
           textAnchor="middle"
