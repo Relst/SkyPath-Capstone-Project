@@ -12,7 +12,7 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.title}>Satellite Passes</Text>
+      <Text style={styles.title}>Pass Information</Text>
       <View style={styles.passBlock}>
         <View style={styles.headerRow}>
           <Text style={styles.passTitle}>Pass {viewingPassId}</Text>
@@ -117,7 +117,7 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
           </View>
         </View>
         {/* White line at the bottom border */}
-        <View style={styles.bottomLine} />
+        {/* <View style={styles.bottomLine} /> */}
       </View>
     </ScrollView>
   );

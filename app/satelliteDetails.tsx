@@ -6,7 +6,7 @@ import { computeSatellitePassesForSatellite } from '@/services/satellitePassServ
 import { getSettings } from "@/services/settingServices";
 import { SatellitePass } from '@/types/satellite';
 import { Picker } from '@react-native-picker/picker';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
@@ -15,7 +15,7 @@ export const navigationOptions = {
 };
 
 export default function SatelliteDetails() {
-  // const router = useRouter();
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const noradId = parseInt(id, 10);
   const { satelliteData, loading } = useSatelliteTracking(noradId);
@@ -48,7 +48,7 @@ export default function SatelliteDetails() {
     <ScrollView style={{ flex: 1, padding: 0, backgroundColor: '#1B263B' }}>
       {/* Back Button */}
       <TouchableOpacity
-        //onPress={() => router.back()}
+        onPress={() => router.back()}
         style={{
           position: 'absolute',
           top: 40,
@@ -63,7 +63,7 @@ export default function SatelliteDetails() {
         <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
       </TouchableOpacity>
 
-      <View style={{ paddingTop: 44, paddingBottom: 12 }}>
+      <View style={{ paddingTop: 84, paddingBottom: 12 }}>
         <Text
           style={{
             fontSize: 24,
