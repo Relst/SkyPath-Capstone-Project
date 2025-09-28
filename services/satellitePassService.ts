@@ -65,14 +65,19 @@ export async function computeSatellitePasses(
   const now = new Date();
   const end = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
 
+  const maxExtensionMs =  6 * 60 * 60 * 1000; // 6 hour safety margin before force stopping calcs
+  const absoluteCutoff = new Date(end.getTime() + maxExtensionMs);
+
   let t = new Date(now);
   const stepS = 20; // coarse step in seconds
+  let inPass = false;
 
-  while (t < end) {
+  while ((t < end || inPass ) && t < absoluteCutoff) {
     const tNext = new Date(t.getTime() + stepS * 1000);
 
     const posVel1 = satellite.propagate(satrec, t);
     const posVel2 = satellite.propagate(satrec, tNext);
+
 
     if (!posVel1.position || !posVel2.position) {
       t = tNext;
@@ -122,6 +127,7 @@ export async function computeSatellitePasses(
           maxElevationTime: '',
           duration: 0,
         });
+        inPass = true;
       } else {
         const lastPass = passes[passes.length - 1];
         if (lastPass) {
@@ -170,23 +176,41 @@ export async function computeSatellitePasses(
           lastPass.maxElevationTime = new Date(maxTime).toISOString();
           lastPass.duration = (new Date(lastPass.los).getTime() - new Date(lastPass.aos).getTime()) / 1000;
         }
+        inPass = false;
       }
     }
 
     t = tNext;
   }
 
-  return passes;
+  const filteredPasses = passes.filter(pass =>
+  pass.aos &&
+  pass.los &&
+  pass.aos0 &&
+  pass.los0 &&
+  pass.maxElevationTime &&
+  isFinite(pass.maxElevation) &&
+  pass.duration >= 0
+  );
+
+  if (filteredPasses.length < passes.length) {
+    alert(
+      'Incomplete pass calculation detected. The prediction window may be too short. Consider increasing the lookahead period.'
+    );
+  }
+
+  return filteredPasses;
 }
 
 
-export async function computeSatellitePassesForSatellite(noradId : number, minElevation : number, daysLookAhead : number){
+export async function computeSatellitePassesForSatellite(noradId : number, daysLookAhead : number){
   let satellite = await querySatelliteById(noradId);
 
   if (!satellite) {
     return [];
   }
   let settings = await getSettings();
+  const minElevation = settings.MIN_ELEVATION;
 
   let lat = settings.LOCATION.LATITUDE;
   let long = settings.LOCATION.LONGITUDE;

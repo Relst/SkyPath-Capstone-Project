@@ -9,6 +9,7 @@ import { Picker } from '@react-native-picker/picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {DEFAULT_USER_SETTINGS, USER_SETTINGS} from "@/types/Settings";
 
 export const navigationOptions = {
   headerShown: false,
@@ -24,14 +25,16 @@ export default function SatelliteDetails() {
   const [calculating, setCalculating] = useState(false);
   const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
   const [showPicker, setShowPicker] = useState(false);
-  const minElevation = 10;
+  const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
 
   // Load satellite passes
   useEffect(() => {
     async function loadPasses() {
       setCalculating(true);
-      const daysLookAhead = (await getSettings()).DAYS_TO_LOOK_AHEAD;
-      const computed = await computeSatellitePassesForSatellite(noradId, minElevation, daysLookAhead);
+      const settings = await getSettings();
+      setSettings(settings);
+      const daysLookAhead = (settings).DAYS_TO_LOOK_AHEAD;
+      const computed = await computeSatellitePassesForSatellite(noradId, daysLookAhead);
       setPasses(computed);
       if (computed.length > 0) setViewingPassId(1); // auto-select first pass
       setCalculating(false);
@@ -217,7 +220,7 @@ export default function SatelliteDetails() {
       {/* List of passes */}
       <SatellitePasses
         passes={passes}
-        minElevation={minElevation}
+        minElevation={settings.MIN_ELEVATION}
         calculating={calculating}
         viewingPassId={viewingPassId}
       />
