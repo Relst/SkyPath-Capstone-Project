@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { SafeAreaView, Text, TextInput, View, TouchableOpacity, ScrollView, StyleSheet, Alert } from "react-native";
-import { useFocusEffect } from "expo-router";
-import { useForm, Controller } from "react-hook-form";
-import { SETTINGS_OPTIONS, DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
 import { getSettings, setSettings } from "@/services/settingServices";
+import { DEFAULT_USER_SETTINGS, SETTINGS_OPTIONS, USER_SETTINGS } from "@/types/Settings";
+import * as LocationServices from 'expo-location';
+import { useFocusEffect } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 type NumericInputProps = {
   value: number | '';
@@ -18,13 +19,20 @@ const NumericInput = ({ value, onChange, min, max, error, placeholder }: Numeric
   <View style={{ marginBottom: 8 }}>
     <TextInput
       style={[styles.input, error && styles.inputError]}
-      keyboardType="numeric"
+      keyboardType="numbers-and-punctuation"
       placeholder={placeholder}
       value={value.toString()}
       onChangeText={val => {
-        if (val === '') return onChange('');
-        const n = Number(val);
-        onChange(isNaN(n) ? val : n);
+        // Allow empty, '.', '-', '-.' and valid numbers
+        if (
+          val === '' ||
+          val === '.' ||
+          val === '-' ||
+          val === '-.' ||
+          /^-?\d*\.?\d*$/.test(val)
+        ) {
+          onChange(val);
+        }
       }}
     />
     {error && <Text style={styles.errorText}>{error}</Text>}
@@ -49,7 +57,7 @@ export default function UserSettings() {
     }, [])
   );
 
-  const { control, handleSubmit, reset, formState: { errors, isValid } } = useForm({
+  const { control, handleSubmit, reset, formState: { errors, isValid }, watch } = useForm({
     defaultValues: initialSettings,
     mode: "onChange",
   });
@@ -59,8 +67,23 @@ export default function UserSettings() {
   }, [initialSettings]);
 
   const onSubmit = async (data: USER_SETTINGS) => {
+    // Coerce all numeric fields to numbers
+    const coerced = {
+      ...data,
+      TIME_TO_UPDATE: Number(data.TIME_TO_UPDATE),
+      DAYS_TO_LOOK_AHEAD: Number(data.DAYS_TO_LOOK_AHEAD),
+      CUSTOM_ALTITUDE:
+        (typeof data.CUSTOM_ALTITUDE === 'string' && data.CUSTOM_ALTITUDE !== '')
+          ? Number(data.CUSTOM_ALTITUDE)
+          : (typeof data.CUSTOM_ALTITUDE === 'number' ? data.CUSTOM_ALTITUDE : undefined),
+      LOCATION: {
+        LATITUDE: Number(data.LOCATION.LATITUDE),
+        LONGITUDE: Number(data.LOCATION.LONGITUDE),
+        ALTITUDE: Number(data.LOCATION.ALTITUDE),
+      },
+    };
     try {
-      await setSettings(data);
+      await setSettings(coerced);
       Alert.alert("Success", "Settings saved!");
     } catch (err) {
       console.error(err);
@@ -104,7 +127,7 @@ export default function UserSettings() {
 
         {/* TIME_TO_UPDATE */}
         <View style={styles.card}>
-          <Text style={styles.label}>TIME_TO_UPDATE (hours)</Text>
+          <Text style={styles.label}>How often satellite data updates (hours)</Text>
           <Controller
             control={control}
             name="TIME_TO_UPDATE"
@@ -125,7 +148,7 @@ export default function UserSettings() {
 
         {/* DAYS_TO_LOOK_AHEAD */}
         <View style={styles.card}>
-          <Text style={styles.label}>DAYS_TO_LOOK_AHEAD</Text>
+          <Text style={styles.label}>Days ahead to calculate passes for</Text>
           <Controller
             control={control}
             name="DAYS_TO_LOOK_AHEAD"
@@ -144,31 +167,105 @@ export default function UserSettings() {
           />
         </View>
 
-        {/* LOCATION */}
+        {/* LOCATION MODE & LOCATION FIELDS */}
         <View style={styles.card}>
-          <Text style={styles.label}>LOCATION</Text>
-          <View style={styles.locationRow}>
-            {(["LATITUDE", "LONGITUDE", "ALTITUDE"] as const).map(field => (
-              <Controller
-                key={field}
-                control={control}
-                name={`LOCATION.${field}` as const}
-                rules={{
-                  validate: value => validateNumber(value, SETTINGS_OPTIONS.LOCATION[field].min, SETTINGS_OPTIONS.LOCATION[field].max)
-                }}
-                render={({ field: { value, onChange }, fieldState: { error } }) => (
-                  <NumericInput
-                    value={value}
-                    onChange={onChange}
-                    min={SETTINGS_OPTIONS.LOCATION[field].min}
-                    max={SETTINGS_OPTIONS.LOCATION[field].max}
-                    error={error?.message}
-                    placeholder={field}
-                  />
-                )}
-              />
-            ))}
-          </View>
+          <Text style={styles.label}>Location Mode</Text>
+          <Controller
+            control={control}
+            name="LOCATION_MODE"
+            render={({ field: { value, onChange } }) => (
+              <View style={styles.buttonColumn}>
+                {SETTINGS_OPTIONS.LOCATION_MODE.map(option => (
+                  <TouchableOpacity
+                    key={option}
+                    style={[styles.optionButton, value === option && styles.optionButtonActive]}
+                    onPress={async () => {
+                      if (option === "LiveTracking" || option === "LiveTrackingCustomAltitude") {
+                        const { status } = await LocationServices.requestForegroundPermissionsAsync();
+                        if (status !== "granted") {
+                          Alert.alert(
+                            "Location Permission Denied",
+                            "Live tracking requires location access. Reverting to Custom Location.",
+                            [{ text: "OK" }]
+                          );
+                          onChange("CustomLocation");
+                          return;
+                        }
+                      }
+                      onChange(option);
+                    }}
+                  >
+                    <Text style={[styles.optionText, value === option && styles.optionTextActive]}>
+                      {option === "LiveTracking" ? "Live Tracking"
+                      : option === "LiveTrackingCustomAltitude" ? "Live Tracking + Custom Altitude"
+                      : option === "CustomLocation" ? "Custom Location"
+                      : option}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          />
+
+          {/* Conditional location fields - now using watch for immediate updates */}
+          {(() => {
+            const locationMode = watch("LOCATION_MODE");
+            if (locationMode === "CustomLocation") {
+              return (
+                <View style={[styles.locationRow, styles.locationInputsSpacing]}>
+                  {(["LATITUDE", "LONGITUDE", "ALTITUDE"] as const).map(field => (
+                    <View key={field} style={{ flex: 1 }}>
+                      <Text style={[styles.inputLabel, styles.label]}>{field.charAt(0) + field.slice(1).toLowerCase()}</Text>
+                      <Controller
+                        control={control}
+                        name={`LOCATION.${field}` as const}
+                        rules={{
+                          validate: value => validateNumber(value, SETTINGS_OPTIONS.LOCATION[field].min, SETTINGS_OPTIONS.LOCATION[field].max)
+                        }}
+                        render={({ field: { value, onChange }, fieldState: { error } }) => (
+                          <NumericInput
+                            value={value}
+                            onChange={onChange}
+                            min={SETTINGS_OPTIONS.LOCATION[field].min}
+                            max={SETTINGS_OPTIONS.LOCATION[field].max}
+                            error={error?.message}
+                            placeholder={field}
+                          />
+                        )}
+                      />
+                    </View>
+                  ))}
+                </View>
+              );
+            }
+            if (locationMode === "LiveTrackingCustomAltitude") {
+              return (
+                <View style={[styles.locationRow, styles.locationInputsSpacing, { justifyContent: "center" }]}> 
+                  <View style={styles.customAltitudeBox}>
+                    <Text style={[styles.inputLabel, styles.label]}>Altitude</Text>
+                    <Controller
+                      control={control}
+                      name="CUSTOM_ALTITUDE"
+                      rules={{
+                        validate: value => validateNumber(value ?? "", SETTINGS_OPTIONS.LOCATION.ALTITUDE.min, SETTINGS_OPTIONS.LOCATION.ALTITUDE.max)
+                      }}
+                      render={({ field: { value, onChange }, fieldState: { error } }) => (
+                        <NumericInput
+                          value={value ?? ""}
+                          onChange={onChange}
+                          min={SETTINGS_OPTIONS.LOCATION.ALTITUDE.min}
+                          max={SETTINGS_OPTIONS.LOCATION.ALTITUDE.max}
+                          error={error?.message}
+                          placeholder="ALTITUDE"
+                        />
+                      )}
+                    />
+                  </View>
+                </View>
+              );
+            }
+            return null;
+          })()}
         </View>
 
         {/* API_URL */}
@@ -206,7 +303,14 @@ const styles = StyleSheet.create({
   label: { fontSize: 16, fontWeight: "600", marginBottom: 8, color: "#EEE" },
   input: { borderWidth: 1, borderColor: "#444", borderRadius: 8, padding: 10, color: "#FFF", backgroundColor: "#2A2B38" },
   locationRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  locationInputsSpacing: { marginTop: 16 },
+  inputLabel: { marginBottom: 4, fontSize: 14, fontWeight: "500" },
+  customAltitudeBox: {
+    width: '33%',
+    alignSelf: 'center',
+  },
   buttonRow: { flexDirection: "row", gap: 12 },
+    buttonColumn: { flexDirection: "column", gap: 8 },
   optionButton: { flex: 1, paddingVertical: 10, borderRadius: 8, backgroundColor: "#444", alignItems: "center" },
   optionButtonActive: { backgroundColor: "#4CAF50" },
   optionText: { color: "#CCC", fontWeight: "600" },

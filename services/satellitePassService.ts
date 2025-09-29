@@ -60,7 +60,7 @@ export async function computeSatellitePasses(
 ): Promise<SatellitePass[]> {
   const satrec = satellite.twoline2satrec(tle1, tle2);
   const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
-
+  // console.log("Computing passes for observer at:", observerLat, observerLon, observerHeightKm);
   const passes: SatellitePass[] = [];
   const now = new Date();
   const end = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
@@ -186,11 +186,13 @@ export async function computeSatellitePassesForSatellite(noradId : number, minEl
   if (!satellite) {
     return [];
   }
-  let settings = await getSettings();
+  
+  let location = await getLocationFromSettings();
 
-  let lat = settings.LOCATION.LATITUDE;
-  let long = settings.LOCATION.LONGITUDE;
-  let alt = settings.LOCATION.ALTITUDE;
+  let lat = location.LATITUDE;
+  let long = location.LONGITUDE;
+  let alt = location.ALTITUDE;
+ 
   return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt);
 }
 

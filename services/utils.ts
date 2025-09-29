@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {LOCATION, USER_SETTINGS} from "@/types/Settings";
+import {LOCATION, USER_SETTINGS, DEFAULT_USER_SETTINGS} from "@/types/Settings";
 import {getSettings} from "@/services/settingServices";
+import * as LocationServices from 'expo-location';
 
 export async function loadSettings(): Promise<USER_SETTINGS> {
   const settings = await getSettings();
@@ -38,5 +39,27 @@ export function formatDuration(seconds: number): string {
 
 export async function getLocationFromSettings(): Promise<LOCATION> {
   const settings = await getSettings();
+  // console.log("Getting location from settings:", settings);
+  if (settings.LOCATION_MODE === "LiveTracking" || settings.LOCATION_MODE === "LiveTrackingCustomAltitude") {
+    let { status } = await LocationServices.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      console.log('Permission to access location was denied, using default location');
+      return DEFAULT_USER_SETTINGS.LOCATION;
+    }
+    let currentLocation = await LocationServices.getLastKnownPositionAsync({});
+    // console.log("Current location:", currentLocation);
+    if (!currentLocation) {
+      console.log('Could not get current location, using default location');
+      return DEFAULT_USER_SETTINGS.LOCATION;
+    }
+    return {
+      LATITUDE: currentLocation.coords.latitude,
+      LONGITUDE: currentLocation.coords.longitude,
+      ALTITUDE:
+        settings.LOCATION_MODE === "LiveTrackingCustomAltitude" && typeof settings.CUSTOM_ALTITUDE === "number"
+          ? settings.CUSTOM_ALTITUDE
+          : (currentLocation.coords.altitude ?? DEFAULT_USER_SETTINGS.LOCATION.ALTITUDE),
+    };
+  }
   return settings.LOCATION;
 }
