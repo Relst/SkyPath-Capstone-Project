@@ -3,7 +3,7 @@ import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
 import { like, or } from 'drizzle-orm';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -338,7 +338,7 @@ export default function SatelliteList() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#18213B',
+    backgroundColor: '#f9f9f9',
     paddingTop: 50
   },
   searchContainer: {
