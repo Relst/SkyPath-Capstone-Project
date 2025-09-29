@@ -1,17 +1,26 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { OWNERS } from "../types/CelestrakDatabaseTypes";
+import {
+  DATA_STATUS_CODES,
+  LAUNCH_SITES,
+  OBJECT_TYPES,
+  OPS_STATUS,
+  ORBIT_CENTERS,
+  ORBIT_TYPES,
+  OWNERS,
+} from "../types/CelestrakDatabaseTypes";
 
 import { FontAwesome5 } from "@expo/vector-icons";
 import { DropdownSelect } from "react-native-input-select";
 
 export interface SearchFilters {
-  launchSite?: string;
   owner?: string;
-  objectType?: string;
+  launchSite?: string;
   opsStatus?: string;
+  objectType?: string;
   orbitCenter?: string;
   orbitType?: string;
+  dataStatusCode?: string;
 }
 
 interface AdvancedSearchDropdownProps {
@@ -105,6 +114,205 @@ export default function AdvancedSearchDropdown({
                 }}
               />
             </View>
+            {/* END OF Owners Dropdown */}
+
+            {/* Launch Site Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Launch Site</Text>
+              <DropdownSelect
+                options={LAUNCH_SITES} // list of options to choose from
+                selectedValue={filters.launchSite || ""} // currently selected value
+                onValueChange={(value: any) =>
+                  handleFilterChange("launchSite", value)
+                } // callback when selection changes
+                primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
+                dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
+                modalControls={{
+                  modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
+                }} // controls for bottom sheet modal | full list of props in the source code
+                placeholder="Select a launch site"
+                placeholderStyle={styles.placeholderStyle}
+                isSearchable={true} // enables the search functionality provided by the package
+                //isMultiple={true} // enables multiple selection... REALLY REALLY slow for some reason
+                searchControls={{
+                  textInputStyle: styles.searchInputStyles,
+                  textInputContainerStyle: styles.searchContainer,
+                  textInputProps: {
+                    placeholder: "Search launch sites...",
+                  },
+                }}
+                checkboxControls={{
+                  checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                }}
+              />
+            </View>
+            {/* END OF Launch Site Dropdown */}
+
+            {/* Ops Status Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Ops Status</Text>
+              <DropdownSelect
+                options={OPS_STATUS} // list of options to choose from
+                selectedValue={filters.opsStatus || ""} // currently selected value
+                onValueChange={(value: any) =>
+                  handleFilterChange("opsStatus", value)
+                } // callback when selection changes
+                primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
+                dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
+                modalControls={{
+                  modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
+                }} // controls for bottom sheet modal | full list of props in the source code
+                placeholder="Select an ops status"
+                placeholderStyle={styles.placeholderStyle}
+                isSearchable={true} // enables the search functionality provided by the package
+                //isMultiple={true} // enables multiple selection... REALLY REALLY slow for some reason
+                searchControls={{
+                  textInputStyle: styles.searchInputStyles,
+                  textInputContainerStyle: styles.searchContainer,
+                  textInputProps: {
+                    placeholder: "Search ops status...",
+                  },
+                }}
+                checkboxControls={{
+                  checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                }}
+              />
+            </View>
+            {/* END OF Ops Status Dropdown */}
+
+            {/* Object types Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Object types</Text>
+              <DropdownSelect
+                options={OBJECT_TYPES} // list of options to choose from
+                selectedValue={filters.objectType || ""} // currently selected value
+                onValueChange={(value: any) =>
+                  handleFilterChange("objectType", value)
+                } // callback when selection changes
+                primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
+                dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
+                modalControls={{
+                  modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
+                }} // controls for bottom sheet modal | full list of props in the source code
+                placeholder="Select an object type"
+                placeholderStyle={styles.placeholderStyle}
+                isSearchable={true} // enables the search functionality provided by the package
+                //isMultiple={true} // enables multiple selection... REALLY REALLY slow for some reason
+                searchControls={{
+                  textInputStyle: styles.searchInputStyles,
+                  textInputContainerStyle: styles.searchContainer,
+                  textInputProps: {
+                    placeholder: "Search object types...",
+                  },
+                }}
+                checkboxControls={{
+                  checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                }}
+              />
+            </View>
+            {/* END OF Object types Dropdown */}
+
+            {/* Orbit Center Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Orbit Centers</Text>
+              <DropdownSelect
+                options={ORBIT_CENTERS} // list of options to choose from
+                selectedValue={filters.orbitCenter || ""} // currently selected value
+                onValueChange={(value: any) =>
+                  handleFilterChange("orbitCenter", value)
+                } // callback when selection changes
+                primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
+                dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
+                modalControls={{
+                  modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
+                }} // controls for bottom sheet modal | full list of props in the source code
+                placeholder="Select an orbit center"
+                placeholderStyle={styles.placeholderStyle}
+                isSearchable={true} // enables the search functionality provided by the package
+                //isMultiple={true} // enables multiple selection... REALLY REALLY slow for some reason
+                searchControls={{
+                  textInputStyle: styles.searchInputStyles,
+                  textInputContainerStyle: styles.searchContainer,
+                  textInputProps: {
+                    placeholder: "Search orbit centers...",
+                  },
+                }}
+                checkboxControls={{
+                  checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                }}
+              />
+            </View>
+            {/* END OF Orbit Center Dropdown */}
+
+            {/* Orbit Type Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Orbit Types</Text>
+              <DropdownSelect
+                options={ORBIT_TYPES} // list of options to choose from
+                selectedValue={filters.orbitType || ""} // currently selected value
+                onValueChange={(value: any) =>
+                  handleFilterChange("orbitType", value)
+                } // callback when selection changes
+                primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
+                dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
+                modalControls={{
+                  modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
+                }} // controls for bottom sheet modal | full list of props in the source code
+                placeholder="Select an orbit type"
+                placeholderStyle={styles.placeholderStyle}
+                isSearchable={true} // enables the search functionality provided by the package
+                //isMultiple={true} // enables multiple selection... REALLY REALLY slow for some reason
+                searchControls={{
+                  textInputStyle: styles.searchInputStyles,
+                  textInputContainerStyle: styles.searchContainer,
+                  textInputProps: {
+                    placeholder: "Search orbit types...",
+                  },
+                }}
+                checkboxControls={{
+                  checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                }}
+              />
+            </View>
+            {/* END OF Orbit Type Dropdown */}
+
+            {/* Data Status Code Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Data Status Codes</Text>
+              <DropdownSelect
+                options={DATA_STATUS_CODES} // list of options to choose from
+                selectedValue={filters.dataStatusCode || ""} // currently selected value
+                onValueChange={(value: any) =>
+                  handleFilterChange("dataStatusCode", value)
+                } // callback when selection changes
+                primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
+                dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
+                modalControls={{
+                  modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
+                }} // controls for bottom sheet modal | full list of props in the source code
+                placeholder="Select a data status code"
+                placeholderStyle={styles.placeholderStyle}
+                isSearchable={true} // enables the search functionality provided by the package
+                //isMultiple={true} // enables multiple selection... REALLY REALLY slow for some reason
+                searchControls={{
+                  textInputStyle: styles.searchInputStyles,
+                  textInputContainerStyle: styles.searchContainer,
+                  textInputProps: {
+                    placeholder: "Search data status codes...",
+                  },
+                }}
+                checkboxControls={{
+                  checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                }}
+              />
+            </View>
+            {/* END OF Data Status Code Dropdown */}
           </ScrollView>
         </View>
       )}
