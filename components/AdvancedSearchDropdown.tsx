@@ -138,18 +138,29 @@ const styles = StyleSheet.create({
   },
   content: {
     marginHorizontal: 16,
+    marginTop: 8,
     backgroundColor: "#f9f9f9",
     borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingTop: 10,
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+  },
+  scrollContainer: {
+    //maxHeight: 400,
+    //borderColor: "#00f", // temp for testing bc inspector sucks ass
+    //borderWidth: 5,
+    padding: 0,
+    //height: 50,
   },
   dropdownContainer: {
-    //borderColor: "#F00", // temp
-    //borderWidth: 5,
+    // borderColor: "#F00", // temp
+    // borderWidth: 5,
     //borderRadius: 8,
-    flex: 1,
-    alignItems: "flex-start",
+    //flex: 1,
+    //alignSelf: "stretch",
+    //alignItems: "flex-start",
     //paddingHorizontal: 10,
+    paddingBottom: 0,
+    //height: 80, // this fits the dropdown and label nicely, but the internal padding may be messing it up without this
   },
   label: {
     fontSize: 14,
@@ -160,8 +171,8 @@ const styles = StyleSheet.create({
     borderColor: "#0f0", // temp
     borderWidth: 2,
     borderRadius: 8,
-    marginTop: 8,
-    minHeight: 30, // controls height of dropdown, idfk why it's minHeight, just height not work; 10 good
+    marginTop: 5,
+    minHeight: 40, // controls height of dropdown, idfk why it's minHeight, just height not work; 10 good
     paddingHorizontal: 12,
     paddingVertical: 10,
     //width: "95%",
