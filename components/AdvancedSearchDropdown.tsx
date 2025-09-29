@@ -70,9 +70,9 @@ export default function AdvancedSearchDropdown({
       >
         <Text style={styles.toggleText}>Advanced Search</Text>
         {isOpen ? (
-          <FontAwesome5 name="angle-up" size={18} color="#fff" />
+          <FontAwesome5 name="angle-up" size={18} color="#000" />
         ) : (
-          <FontAwesome5 name="angle-down" size={18} color="#fff" />
+          <FontAwesome5 name="angle-down" size={18} color="#000" />
         )}
       </Pressable>
 
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   toggleText: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#fff",
+    // color: "#fff",
   },
   toggleButton: {
     flexDirection: "row",
@@ -345,7 +345,8 @@ const styles = StyleSheet.create({
   content: {
     marginHorizontal: 16,
     marginTop: 8,
-    backgroundColor: "#f9f9f9",
+    // MATT
+    backgroundColor: "#E0E1DD",
     borderRadius: 8,
     paddingHorizontal: 15,
     paddingVertical: 10,
