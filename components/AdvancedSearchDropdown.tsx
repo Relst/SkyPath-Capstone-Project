@@ -141,24 +141,24 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 15,
     paddingVertical: 10,
+    //maxHeight: "auto", // limit height when expanded
   },
   scrollContainer: {
     //maxHeight: 400,
     //borderColor: "#00f", // temp for testing bc inspector sucks ass
     //borderWidth: 5,
     padding: 0,
-    //height: 50,
+    //flexGrow: 0,
+    //flexShrink: 1,
   },
   dropdownContainer: {
     // borderColor: "#F00", // temp
     // borderWidth: 5,
     //borderRadius: 8,
-    //flex: 1,
-    //alignSelf: "stretch",
-    //alignItems: "flex-start",
-    //paddingHorizontal: 10,
     paddingBottom: 0,
+    marginBottom: -15, // spacing between dropdowns, negative to offset internal padding of dropdown package | this is so cooked
     //height: 80, // this fits the dropdown and label nicely, but the internal padding may be messing it up without this
+    //height: "40%",
   },
   label: {
     fontSize: 14,
