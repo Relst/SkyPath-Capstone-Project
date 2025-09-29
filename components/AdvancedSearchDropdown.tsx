@@ -78,23 +78,21 @@ export default function AdvancedSearchDropdown({
             <View style={styles.dropdownContainer}>
               <Text style={styles.label}>Owner</Text>
               <DropdownSelect
-                placeholder="Select a an owner..."
-                options={OWNERS}
-                selectedValue={filters.owner || ""}
+                options={OWNERS} // list of options to choose from
+                selectedValue={filters.owner || ""} // currently selected value
                 onValueChange={(value: any) =>
                   handleFilterChange("owner", value)
-                }
-                primaryColor="#007AFF"
-                dropdownStyle={styles.dropdownStyles}
-                dropdownIconStyle={{ top: "50%" }}
-                //modalOptionsContainerStyle={styles.modalStyles}
+                } // callback when selection changes
+                primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
+                dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
-                  modalOptionsContainerStyle: styles.modalStyles,
-                }}
-                optionTextStyle={styles.optionTextStyles} // doesnt work
-                optionTextNumberOfLines={2} // doesnt work
+                  modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
+                }} // controls for bottom sheet modal | full list of props in the source code
+                placeholder="Select an owner"
                 placeholderStyle={styles.placeholderStyle}
-                isSearchable={true}
+                isSearchable={true} // enables the search functionality provided by the package
+                //isMultiple={true} // enables multiple selection... REALLY REALLY slow for some reason
                 searchControls={{
                   textInputStyle: styles.searchInputStyles,
                   textInputContainerStyle: styles.searchContainer,
@@ -103,7 +101,7 @@ export default function AdvancedSearchDropdown({
                   },
                 }}
                 checkboxControls={{
-                  checkboxLabelStyle: styles.checkboxLabelStyle,
+                  checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
                 }}
               />
             </View>
@@ -174,12 +172,15 @@ const styles = StyleSheet.create({
     marginTop: 5,
     minHeight: 40, // controls height of dropdown, idfk why it's minHeight, just height not work; 10 good
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 8, // overrides the internal padding in source code
     //width: "95%",
     //marginHorizontal: 12,
     //alignSelf: "center", // has a mind of its own, needs alignSelf to center as flex on container doesn't work
     // flexDirection: "row",
     // alignItems: "center", // used padding on parent of parent instead
+  },
+  dropdownIconStyles: {
+    top: "50%",
   },
   optionTextStyles: {
     fontSize: 20,
@@ -196,6 +197,26 @@ const styles = StyleSheet.create({
   },
   modalStyles: {
     paddingHorizontal: 0,
+    //backgroundColor: "#000",
+    //flex: 1,
+    //flexDirection: "column",
+    //gap: 0,
+    //paddingVertical: 20,
   },
-  // optionTextStyles: { fontSize: 16 },
+  placeholderStyle: {
+    fontSize: 14,
+    color: "#888",
+  },
+  searchContainer: {
+    //borderColor: "black",
+    //borderWidth: 1,
+    //backgroundColor: "black",
+  },
+  searchInputStyles: {
+    fontSize: 14,
+    paddingVertical: 5,
+    //paddingHorizontal: 10,
+    //backgroundColor: "#f00",
+    minHeight: 50, // source code default is 63
+  },
 });
