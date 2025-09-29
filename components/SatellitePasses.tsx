@@ -2,9 +2,21 @@
 import { formatLocalUTCStyle } from "@/services/satelliteServices";
 import { SatellitePass } from '@/types/satellite';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {useEffect, useState} from "react";
 
 export function SatellitePasses({ passes, minElevation, calculating, viewingPassId }: { passes: SatellitePass[], minElevation: number, calculating: boolean, viewingPassId: number }) {
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   if (!passes || passes.length === 0) return <Text style={styles.noPasses}>No passes found</Text>;
+
 
   // Only show the selected pass
   const selectedPass = passes[viewingPassId - 1];
@@ -92,7 +104,7 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
             </View>
             {/* Time Till This Pass */}
             {(() => {
-              const now = new Date();
+              const now = currentTime;
               const aos = new Date(selectedPass.aos);
               const los = new Date(selectedPass.los);
 
@@ -109,7 +121,7 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
                 if (days > 0) timeString += `${days}d `;
                 if (hours > 0 || days > 0) timeString += `${hours}h `;
                 if (minutes > 0) timeString += `${minutes}m`;
-                if (minutes < 5 && hours == 0 && days == 0 ) {
+                if (minutes < 60 ) {
                   const seconds = Math.floor((timeDiff % (60)));
                   timeString += `${minutes > 0 ? ' ' : ''}${seconds}s`;
                 };
