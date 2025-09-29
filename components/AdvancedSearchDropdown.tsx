@@ -1,5 +1,12 @@
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   DATA_STATUS_CODES,
   LAUNCH_SITES,
@@ -314,6 +321,24 @@ export default function AdvancedSearchDropdown({
             </View>
             {/* END OF Data Status Code Dropdown */}
           </ScrollView>
+
+          {/* buttons at bottom of search thingy */}
+          <View style={styles.actionButtonsContainer}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.clearActionButton]}
+            >
+              <Text style={styles.actionButtonLabel} onPress={clearAllFilters}>
+                Clear
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.applyActionButton]}
+            >
+              <Text style={styles.actionButtonLabel} onPress={onApplyFilters}>
+                Apply Filters
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
     </View>
@@ -427,5 +452,26 @@ const styles = StyleSheet.create({
     //paddingHorizontal: 10,
     //backgroundColor: "#f00",
     minHeight: 50, // source code default is 63
+  },
+  actionButtonsContainer: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 10,
+  },
+  actionButton: {
+    padding: 12,
+    backgroundColor: "#778DA9",
+    borderRadius: 8,
+  },
+  actionButtonLabel: {
+    fontSize: 14,
+  },
+  clearActionButton: {
+    backgroundColor: "#BB4430",
+  },
+  applyActionButton: {
+    backgroundColor: "#778DA9",
   },
 });
