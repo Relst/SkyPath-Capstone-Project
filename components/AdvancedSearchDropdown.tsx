@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     //marginHorizontal: 12,
   },
   dropdownStyles: {
-    borderColor: "#0f0", // temp
+    borderColor: "#415A77", //"#0f0", // temp
     borderWidth: 2,
     borderRadius: 8,
     marginTop: 5,
