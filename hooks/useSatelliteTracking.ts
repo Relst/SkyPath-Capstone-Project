@@ -2,16 +2,23 @@ import { useEffect, useState } from 'react';
 import * as satellite from 'satellite.js';
 import { querySatelliteById } from '@/services/dbService';
 import {getLocationFromSettings} from "@/services/utils";
+import {useDrizzleDB} from "@/DB/Drizzle-Provider";
+import {Satellites} from "@/DB/schema";
+import {eq} from "drizzle-orm";
 
 export function useSatelliteTracking(noradId: number) {
   const [satelliteData, setSatelliteData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const db = useDrizzleDB();
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
 
     async function track() {
-      const sat = await querySatelliteById(noradId);
+      const sat = db
+                              .select()
+                              .from(Satellites)
+                              .where(eq(Satellites.noradId, noradId)).get();
       if (!sat) {
         setSatelliteData({ error: 'Satellite not found' });
         setLoading(false);

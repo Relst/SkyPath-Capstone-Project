@@ -10,6 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import {DEFAULT_USER_SETTINGS, USER_SETTINGS} from "@/types/Settings";
+import {useDrizzleDB} from "@/DB/Drizzle-Provider";
 
 export const navigationOptions = {
   headerShown: false,
@@ -27,6 +28,7 @@ export default function SatelliteDetails() {
   const [showPicker, setShowPicker] = useState(false);
   const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const [foundPassCount, setFoundPassCount] = useState(0);
+  const db = useDrizzleDB();
 
   // Load satellite passes
   useEffect(() => {
@@ -36,6 +38,7 @@ export default function SatelliteDetails() {
       setSettings(settings);
       const daysLookAhead = (settings).DAYS_TO_LOOK_AHEAD;
       const computed = await computeSatellitePassesForSatellite(
+          db,
           noradId,
           daysLookAhead,
           (count) => setFoundPassCount(count)  // Progress callback

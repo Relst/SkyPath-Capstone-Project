@@ -3,6 +3,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
+import * as FileSystem from "expo-file-system/legacy";
 
 import { DATABASE_NAME, initSQLiteDatabase } from "@/DB/Drizzle-Provider";
 import { VerifySuccess } from "@/Errors/error-handlers";
@@ -25,7 +26,7 @@ export default function RootLayout() {
     });
 
 
-
+    console.log('Document Directory Path:', FileSystem.documentDirectory);
     if (!loaded) {
         // Async font loading only occurs in development.
         return null;

@@ -11,7 +11,9 @@ import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import {SatelliteCatalogue, Satellites} from "@/DB/schema";
 import {RunStartupLogic} from "@/services/initService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
+import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
+import {getSettings} from "@/services/settingServices";
+import {desc} from "drizzle-orm";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme(); // light/dark mode
@@ -42,16 +44,26 @@ export default function TabLayout() {
         const now = Date.now();
         const oneWeek = 7 * 24 * 60 * 60 * 1000;
         const numCatalogues = await db.$count(SatelliteCatalogue);
+        const settings = await getSettings();
 
         if (now - updateTime > oneWeek ||  numCatalogues == 0) {
           const completed = await fetchAndStoreSatelliteCatalogue(db);
+        }
+        const numSatellites = await db.$count(Satellites)
+        const oldestSatellite = await db.select({ lastRequested: Satellites.lastRequested })
+            .from(Satellites)
+            .orderBy(desc(Satellites.lastRequested))
+            .limit(1);
+        console.log("stuff",oldestSatellite);
+        if (numSatellites == 0 && (oldestSatellite.length === 0 ||now - parseInt(oldestSatellite[0]) > settings.TIME_TO_UPDATE)) {
+          const completed = await fetchAndStoreAllSatellites(db);
         }
     };
     initialize();
   }, [success]);
 
 
-  // Show modal if database is empty
+
   const onFirstApplicationOpen = async () => {
     try {
       const count = await db.$count(Satellites);
