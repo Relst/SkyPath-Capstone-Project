@@ -5,6 +5,9 @@ import { AzmElevPoint, SatellitePass } from '@/types/satellite';
 import * as satellite from 'satellite.js';
 
 import { getSettings } from "@/services/settingServices";
+import {Satellites} from "@/DB/schema";
+import {eq} from "drizzle-orm";
+import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
 
 function getObserverGd(latitude: number, longitude: number, heightKm = 0) {
   return {
@@ -263,8 +266,10 @@ function filterPasses(passes : SatellitePass[]){
 }
 
 
-export async function computeSatellitePassesForSatellite(noradId : number, daysLookAhead : number, onProgress?: (passCount: number) => void ){
-  let satellite = await querySatelliteById(noradId);
+export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase, noradId : number, daysLookAhead : number, onProgress?: (passCount: number) => void ){
+  let satellite = db.select()
+                              .from(Satellites)
+                              .where(eq(Satellites.noradId, noradId)).get();
 
   if (!satellite) {
     return [];
