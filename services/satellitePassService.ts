@@ -14,39 +14,118 @@ function getObserverGd(latitude: number, longitude: number, heightKm = 0) {
   };
 }
 
-function find0DegCrossing(
+/**
+ * Refines the time for X degree crossing between a start and end time
+ */
+function refineXDegCrossing(
   satrec: satellite.SatRec,
   observerGd: any,
   tStart: Date,
   tEnd: Date,
-  isRising: boolean
-): string {
-  let tA = tStart.getTime();
-  let tB = tEnd.getTime();
+  crossingDeg: number
+): Date {
+  let t1 = tStart.getTime();
+  let t2 = tEnd.getTime();
+
+  const elevStart = satellite.radiansToDegrees(
+      satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(
+        satellite.propagate(satrec, tStart)?.position!,
+        satellite.gstime(tStart)
+      )).elevation
+    );
 
   for (let i = 0; i < 20; i++) {
-    const tMid = (tA + tB) / 2;
+    const tMid = (t1 + t2) / 2;
     const midDate = new Date(tMid);
-    const posMid = satellite.propagate(satrec, midDate).position;
-
-    if (!posMid) break;
+    const posMid = satellite.propagate(satrec, midDate)?.position;
+    if (!posMid) {
+      alert("Issue with propagation within Satellite Pass calculation")
+      break
+    };
 
     const elevMid = satellite.radiansToDegrees(
-      satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(posMid, satellite.gstime(midDate))).elevation
+      satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(
+          posMid,
+          satellite.gstime(midDate)
+      )).elevation
     );
 
-    const posStart = satellite.propagate(satrec, tStart).position;
-    if (!posStart) break;
 
-    const elevStart = satellite.radiansToDegrees(
-      satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(posStart, satellite.gstime(tStart))).elevation
-    );
-
-    if ((elevStart) * (elevMid) <= 0) tB = tMid;
-    else tA = tMid;
+    if ((elevStart - crossingDeg) * (elevMid - crossingDeg) <= 0) t2 = tMid;
+    else t1 = tMid;
   }
 
-  return new Date((tA + tB) / 2).toISOString();
+  return new Date((t1 + t2) / 2);
+}
+
+
+function getElevationAtTime(
+  satrec: satellite.SatRec,
+  observerGd: any,
+  time: Date
+): number {
+  const pos = satellite.propagate(satrec, time)?.position;
+  if (!pos) return -Infinity;
+  return satellite.radiansToDegrees(
+    satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(pos, satellite.gstime(time))).elevation
+  );
+}
+
+/**
+ * Finds and refines the time for max elevation between a satellites aos and los
+ */
+function refineMaxElevation(
+  satrec: satellite.SatRec,
+  observerGd: any,
+  aos: Date,
+  los: Date
+): { maxElevation: number; maxTime: Date } {
+  let maxElev = -Infinity;
+  let maxTime = aos.getTime();
+
+  let tLow = aos.getTime();
+  let tHigh = los.getTime();
+
+  for (let i = 0; i < 20; i++) {
+    const t1 = tLow + (tHigh - tLow) / 3;
+    const t2 = tHigh - (tHigh - tLow) / 3;
+
+    const elev1 = getElevationAtTime(satrec, observerGd, new Date(t1));
+    const elev2 = getElevationAtTime(satrec, observerGd, new Date(t2));
+
+    if (elev1 > elev2) {
+      tHigh = t2;
+      if (elev1 > maxElev) {
+        maxElev = elev1;
+        maxTime = t1;
+      }
+    } else {
+      tLow = t1;
+      if (elev2 > maxElev) {
+        maxElev = elev2;
+        maxTime = t2;
+      }
+    }
+  }
+
+  return { maxElevation: maxElev, maxTime: new Date(maxTime) };
+}
+
+/**
+ * Returns a Date object which gives the rough time that satellite reached X degrees.
+*/
+function backtrackTillXDeg(
+  satrec: satellite.SatRec,
+  observerGd: any,
+  time : Date,
+  stepSize : number,
+  elevationThreshold : number = 0
+){
+  let backStart = new Date(time.getTime() - stepSize);
+  while (getElevationAtTime(satrec, observerGd, backStart) > elevationThreshold){
+      backStart = new Date(backStart.getTime() - stepSize);
+  }
+  return backStart;
 }
 
 export async function computeSatellitePasses(
@@ -56,7 +135,8 @@ export async function computeSatellitePasses(
   daysLookAhead: number,
   observerLat = -37.0308,
   observerLon = 174.9613422,
-  observerHeightKm = 0
+  observerHeightKm = 0,
+  onProgress?: (passCount: number) => void
 ): Promise<SatellitePass[]> {
   const satrec = satellite.twoline2satrec(tle1, tle2);
   const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
@@ -65,110 +145,91 @@ export async function computeSatellitePasses(
   const now = new Date();
   const end = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
 
+  const maxExtensionMs = 6 * 60 * 60 * 1000; // 6 hour safety margin
+  const absoluteCutoff = new Date(end.getTime() + maxExtensionMs);
+
   let t = new Date(now);
   const stepS = 20; // coarse step in seconds
 
-  while (t < end) {
+  // Check if we're already in a pass at start
+  const initialElevation = getElevationAtTime(satrec, observerGd, t);
+  if (initialElevation > 0) {
+    t = backtrackTillXDeg(satrec, observerGd, t, 300000, 0);
+  }
+
+  // To show satellite passes up to 30 mins into the future
+  t = new Date(t.getTime() - 30 * 60 * 1000)
+
+  while (t < end && t < absoluteCutoff) {
     const tNext = new Date(t.getTime() + stepS * 1000);
 
-    const posVel1 = satellite.propagate(satrec, t);
-    const posVel2 = satellite.propagate(satrec, tNext);
+    const elev1 = getElevationAtTime(satrec, observerGd, t);
+    const elev2 = getElevationAtTime(satrec, observerGd, tNext);
 
-    if (!posVel1.position || !posVel2.position) {
+    if (!isFinite(elev1) || !isFinite(elev2)) {
       t = tNext;
       continue;
     }
 
-    const elev1 = satellite.radiansToDegrees(
-      satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(posVel1.position, satellite.gstime(t))).elevation
-    );
-    const elev2 = satellite.radiansToDegrees(
-      satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(posVel2.position, satellite.gstime(tNext))).elevation
-    );
-
-    // detect crossing minElevation
+    // Detect crossing minElevation threshold
     if ((elev1 - minElevation) * (elev2 - minElevation) < 0) {
-      let tA = t.getTime();
-      let tB = tNext.getTime();
-      let tMid = 0;
-
-      // bisection for minElevation crossing
-      for (let i = 0; i < 20; i++) {
-        tMid = (tA + tB) / 2;
-        const midDate = new Date(tMid);
-        const posMid = satellite.propagate(satrec, midDate).position;
-        if (!posMid) break;
-
-        const elevMid = satellite.radiansToDegrees(
-          satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(posMid, satellite.gstime(midDate))).elevation
-        );
-
-        if ((elev1 - minElevation) * (elevMid - minElevation) <= 0) tB = tMid;
-        else tA = tMid;
-      }
-
-      const eventTime = new Date(tMid);
 
       if (elev1 < elev2) {
+        // Rising pass detected - calculate entire pass
+        const aosMinElev = refineXDegCrossing(satrec, observerGd, t, tNext, minElevation);
+
+        // Backtrack to find 0-degree crossing (AOS0)
         const searchStart = new Date(t.getTime() - 300000);
-        const aos0Time = find0DegCrossing(satrec, observerGd, searchStart, eventTime, true);
+        const aos0Time = refineXDegCrossing(satrec, observerGd, searchStart, aosMinElev, 0);
 
-        passes.push({
-          aos: eventTime.toISOString(),
-          los: '',
-          aos0: aos0Time,
-          los0: '',
-          maxElevation: 0,
-          maxElevationTime: '',
-          duration: 0,
-        });
-      } else {
-        const lastPass = passes[passes.length - 1];
-        if (lastPass) {
-          lastPass.los = eventTime.toISOString();
-          const searchEnd = new Date(eventTime.getTime() + 300000);
-          lastPass.los0 = find0DegCrossing(satrec, observerGd, eventTime, searchEnd, false);
+        // Continue forward from AOS to find LOS crossing
+        let searchTime = new Date(aosMinElev.getTime() + stepS * 1000);
+        let losMinElev: Date | null = null;
 
-          // --- BISECTION SEARCH FOR MAX ELEVATION ---
-          let maxElev = -Infinity;
-          let maxTime = new Date(lastPass.aos).getTime();
-          let tLow = new Date(lastPass.aos).getTime();
-          let tHigh = new Date(lastPass.los).getTime();
+        while (searchTime < absoluteCutoff) {
+          const tSearchNext = new Date(searchTime.getTime() + stepS * 1000);
 
-          for (let iter = 0; iter < 20; iter++) {
-            const t1 = tLow + (tHigh - tLow) / 3;
-            const t2 = tHigh - (tHigh - tLow) / 3;
+          const elevSearch1 = getElevationAtTime(satrec, observerGd, searchTime);
+          const elevSearch2 = getElevationAtTime(satrec, observerGd, tSearchNext);
 
-            const pos1 = satellite.propagate(satrec, new Date(t1)).position;
-            const pos2 = satellite.propagate(satrec, new Date(t2)).position;
-
-            if (!pos1 || !pos2) break;
-
-            const elev1 = satellite.radiansToDegrees(
-              satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(pos1, satellite.gstime(new Date(t1)))).elevation
-            );
-            const elev2 = satellite.radiansToDegrees(
-              satellite.ecfToLookAngles(observerGd, satellite.eciToEcf(pos2, satellite.gstime(new Date(t2)))).elevation
-            );
-
-            if (elev1 > elev2) {
-              tHigh = t2;
-              if (elev1 > maxElev) {
-                maxElev = elev1;
-                maxTime = t1;
-              }
-            } else {
-              tLow = t1;
-              if (elev2 > maxElev) {
-                maxElev = elev2;
-                maxTime = t2;
-              }
-            }
+          if (!isFinite(elevSearch1) || !isFinite(elevSearch2)) {
+            searchTime = tSearchNext;
+            continue;
           }
 
-          lastPass.maxElevation = maxElev;
-          lastPass.maxElevationTime = new Date(maxTime).toISOString();
-          lastPass.duration = (new Date(lastPass.los).getTime() - new Date(lastPass.aos).getTime()) / 1000;
+          // Found falling crossing
+          if ((elevSearch1 - minElevation) * (elevSearch2 - minElevation) < 0 && elevSearch1 > elevSearch2) {
+            losMinElev = refineXDegCrossing(satrec, observerGd, searchTime, tSearchNext, minElevation);
+            break;
+          }
+
+          searchTime = tSearchNext;
+        }
+
+        if (losMinElev) {
+          // Find 0-degree crossing after LOS (LOS0)
+          const searchEnd = backtrackTillXDeg(satrec, observerGd, losMinElev, -300000, 0);
+          const los0Time = refineXDegCrossing(satrec, observerGd, losMinElev, searchEnd, 0);
+
+          // Calculate max elevation between AOS and LOS
+          const { maxElevation, maxTime } = refineMaxElevation(satrec, observerGd, aosMinElev, losMinElev);
+
+          // Create complete pass
+          passes.push({
+            aos: aosMinElev.toISOString(),
+            los: losMinElev.toISOString(),
+            aos0: aos0Time.toISOString(),
+            los0: los0Time.toISOString(),
+            maxElevation: maxElevation,
+            maxElevationTime: maxTime.toISOString(),
+            duration: (losMinElev.getTime() - aosMinElev.getTime()) / 1000,
+          });
+          if (onProgress) onProgress(filterPasses(passes).length);
+          const delay = Math.max(10, 300 - filterPasses(passes).length * 250); // Start at 100ms, decrease by 10ms per pass, minimum 10ms
+          await new Promise(resolve => setTimeout(resolve, delay));
+          // Jump to end of pass to continue searching
+          t = new Date(losMinElev.getTime() + stepS * 1000);
+          continue;
         }
       }
     }
@@ -176,22 +237,45 @@ export async function computeSatellitePasses(
     t = tNext;
   }
 
-  return passes;
+  // Filter out incomplete passes (shouldn't be any with this approach)
+  const filteredPasses = filterPasses(passes);
+
+  if (filteredPasses.length < passes.length) {
+    console.warn(
+      'Incomplete pass calculation detected. The prediction window may be too short. Consider increasing the lookahead period.'
+    );
+  }
+
+  return filteredPasses;
+}
+
+function filterPasses(passes : SatellitePass[]){
+  const filteredPasses = passes.filter(pass =>
+    pass.aos &&
+    pass.los &&
+    pass.aos0 &&
+    pass.los0 &&
+    pass.maxElevationTime &&
+    isFinite(pass.maxElevation) &&
+    pass.duration >= 0
+  );
+  return filteredPasses;
 }
 
 
-export async function computeSatellitePassesForSatellite(noradId : number, minElevation : number, daysLookAhead : number){
+export async function computeSatellitePassesForSatellite(noradId : number, daysLookAhead : number, onProgress?: (passCount: number) => void ){
   let satellite = await querySatelliteById(noradId);
 
   if (!satellite) {
     return [];
   }
   let settings = await getSettings();
+  const minElevation = settings.MIN_ELEVATION;
 
   let lat = settings.LOCATION.LATITUDE;
   let long = settings.LOCATION.LONGITUDE;
   let alt = settings.LOCATION.ALTITUDE;
-  return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt);
+  return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt, onProgress);
 }
 
 
@@ -244,7 +328,8 @@ export async function getPathAzmElev(
     //console.log(`Iteration ${i + 1}/${pointsCount} at time:`, t.toISOString());
 
     const posVel = satellite.propagate(satrec, t);
-    if (!posVel.position) {
+    if (!posVel?.position) {
+      alert("No position returned by propagation")
       //console.warn("No position returned at", t.toISOString(), posVel);
       continue;
     }

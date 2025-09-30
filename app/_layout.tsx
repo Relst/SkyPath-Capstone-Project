@@ -4,14 +4,18 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+import { DATABASE_NAME, initSQLiteDatabase } from "@/DB/Drizzle-Provider";
+import { VerifySuccess } from "@/Errors/error-handlers";
 import { useColorScheme } from '@/hooks/useColorScheme';
-import {Suspense, useEffect, useState} from 'react';
-import {DATABASE_NAME, initSQLiteDatabase} from "@/DB/Drizzle-Provider";
+import { SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
+import { Suspense } from 'react';
 import { ActivityIndicator } from 'react-native';
-import {SQLiteDatabase, SQLiteProvider} from 'expo-sqlite';
-import {VerifySuccess} from "@/Errors/error-handlers";
 export const NUMBER_OF_SINGULAR_SATELLITE_REFRESHES = 5;
 export const NUMBER_OF_BULK_SATELLITE_REFRESHES = 5;
+
+export async function ProviderInitialisation(db: SQLiteDatabase)  {
+      initSQLiteDatabase(db).then(result => VerifySuccess(result));
+}
 
 
 export default function RootLayout() {
@@ -19,17 +23,6 @@ export default function RootLayout() {
     const [loaded] = useFonts({
         SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
     });
-
-
-    const ProviderInitialisation = async (db: SQLiteDatabase) => {
-      initSQLiteDatabase(db).then(result => VerifySuccess(result));
-    }
-
-
-
-
-
-
 
 
 
@@ -50,6 +43,7 @@ export default function RootLayout() {
             <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
                 <Stack>
                     <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    <Stack.Screen name="satelliteDetails" options={{ headerShown: false }} />
                     <Stack.Screen name="+not-found" />
                 </Stack>
                 <StatusBar style="auto" />

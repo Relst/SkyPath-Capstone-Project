@@ -40,3 +40,12 @@ export async function getLocationFromSettings(): Promise<LOCATION> {
   const settings = await getSettings();
   return settings.LOCATION;
 }
+
+export function azimuthToCompass(deg: number): string {
+    const directions = [
+      'N','NNE','NE','ENE','E','ESE','SE','SSE',
+      'S','SSW','SW','WSW','W','WNW','NW','NNW'
+    ];
+    const index = Math.round(deg / 22.5) % 16;
+    return directions[index];
+}
