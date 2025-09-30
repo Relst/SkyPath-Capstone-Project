@@ -274,12 +274,15 @@ export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase
   if (!satellite) {
     return [];
   }
-  let settings = await getSettings();
+  const location = await getLocationFromSettings();
+  const settings = await getSettings();
   const minElevation = settings.MIN_ELEVATION;
 
-  let lat = settings.LOCATION.LATITUDE;
-  let long = settings.LOCATION.LONGITUDE;
-  let alt = settings.LOCATION.ALTITUDE;
+  let lat = location.LATITUDE;
+  let long = location.LONGITUDE;
+  let alt = location.ALTITUDE;
+
+  console.log("Location is :" , location);
   return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt, onProgress);
 }
 
