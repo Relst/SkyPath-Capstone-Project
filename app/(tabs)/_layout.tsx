@@ -50,16 +50,31 @@ export default function TabLayout() {
           const completed = await fetchAndStoreSatelliteCatalogue(db);
         }
         const numSatellites = await db.$count(Satellites)
-        const oldestSatellite = await db.select({ lastRequested: Satellites.lastRequested })
+        const oldestSatellite = db.select({ lastRequested: Satellites.lastRequested })
             .from(Satellites)
             .orderBy(desc(Satellites.lastRequested))
-            .limit(1);
+            .limit(1).get();
         console.log("stuff",oldestSatellite);
-        if (numSatellites == 0 && (oldestSatellite.length === 0 ||now - parseInt(oldestSatellite[0]) > settings.TIME_TO_UPDATE)) {
-          const completed = await fetchAndStoreAllSatellites(db);
+        console.log(
+          `Now: ${new Date(now).toLocaleTimeString()}` +
+          `, Oldest Satellite: ${oldestSatellite ? new Date(parseInt(oldestSatellite.lastRequested)).toLocaleTimeString() : "N/A"}` +
+          `, Settings Time in hours: ${(settings.TIME_TO_UPDATE).toFixed(2)}`
+        );
+
+        if (
+          numSatellites === 0 ||
+          (oldestSatellite &&
+            now - parseInt(oldestSatellite.lastRequested) > settings.TIME_TO_UPDATE * 60 * 60 * 1000)
+        ) {
+          console.log("Fetching and storing all satellites...");
+          await fetchAndStoreAllSatellites(db);
+          console.log("Fetch and store completed.");
+        } else {
+          console.log("No need to fetch satellites right now.");
         }
     };
-    initialize();
+
+      initialize();
   }, [success]);
 
 
