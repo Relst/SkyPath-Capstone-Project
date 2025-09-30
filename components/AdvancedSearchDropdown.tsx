@@ -334,7 +334,11 @@ export default function AdvancedSearchDropdown({
             <TouchableOpacity
               style={[styles.actionButton, styles.applyActionButton]}
             >
-              <Text style={styles.actionButtonLabel} onPress={onApplyFilters}>
+              {/* <Text style={styles.actionButtonLabel} onPress={onApplyFilters}> */}
+              <Text
+                style={styles.actionButtonLabel}
+                onPress={() => console.log(filters)}
+              >
                 Apply Filters
               </Text>
             </TouchableOpacity>
