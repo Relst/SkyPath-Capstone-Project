@@ -1,10 +1,16 @@
-import {type} from "node:os";
 
 export const enum REFRESH {
   ALL = "ALL",
   SPECIFIC = "SPECIFIC",
   NONE = "NONE"
 }
+
+// Location modes for user settings
+export const LOCATION_MODES = [
+  "LiveTracking",
+  "LiveTrackingCustomAltitude",
+  "CustomLocation"
+] as const; // as const to get string literal types 
 
 export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"
   REFRESH_METHOD: [REFRESH.ALL, REFRESH.SPECIFIC] as const,           // same
@@ -16,6 +22,7 @@ export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"
     LATITUDE: { min: -90, max: 90 },
     ALTITUDE: { min: 0, max: 100000 }
   },
+  LOCATION_MODE: LOCATION_MODES, // available location modes
   API_URL : 'https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle',
 
 };
@@ -25,12 +32,14 @@ export const DEFAULT_USER_SETTINGS: USER_SETTINGS = {
   REFRESH_METHOD: REFRESH.ALL,        // enum value, not string
   TIME_TO_UPDATE: 0,                 // a number within min/max
   DAYS_TO_LOOK_AHEAD: 1,              // a number within min/max
+  LOCATION_MODE: "CustomLocation",     // LiveTracking | LiveTrackingCustomAltitude | CustomLocation
   MIN_ELEVATION : 10,
   LOCATION: {
-    LONGITUDE: 174.7645,
-    LATITUDE: -36.8509,
-    ALTITUDE: 26,
+    LONGITUDE: 174.7645,              // default longitude
+    LATITUDE: -36.8509,               // default latitude
+    ALTITUDE: 26,                     // default altitude
   },
+  CUSTOM_ALTITUDE: 26,                // Used for LiveTrackingCustomAltitude
   API_URL: SETTINGS_OPTIONS.API_URL,  // readonly string
 };
 
@@ -39,14 +48,12 @@ export const DEFAULT_USER_SETTINGS: USER_SETTINGS = {
 export type USER_SETTINGS = {
   REFRESH_METHOD: typeof SETTINGS_OPTIONS.REFRESH_METHOD[number];
   TIME_TO_UPDATE: number;       // validated against SETTINGS_OPTIONS.TimeToUpdate
-  DAYS_TO_LOOK_AHEAD: number;    // validated against SETTINGS_OPTIONS.DaysToLookAhead
+  DAYS_TO_LOOK_AHEAD: number;  // validated against SETTINGS_OPTIONS.DaysToLookAhead
   MIN_ELEVATION : number;
-  LOCATION: {
-    LONGITUDE: number;
-    LATITUDE: number;
-    ALTITUDE: number;
-  };
-  readonly API_URL: string;   // fixed, cannot be changed
+  LOCATION_MODE: typeof LOCATION_MODES[number]; // LiveTracking | LiveTrackingCustomAltitude | CustomLocation
+  LOCATION: LOCATION;          // longitude, latitude, altitude
+  CUSTOM_ALTITUDE?: number;    // Used for LiveTrackingCustomAltitude and CustomLocation
+  readonly API_URL: string;    // fixed, cannot be changed
 };
 
 

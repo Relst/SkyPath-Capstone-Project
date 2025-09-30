@@ -1,10 +1,10 @@
 //Pass Service
+import { querySatelliteById } from "@/services/dbService";
+import { getLocationFromSettings } from "@/services/utils";
+import { AzmElevPoint, SatellitePass } from '@/types/satellite';
 import * as satellite from 'satellite.js';
-import { SatellitePass } from '@/types/satellite';
-import {querySatelliteById} from "@/services/dbService";
-import {getLocationFromSettings} from "@/services/utils";
-import {AzmElevPoint} from "@/types/satellite";
-import {getSettings} from "@/services/settingServices";
+
+import { getSettings } from "@/services/settingServices";
 
 function getObserverGd(latitude: number, longitude: number, heightKm = 0) {
   return {
@@ -140,7 +140,7 @@ export async function computeSatellitePasses(
 ): Promise<SatellitePass[]> {
   const satrec = satellite.twoline2satrec(tle1, tle2);
   const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
-
+  // console.log("Computing passes for observer at:", observerLat, observerLon, observerHeightKm);
   const passes: SatellitePass[] = [];
   const now = new Date();
   const end = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
