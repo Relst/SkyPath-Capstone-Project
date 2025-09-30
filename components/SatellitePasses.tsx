@@ -1,11 +1,12 @@
 //Pass Table
 import { formatLocalUTCStyle } from "@/services/satelliteServices";
 import { SatellitePass } from '@/types/satellite';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useEffect, useState} from "react";
 
-export function SatellitePasses({ passes, minElevation, calculating, viewingPassId }: { passes: SatellitePass[], minElevation: number, calculating: boolean, viewingPassId: number }) {
+export function SatellitePasses({ passes, minElevation, calculating, viewingPassId, passesFound }: { passes: SatellitePass[], minElevation: number, calculating: boolean, viewingPassId: number , passesFound : number}) {
   const [currentTime, setCurrentTime] = useState(new Date());
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -14,6 +15,17 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
 
     return () => clearInterval(interval);
   }, []);
+
+  if (calculating) {
+  return (
+    <View style={{ padding: 20, alignItems: 'center' }}>
+      <ActivityIndicator size="large" color="#bfc8e6" />
+      <Text style={{ color: '#bfc8e6', marginTop: 8 }}>
+        Calculating passes... Found {passesFound} so far
+      </Text>
+    </View>
+  );
+  }
 
   if (!passes || passes.length === 0) return <Text style={styles.noPasses}>No passes found</Text>;
 

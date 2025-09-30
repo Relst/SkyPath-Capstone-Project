@@ -26,6 +26,7 @@ export default function SatelliteDetails() {
   const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
   const [showPicker, setShowPicker] = useState(false);
   const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
+  const [foundPassCount, setFoundPassCount] = useState(0);
 
   // Load satellite passes
   useEffect(() => {
@@ -34,7 +35,11 @@ export default function SatelliteDetails() {
       const settings = await getSettings();
       setSettings(settings);
       const daysLookAhead = (settings).DAYS_TO_LOOK_AHEAD;
-      const computed = await computeSatellitePassesForSatellite(noradId, daysLookAhead);
+      const computed = await computeSatellitePassesForSatellite(
+          noradId,
+          daysLookAhead,
+          (count) => setFoundPassCount(count)  // Progress callback
+      );
       setPasses(computed);
       if (computed.length > 0) {
           const now = new Date();
@@ -220,7 +225,6 @@ export default function SatelliteDetails() {
         Live Satellite Info
       </Text>
       <SatelliteInfo data={satelliteData} />
-      {calculating && <ActivityIndicator size="small" />}
 
       {/* List of passes */}
       <SatellitePasses
@@ -228,6 +232,7 @@ export default function SatelliteDetails() {
         minElevation={settings.MIN_ELEVATION}
         calculating={calculating}
         viewingPassId={viewingPassId}
+        passesFound={foundPassCount}
       />
     </ScrollView>
   );

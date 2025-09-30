@@ -51,16 +51,6 @@ export default function SatelliteList() {
   const db = useDrizzleDB();
   const router = useRouter();
 
-  // Cleanup on unmount
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, []);
 
   // Debounce search query - this fixes your input issue
   useEffect(() => {
@@ -89,6 +79,13 @@ export default function SatelliteList() {
         isInitialLoadRef.current = false;
         loadSatellites('', 0, false);
       }
+
+      return () => {
+      isMountedRef.current = false;
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      };
     }, [])
   );
 

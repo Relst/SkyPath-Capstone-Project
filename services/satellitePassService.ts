@@ -126,8 +126,6 @@ function backtrackTillXDeg(
       backStart = new Date(backStart.getTime() - stepSize);
   }
   return backStart;
-
-
 }
 
 export async function computeSatellitePasses(
@@ -137,7 +135,8 @@ export async function computeSatellitePasses(
   daysLookAhead: number,
   observerLat = -37.0308,
   observerLon = 174.9613422,
-  observerHeightKm = 0
+  observerHeightKm = 0,
+  onProgress?: (passCount: number) => void
 ): Promise<SatellitePass[]> {
   const satrec = satellite.twoline2satrec(tle1, tle2);
   const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
@@ -225,7 +224,9 @@ export async function computeSatellitePasses(
             maxElevationTime: maxTime.toISOString(),
             duration: (losMinElev.getTime() - aosMinElev.getTime()) / 1000,
           });
-
+          if (onProgress) onProgress(filterPasses(passes).length);
+          const delay = Math.max(10, 300 - filterPasses(passes).length * 250); // Start at 100ms, decrease by 10ms per pass, minimum 10ms
+          await new Promise(resolve => setTimeout(resolve, delay));
           // Jump to end of pass to continue searching
           t = new Date(losMinElev.getTime() + stepS * 1000);
           continue;
@@ -237,15 +238,7 @@ export async function computeSatellitePasses(
   }
 
   // Filter out incomplete passes (shouldn't be any with this approach)
-  const filteredPasses = passes.filter(pass =>
-    pass.aos &&
-    pass.los &&
-    pass.aos0 &&
-    pass.los0 &&
-    pass.maxElevationTime &&
-    isFinite(pass.maxElevation) &&
-    pass.duration >= 0
-  );
+  const filteredPasses = filterPasses(passes);
 
   if (filteredPasses.length < passes.length) {
     console.warn(
@@ -256,12 +249,21 @@ export async function computeSatellitePasses(
   return filteredPasses;
 }
 
+function filterPasses(passes : SatellitePass[]){
+  const filteredPasses = passes.filter(pass =>
+    pass.aos &&
+    pass.los &&
+    pass.aos0 &&
+    pass.los0 &&
+    pass.maxElevationTime &&
+    isFinite(pass.maxElevation) &&
+    pass.duration >= 0
+  );
+  return filteredPasses;
+}
 
 
-
-
-
-export async function computeSatellitePassesForSatellite(noradId : number, daysLookAhead : number){
+export async function computeSatellitePassesForSatellite(noradId : number, daysLookAhead : number, onProgress?: (passCount: number) => void ){
   let satellite = await querySatelliteById(noradId);
 
   if (!satellite) {
@@ -273,7 +275,7 @@ export async function computeSatellitePassesForSatellite(noradId : number, daysL
   let lat = settings.LOCATION.LATITUDE;
   let long = settings.LOCATION.LONGITUDE;
   let alt = settings.LOCATION.ALTITUDE;
-  return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt);
+  return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt, onProgress);
 }
 
 

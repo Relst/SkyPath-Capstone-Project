@@ -13,23 +13,16 @@ import { ActivityIndicator } from 'react-native';
 export const NUMBER_OF_SINGULAR_SATELLITE_REFRESHES = 5;
 export const NUMBER_OF_BULK_SATELLITE_REFRESHES = 5;
 
+export async function ProviderInitialisation(db: SQLiteDatabase)  {
+      initSQLiteDatabase(db).then(result => VerifySuccess(result));
+}
+
 
 export default function RootLayout() {
     const colorScheme = useColorScheme();
     const [loaded] = useFonts({
         SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
     });
-
-
-    const ProviderInitialisation = async (db: SQLiteDatabase) => {
-      initSQLiteDatabase(db).then(result => VerifySuccess(result));
-    }
-
-
-
-
-
-
 
 
 

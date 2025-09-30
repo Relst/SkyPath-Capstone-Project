@@ -16,12 +16,18 @@ import {fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
 export default function TabLayout() {
   const colorScheme = useColorScheme(); // light/dark mode
   const db = useDrizzleDB();
-  const { success } = useDrizzleWithMigrations();
+  const { success , error} = useDrizzleWithMigrations();
   const hasInitialized = useRef(false);
   const router = useRouter();
 
   // Control modal visibility
   const [showModal, setShowModal] = useState(false);
+
+    useEffect(() => {
+        console.log(error)
+
+    }, [error]);
+
 
   useEffect(() => {
     if (!success || hasInitialized.current) return;
@@ -40,7 +46,6 @@ export default function TabLayout() {
         if (now - updateTime > oneWeek ||  numCatalogues == 0) {
           const completed = await fetchAndStoreSatelliteCatalogue(db);
         }
-        onFirstApplicationOpen();
     };
     initialize();
   }, [success]);
@@ -52,10 +57,8 @@ export default function TabLayout() {
       const count = await db.$count(Satellites);
       console.log(count);
       console.log((await db.select().from(Satellites)).length);
-      if (count === 0) setShowModal(true);
     } catch (err) {
       console.error(err);
-      setShowModal(true);
     }
   };
 

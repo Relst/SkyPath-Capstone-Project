@@ -1,17 +1,10 @@
 //Infor table
 import { SatelliteData } from '@/types/satellite';
 import { StyleSheet, Text, View } from 'react-native';
+import {azimuthToCompass} from '@/services/utils';
 
 export function SatelliteInfo({ data }: { data: SatelliteData }) {
   if (!data) return null;
-  function azimuthToCompass(deg: number): string {
-    const directions = [
-      'N','NNE','NE','ENE','E','ESE','SE','SSE',
-      'S','SSW','SW','WSW','W','WNW','NW','NNW'
-    ];
-    const index = Math.round(deg / 22.5) % 16;
-    return directions[index];
-  }
 
   return (
     <View style={styles.passBlock}>
