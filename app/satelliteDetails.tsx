@@ -1,16 +1,16 @@
 import { SatelliteInfo } from '@/components/SatelliteInfo';
 import { SatellitePasses } from '@/components/SatellitePasses';
 import { SatellitePassViewField } from '@/components/SatellitePassViewField';
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
 import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
 import { getSettings } from "@/services/settingServices";
 import { SatellitePass } from '@/types/satellite';
-import { Picker } from '@react-native-picker/picker';
+import { DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import {DEFAULT_USER_SETTINGS, USER_SETTINGS} from "@/types/Settings";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
+import { DropdownSelect } from "react-native-input-select";
 
 export const navigationOptions = {
   headerShown: false,
@@ -25,7 +25,6 @@ export default function SatelliteDetails() {
   const [passes, setPasses] = useState<SatellitePass[]>([]);
   const [calculating, setCalculating] = useState(false);
   const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
-  const [showPicker, setShowPicker] = useState(false);
   const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const [foundPassCount, setFoundPassCount] = useState(0);
   const db = useDrizzleDB();
@@ -158,57 +157,89 @@ export default function SatelliteDetails() {
           </View>
 
           {/* Dropdown to jump to a pass */}
-          <View
-            style={{
-              borderWidth: 1,
-              borderColor: "#26334d",
-              borderRadius: 6,
-              width: "80%",
-              backgroundColor: "#202a3c",
-            }}
-          >
-            <TouchableOpacity
-              onPress={() => setShowPicker(true)}
-              style={{
-                padding: 12,
-                justifyContent: "center",
-                alignItems: "center",
+          <View style={{ width: "80%", maxWidth: 400, marginBottom: 12 }}>
+            <DropdownSelect
+              options={passes.map((pass, index) => ({
+                label: `Pass ${index + 1}: ${new Date(pass.aos).toLocaleTimeString()} → ${new Date(pass.los).toLocaleTimeString()}`,
+                value: index + 1,
+              }))}
+              selectedValue={viewingPassId}
+              onValueChange={(value) => setViewingPassId(Number(value))}
+              primaryColor="#007AFF"
+              dropdownStyle={{
+                borderColor: "#415A77",
+                borderWidth: 2,
+                borderRadius: 8,
+                marginTop: 5,
+                minHeight: 40,
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                backgroundColor: "#202a3c",
+                shadowColor: '#000',
+                shadowOpacity: 0.1,
+                shadowRadius: 8,
+                elevation: 3,
               }}
-            >
-              <Text style={{
-                fontSize: 16,
-                color: "#fff",
-                fontWeight: "600",
-              }}>
-                {`Pass ${viewingPassId}: ${new Date(passes[viewingPassId - 1].aos).toLocaleTimeString()} → ${new Date(passes[viewingPassId - 1].los).toLocaleTimeString()}`}
-              </Text>
-            </TouchableOpacity>
-            {showPicker && (
-              <Picker
-                selectedValue={viewingPassId}
-                onValueChange={(value) => {
-                  setViewingPassId(value);
-                  setShowPicker(false);
-                }}
-                style={{
-                  color: "#fff",
+              dropdownIconStyle={{
+                top: "50%",
+              }}
+              selectedItemStyle={{
+                color: "#ffffff",
+              }}
+              placeholder="Select a pass"
+              placeholderStyle={{
+                fontSize: 14,
+                color: "#ffffff",
+              }}
+              isSearchable={true}
+              searchControls={{
+                textInputStyle: {
+                  fontSize: 14,
+                  minHeight: 50,
+                  color: "#ffffff",
                   backgroundColor: "#202a3c",
-                }}
-                itemStyle={{
+                  shadowColor: '#000',
+                  shadowOpacity: 0.1,
+                  shadowRadius: 8,
+                  elevation: 3,
+                  borderRadius: 8,
+                },
+                textInputContainerStyle: {
+                  backgroundColor: "#202a3c",
+                  shadowColor: '#000',
+                  shadowOpacity: 0.1,
+                  shadowRadius: 8,
+                  elevation: 3,
+                  borderRadius: 8,
+                },
+                textInputProps: {
+                  placeholder: "Search passes...",
+                  placeholderTextColor: "#bfc8e6",
+                },
+              }}
+              checkboxControls={{
+                checkboxLabelStyle: {
+                  fontSize: 14,
+                  flex: 1,
+                  flexWrap: "wrap",
+                  width: "100%",
+                  maxHeight: 36,
+                  lineHeight: 18,
                   color: "#bfc8e6",
-                  fontWeight: "600",
-                }}
-              >
-                {passes.map((pass, index) => (
-                  <Picker.Item
-                    key={index}
-                    label={`Pass ${index + 1}: ${new Date(pass.aos).toLocaleTimeString()} → ${new Date(pass.los).toLocaleTimeString()}`}
-                    value={index + 1}
-                    color="#bfc8e6"
-                  />
-                ))}
-              </Picker>
-            )}
+                },
+                checkboxStyle: {
+                  backgroundColor: "#232d44",
+                  borderColor: "#bfc8e6",
+                },
+                checkboxUnselectedColor: "#232d44",
+              }}
+              modalControls={{
+                modalOptionsContainerStyle: {
+                  paddingHorizontal: 0,
+                  backgroundColor: "#202a3c",
+                },
+              }}
+            />
           </View>
         </View>
       )}
