@@ -300,21 +300,31 @@ export default function SatelliteList() {
           </TouchableOpacity>
         </View>
       </Modal> */}
-      <TouchableOpacity
-        onPress={() => setShowNoradIdSearch(true)}
-        style={{
-          padding: 12,
-          backgroundColor: "#007AFF",
-          borderRadius: 5,
-          marginHorizontal: 16,
-          marginBottom: 8,
-          alignItems: "center",
-        }}
-      >
-        <Text style={{ color: "#fff", fontWeight: "bold" }}>
-          Search by NORAD ID
-        </Text>
-      </TouchableOpacity>
+
+      {/* <View style={{ 
+        flexDirection: 'row', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginBottom: 10,
+        }}> */}
+
+      <View style={{ alignSelf: 'center', marginBottom: 10, }}>
+        <TouchableOpacity
+          onPress={() => setShowNoradIdSearch(true)}
+          style={{
+            padding: 12,
+            backgroundColor: "#007AFF",
+            borderRadius: 5,
+            marginHorizontal: 80, // temporary
+            alignItems: "center",
+            minWidth: "50%"
+          }}
+        >
+          <Text style={{ color: "#fff", fontWeight: "bold" }}>
+            Search by NORAD ID
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       <NoradIDsInputModal
         visible={showNoradIdSearch}
@@ -329,6 +339,7 @@ export default function SatelliteList() {
         filters={searchFilters}
         onFiltersChange={handleFiltersChange}
       />
+      {/* </View> */}
 
       {/* Search Status */}
       <View style={styles.statusContainer}>
