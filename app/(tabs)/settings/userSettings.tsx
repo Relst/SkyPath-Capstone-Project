@@ -44,12 +44,13 @@ type NumericInputProps = {
   max: number;
   error?: string;
   placeholder?: string;
+  unit?: string;
 };
 
-const NumericInput = ({ value, onChange, min, max, error, placeholder }: NumericInputProps) => (
-  <View style={{ marginBottom: 8 }}>
+const NumericInput = ({ value, onChange, min, max, error, placeholder, unit }: NumericInputProps) => (
+  <View style={{ marginBottom: 8, position: 'relative' }}>
     <TextInput
-      style={[styles.input, error && styles.inputError]}
+      style={[styles.input, error && styles.inputError, unit ? { paddingRight: 30 } : null]}
       keyboardType="numbers-and-punctuation"
       placeholder={placeholder}
       value={value.toString()}
@@ -66,6 +67,18 @@ const NumericInput = ({ value, onChange, min, max, error, placeholder }: Numeric
         }
       }}
     />
+    {unit && (
+      <View style={{
+        position: 'absolute',
+        right: 12,
+        top: 0,
+        height: 40,
+        justifyContent: 'center',
+        pointerEvents: 'none',
+      }}>
+        <Text style={{ color: '#bfc8e6', fontSize: 16 }}>{unit}</Text>
+      </View>
+    )}
     {error && <Text style={styles.errorText}>{error}</Text>}
   </View>
 );
@@ -266,7 +279,8 @@ export default function UserSettings() {
                             min={SETTINGS_OPTIONS.LOCATION[field].min}
                             max={SETTINGS_OPTIONS.LOCATION[field].max}
                             error={error?.message}
-                            placeholder={field}
+                            unit={field === "ALTITUDE" ? "m" : "°"}
+                            placeholder={field === "ALTITUDE" ? "Altitude" : field.charAt(0) + field.slice(1).toLowerCase()}
                           />
                         )}
                       />
@@ -293,7 +307,8 @@ export default function UserSettings() {
                           min={SETTINGS_OPTIONS.LOCATION.ALTITUDE.min}
                           max={SETTINGS_OPTIONS.LOCATION.ALTITUDE.max}
                           error={error?.message}
-                          placeholder="ALTITUDE"
+                          placeholder="Altitude"
+                          unit="m"
                         />
                       )}
                     />
