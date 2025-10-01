@@ -6,6 +6,37 @@ import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 
+type IntegerInputProps = {
+  value: number | '';
+  onChange: (val: number | string) => void;
+  min: number;
+  max: number;
+  error?: string;
+  unit: string;
+  placeholder?: string;
+};
+
+const IntegerInput = ({ value, onChange, min, max, error, unit, placeholder }: IntegerInputProps) => (
+  <View style={{ marginBottom: 8, position: 'relative' }}>
+    <TextInput
+      style={[styles.input, error && styles.inputError, { paddingRight: 40 }]}
+      keyboardType="number-pad"
+      placeholder={placeholder}
+      value={value.toString()}
+      onChangeText={val => {
+        // Only allow positive integers
+        if (val === '' || /^\d+$/.test(val)) {
+          onChange(val);
+        }
+      }}
+    />
+    <View style={{ position: 'absolute', right: 12, top: 0, bottom: 0, justifyContent: 'center' }}>
+      <Text style={{ color: '#bfc8e6', fontSize: 16 }}>{unit}</Text>
+    </View>
+    {error && <Text style={styles.errorText}>{error}</Text>}
+  </View>
+);
+
 type NumericInputProps = {
   value: number | '';
   onChange: (val: number | string) => void;
@@ -13,17 +44,18 @@ type NumericInputProps = {
   max: number;
   error?: string;
   placeholder?: string;
+  unit?: string;
 };
 
-const NumericInput = ({ value, onChange, min, max, error, placeholder }: NumericInputProps) => (
-  <View style={{ marginBottom: 8 }}>
+const NumericInput = ({ value, onChange, min, max, error, placeholder, unit }: NumericInputProps) => (
+  <View style={{ marginBottom: 8, position: 'relative' }}>
     <TextInput
-      style={[styles.input, error && styles.inputError]}
+      style={[styles.input, error && styles.inputError, unit ? { paddingRight: 30 } : null]}
       keyboardType="numbers-and-punctuation"
       placeholder={placeholder}
       value={value.toString()}
       onChangeText={val => {
-        // Allow empty, '.', '-', '-.' and valid numbers
+        // Allow empty, '.', '-', '-.' and valid numbers (float/negative)
         if (
           val === '' ||
           val === '.' ||
@@ -35,6 +67,18 @@ const NumericInput = ({ value, onChange, min, max, error, placeholder }: Numeric
         }
       }}
     />
+    {unit && (
+      <View style={{
+        position: 'absolute',
+        right: 12,
+        top: 0,
+        height: 40,
+        justifyContent: 'center',
+        pointerEvents: 'none',
+      }}>
+        <Text style={{ color: '#bfc8e6', fontSize: 16 }}>{unit}</Text>
+      </View>
+    )}
     {error && <Text style={styles.errorText}>{error}</Text>}
   </View>
 );
@@ -72,6 +116,7 @@ export default function UserSettings() {
       ...data,
       TIME_TO_UPDATE: Number(data.TIME_TO_UPDATE),
       DAYS_TO_LOOK_AHEAD: Number(data.DAYS_TO_LOOK_AHEAD),
+      MIN_ELEVATION: Number(data.MIN_ELEVATION),
       CUSTOM_ALTITUDE:
         (typeof data.CUSTOM_ALTITUDE === 'string' && data.CUSTOM_ALTITUDE !== '')
           ? Number(data.CUSTOM_ALTITUDE)
@@ -103,31 +148,9 @@ export default function UserSettings() {
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.title}>User Settings</Text>
 
-        {/* REFRESH_METHOD */}
-        <View style={styles.card}>
-          <Text style={styles.label}>REFRESH_METHOD</Text>
-          <Controller
-            control={control}
-            name="REFRESH_METHOD"
-            render={({ field: { value, onChange } }) => (
-              <View style={styles.buttonRow}>
-                {SETTINGS_OPTIONS.REFRESH_METHOD.map(option => (
-                  <TouchableOpacity
-                    key={option}
-                    style={[styles.optionButton, value === option && styles.optionButtonActive]}
-                    onPress={() => onChange(option)}
-                  >
-                    <Text style={[styles.optionText, value === option && styles.optionTextActive]}>{option}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-          />
-        </View>
-
         {/* TIME_TO_UPDATE */}
         <View style={styles.card}>
-          <Text style={styles.label}>How often satellite data updates (hours)</Text>
+          <Text style={styles.label}>How often satellite data updates</Text>
           <Controller
             control={control}
             name="TIME_TO_UPDATE"
@@ -135,12 +158,14 @@ export default function UserSettings() {
               validate: value => validateNumber(value, SETTINGS_OPTIONS.TIME_TO_UPDATE.min, SETTINGS_OPTIONS.TIME_TO_UPDATE.max)
             }}
             render={({ field: { value, onChange }, fieldState: { error } }) => (
-              <NumericInput
+              <IntegerInput
                 value={value}
                 onChange={onChange}
                 min={SETTINGS_OPTIONS.TIME_TO_UPDATE.min}
                 max={SETTINGS_OPTIONS.TIME_TO_UPDATE.max}
                 error={error?.message}
+                unit="hours"
+                placeholder="Hours"
               />
             )}
           />
@@ -156,12 +181,37 @@ export default function UserSettings() {
               validate: value => validateNumber(value, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.min, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.max)
             }}
             render={({ field: { value, onChange }, fieldState: { error } }) => (
-              <NumericInput
+              <IntegerInput
                 value={value}
                 onChange={onChange}
                 min={SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.min}
                 max={SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.max}
                 error={error?.message}
+                unit="days"
+                placeholder="Days"
+              />
+            )}
+          />
+        </View>
+
+        {/* MIN_ELEVATION */}
+        <View style={styles.card}>
+          <Text style={styles.label}>Minimum Elevation</Text>
+          <Controller
+            control={control}
+            name="MIN_ELEVATION"
+            rules={{
+              validate: value => validateNumber(value, SETTINGS_OPTIONS.MIN_ELEVATION.min, SETTINGS_OPTIONS.MIN_ELEVATION.max)
+            }}
+            render={({ field: { value, onChange }, fieldState: { error } }) => (
+              <IntegerInput
+                value={value}
+                onChange={onChange}
+                min={SETTINGS_OPTIONS.MIN_ELEVATION.min}
+                max={SETTINGS_OPTIONS.MIN_ELEVATION.max}
+                error={error?.message}
+                unit="degrees"
+                placeholder="Degrees"
               />
             )}
           />
@@ -229,7 +279,8 @@ export default function UserSettings() {
                             min={SETTINGS_OPTIONS.LOCATION[field].min}
                             max={SETTINGS_OPTIONS.LOCATION[field].max}
                             error={error?.message}
-                            placeholder={field}
+                            unit={field === "ALTITUDE" ? "m" : "°"}
+                            placeholder={field === "ALTITUDE" ? "Altitude" : field.charAt(0) + field.slice(1).toLowerCase()}
                           />
                         )}
                       />
@@ -256,7 +307,8 @@ export default function UserSettings() {
                           min={SETTINGS_OPTIONS.LOCATION.ALTITUDE.min}
                           max={SETTINGS_OPTIONS.LOCATION.ALTITUDE.max}
                           error={error?.message}
-                          placeholder="ALTITUDE"
+                          placeholder="Altitude"
+                          unit="m"
                         />
                       )}
                     />
@@ -266,6 +318,30 @@ export default function UserSettings() {
             }
             return null;
           })()}
+        </View>
+
+        {/* MOBILE DATA OPTIONS */}
+        <View style={styles.card}>
+          <Text style={styles.label}>Fetch satellite data over mobile network</Text>
+          <Controller
+            control={control}
+            name="MOBILE_DATA"
+            render={({ field: { value, onChange } }) => (
+              <View style={styles.buttonRow}>
+                {SETTINGS_OPTIONS.MOBILE_DATA.map(option => (
+                  <TouchableOpacity
+                    key={option}
+                    style={[styles.optionButton, value === option && styles.optionButtonActive]}
+                    onPress={() => onChange(option)}
+                  >
+                    <Text style={[styles.optionText, value === option && styles.optionTextActive]}>
+                      {option}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          />
         </View>
 
         {/* API_URL */}

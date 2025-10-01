@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {LOCATION, USER_SETTINGS, DEFAULT_USER_SETTINGS} from "@/types/Settings";
-import {getSettings} from "@/services/settingServices";
+import {getSettings, setSettings} from "@/services/settingServices";
 import * as LocationServices from 'expo-location';
 
 export async function loadSettings(): Promise<USER_SETTINGS> {
@@ -43,14 +43,18 @@ export async function getLocationFromSettings(): Promise<LOCATION> {
   if (settings.LOCATION_MODE === "LiveTracking" || settings.LOCATION_MODE === "LiveTrackingCustomAltitude") {
     let { status } = await LocationServices.requestForegroundPermissionsAsync();
     if (status !== 'granted') {
-      console.log('Permission to access location was denied, using default location');
-      return DEFAULT_USER_SETTINGS.LOCATION;
+      alert('Permission to access live location was denied, reverting to Custom Location');
+      settings.LOCATION_MODE = "CustomLocation";
+      await setSettings(settings);
+      return settings.LOCATION;
     }
     let currentLocation = await LocationServices.getLastKnownPositionAsync({});
     // console.log("Current location:", currentLocation);
     if (!currentLocation) {
-      console.log('Could not get current location, using default location');
-      return DEFAULT_USER_SETTINGS.LOCATION;
+      alert('Could not get current location, reverting to Custom Location');
+      settings.LOCATION_MODE = "CustomLocation";
+      await setSettings(settings);
+      return settings.LOCATION;
     }
     return {
       LATITUDE: currentLocation.coords.latitude,
