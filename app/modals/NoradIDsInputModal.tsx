@@ -55,7 +55,9 @@ Props) {
           </View>
           <TextInput
             style={styles.input}
-            placeholder="Enter NORAD IDs"
+            placeholder={
+              "Enter NORAD IDs. \nUsers can enter multiple NORAD IDs separated by commas for quick text entry."
+            }
             placeholderTextColor={"#888"}
             multiline // https://reactnative.dev/docs/textinput#multiline
             value={noradIDs}
