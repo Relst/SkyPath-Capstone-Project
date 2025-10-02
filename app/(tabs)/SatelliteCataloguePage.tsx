@@ -11,8 +11,9 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
+import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 
 interface CatalogueSatellites {
   id?: number;
@@ -244,6 +245,10 @@ export default function SatelliteList() {
     );
   };
 
+    // TEMPORARY - Search by Norad ID pop-up interface
+  const [showNoradIdSearch, setShowNoradIdSearch] = useState(false);
+  const [noradIDs, setNoradIDs] = useState("");
+
   // ADVANCED SEARCH TOGGLE
   const toggleAdvancedSearch = () => {
     setShowAdvancedSearch((prev) => !prev);
@@ -273,6 +278,60 @@ export default function SatelliteList() {
         )}
       </View>
 
+      {/* TEMPORARY - Search by Norad ID pop-up interface */}
+      {/* <Modal
+        visible={showNoradIdSearch}
+        animationType="slide"
+        onRequestClose={toggleNoradIdSearch}
+      >
+        <View style={styles.modalContainer}>
+          <Text style={styles.modalTitle}>Search by NORAD ID</Text>
+          <TextInput
+            style={styles.modalInput}
+            placeholder="Enter NORAD ID"
+            value={noradIDs}
+            onChangeText={setNoradDs}
+          />
+          <TouchableOpacity onPress={handleNoradIdSearch} style={styles.modalButton}>
+            <Text style={styles.modalButtonText}>Search</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={toggleNoradIdSearch} style={styles.modalCloseButton}>
+            <Text style={styles.modalCloseButtonText}>Close</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal> */}
+
+      {/* <View style={{ 
+        flexDirection: 'row', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        marginBottom: 10,
+        }}> */}
+
+      <View style={{ alignSelf: 'center', marginBottom: 10, }}>
+        <TouchableOpacity
+          onPress={() => setShowNoradIdSearch(true)}
+          style={{
+            padding: 12,
+            backgroundColor: "#007AFF",
+            borderRadius: 5,
+            marginHorizontal: 80, // temporary
+            alignItems: "center",
+            minWidth: "50%"
+          }}
+        >
+          <Text style={{ color: "#fff", fontWeight: "bold" }}>
+            Add by NORAD IDs
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <NoradIDsInputModal
+        visible={showNoradIdSearch}
+        onClose={() => setShowNoradIdSearch(false)}
+        // onSubmit={}
+      />
+
       {/* Advanced Search Dropdown */}
       <AdvancedSearchDropdown 
         isOpen={showAdvancedSearch}
@@ -280,6 +339,7 @@ export default function SatelliteList() {
         filters={searchFilters}
         onFiltersChange={handleFiltersChange}
       />
+      {/* </View> */}
 
       {/* Search Status */}
       <View style={styles.statusContainer}>
