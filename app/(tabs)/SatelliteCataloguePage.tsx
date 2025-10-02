@@ -321,7 +321,7 @@ export default function SatelliteList() {
           }}
         >
           <Text style={{ color: "#fff", fontWeight: "bold" }}>
-            Search by NORAD ID
+            Add by NORAD IDs
           </Text>
         </TouchableOpacity>
       </View>
