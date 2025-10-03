@@ -252,12 +252,11 @@ export default function SatelliteList() {
           name="search"
           size={20}
           color="#AAA"
-          style={{ marginRight: 5 }, {marginLeft: 14}}
+          style={{ marginRight: 5, marginLeft: 14}}
           />
           <TextInput
             style={styles.searchInput}
             placeholder="Search by Name or Norad ID"
-            placeholderTextColor= '#ddd'
             value={searchQuery}
             onChangeText={setSearchQuery}
             clearButtonMode="while-editing"
