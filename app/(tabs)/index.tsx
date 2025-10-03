@@ -121,7 +121,7 @@ export default function HomeScreen() {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search favourite Satellite"
+          placeholder="Search favourite satellite"
           placeholderTextColor="#AAA"
         />
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />

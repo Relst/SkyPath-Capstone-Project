@@ -1,5 +1,6 @@
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
+import { Ionicons } from "@expo/vector-icons";
 import { like, or } from 'drizzle-orm';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -247,15 +248,22 @@ export default function SatelliteList() {
 
       <View style={styles.parentContainer}>
         <View style={styles.searchContainer}>
+          <Ionicons
+          name="search"
+          size={20}
+          color="#AAA"
+          style={{ marginRight: 5 }, {marginLeft: 14}}
+          />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search by name or NORAD ID"
+            placeholder="Search by Name or Norad ID"
             placeholderTextColor= '#ddd'
             value={searchQuery}
             onChangeText={setSearchQuery}
             clearButtonMode="while-editing"
             autoCorrect={false}
             autoCapitalize="none"
+            placeholderTextColor="#AAA"
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
@@ -327,16 +335,13 @@ const styles = StyleSheet.create({
   justifyContent: "center",  
   alignItems: "center",
   marginTop: 20,  
-  marginBottom: 20,
-  paddingHorizontal: 8
+  marginBottom: 20
 },
 searchContainer: {
   flexDirection: "row",
   alignItems: "center",
   backgroundColor: "#232C48",
-  borderColor: '#ddd',
   borderRadius: 16,
-  paddingHorizontal: 8,
   marginBottom: 10,
   height: 40,
   width: 300,
@@ -344,7 +349,6 @@ searchContainer: {
   searchInput: {
     flex: 1,
     padding: 12,
-    borderWidth: 1,
     borderRadius: 16,
     backgroundColor: '#232C48',
     fontSize: 16,
@@ -416,20 +420,20 @@ searchContainer: {
     fontWeight: '600',
     flex: 1,
     marginRight: 8,
-    color: '#333'
+    color: '#f0efec'
   },
   noradId: {
     fontSize: 12,
-    color: '#007AFF',
+    color: '#f0efec',
     fontWeight: '500'
   },
   payloadType: {
     fontSize: 12,
-    color: '#666'
+    color: '#f0efec'
   },
   owner: {
     fontSize: 12,
-    color: '#666'
+    color: '#f0efec'
   },
   contentContainer: {
     paddingBottom: 40,
