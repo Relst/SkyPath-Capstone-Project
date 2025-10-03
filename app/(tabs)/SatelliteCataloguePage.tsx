@@ -280,8 +280,8 @@ export default function SatelliteList() {
             </TouchableOpacity>
           )}
         </View>
-        <TouchableOpacity style={styles.filterButton}>
-          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20}} />
+        <TouchableOpacity style={styles.filterButton} onPress={() => setFilterModalVisible(true)}>
+          <Image source={require('../../assets/images/filter-icon.png')} style={styles.filterIcon} />
         </TouchableOpacity>
       </View>
 
@@ -550,7 +550,7 @@ filterIcon: {
 },
 modalBox: {
   width: '100%',
-  height: '86%',                      
+  height: '88%',                      
   padding: 24,
   backgroundColor: '#232C48',        
   borderRadius: 18,
