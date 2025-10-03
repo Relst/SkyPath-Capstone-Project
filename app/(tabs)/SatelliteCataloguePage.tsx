@@ -12,7 +12,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
 interface CatalogueSatellites {
   id?: number;
   noradCatId: string;
@@ -245,21 +244,25 @@ export default function SatelliteList() {
   return (
     <View style={styles.container}>
       {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search by name or NORAD ID"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          clearButtonMode="while-editing"
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
-            <Text style={styles.clearButtonText}>Clear</Text>
-          </TouchableOpacity>
-        )}
+
+      <View style={styles.parentContainer}>
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search by name or NORAD ID"
+            placeholderTextColor= '#ddd'
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            clearButtonMode="while-editing"
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       {/* Search Status */}
@@ -315,25 +318,34 @@ export default function SatelliteList() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1,  
     backgroundColor: '#18213B',
     paddingTop: 50
   },
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#232C48",
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    marginBottom: 20,
-    height: 40,
-  },
+  parentContainer: {
+  flex: 1,
+  justifyContent: "center",  
+  alignItems: "center",
+  marginTop: 20,  
+  marginBottom: 20,
+  paddingHorizontal: 8
+},
+searchContainer: {
+  flexDirection: "row",
+  alignItems: "center",
+  backgroundColor: "#232C48",
+  borderColor: '#ddd',
+  borderRadius: 16,
+  paddingHorizontal: 8,
+  marginBottom: 10,
+  height: 40,
+  width: 300,
+},
   searchInput: {
     flex: 1,
     padding: 12,
-    borderColor: '#ddd',
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 16,
     backgroundColor: '#232C48',
     fontSize: 16,
   },
@@ -384,7 +396,7 @@ const styles = StyleSheet.create({
   },
   item: {
     padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: '#1B263B',
     marginHorizontal: 16,
     marginVertical: 4,
     borderRadius: 15,
