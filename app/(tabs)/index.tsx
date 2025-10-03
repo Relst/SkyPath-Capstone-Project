@@ -96,7 +96,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Image source={require('../../assets/images/skypath-logo.png')} style={{ width: 50, height: 50 }} />
+        <Image source={require('../../assets/images/skypath-logo-transparent.png')} style={{ width: 50, height: 50 }} />
         <Text style={styles.title}>SkyPath</Text>
       </View>
 
