@@ -1,7 +1,11 @@
-import { View, Text, SafeAreaView, Button } from "react-native";
+import { deleteAllSatellites, dropSatellitesTable, ensureDatabase } from "@/services/dbService";
 import { useRouter } from "expo-router";
-import {deleteAllSatellites, dropSatellitesTable, ensureDatabase} from "@/services/dbService";
+import { Button, SafeAreaView, Text } from "react-native";
 
+const BG_COLOUR = "#1B263B";
+const BUTTON_COLOUR = "#007AFF";
+const DANGER_COLOUR = "#c33";
+const TEXT_COLOR = "#fff";
 
 const ApplicationResetProtocol = () => {
     deleteAllSatellites().then(s => {console.log("All Satellites deleted from local database.")});

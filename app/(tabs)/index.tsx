@@ -26,7 +26,7 @@ const satellites = [
 const discoverItems = [
   {
     name: "info1",
-    text: "Getting Started",
+    text: "Homepage",
     info:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
   },
@@ -38,12 +38,6 @@ const discoverItems = [
   },
   {
     name: "info3",
-    text: "Search & Filter",
-    info:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  },
-  {
-    name: "info4",
     text: "Favourites",
     info:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
@@ -96,7 +90,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Image source={require('../../assets/images/skypath-logo-transparent.png')} style={{ width: 50, height: 50 }} />
+        <Image source={require('../../assets/images/skypath-logo-transparent.png')} style={styles.logo} />
         <Text style={styles.title}>SkyPath</Text>
       </View>
 
@@ -137,11 +131,12 @@ export default function HomeScreen() {
       <View style={styles.satellitesList}>
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>Favourites</Text>
-          <TouchableOpacity onPress={() => router.push("/TemporaryPage")}>
+          <TouchableOpacity onPress={() => router.push("/FavouritesTempPage")}>
             <Text style={styles.seeAll}>See All</Text>
           </TouchableOpacity>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}
+        contentContainerStyle={styles.satelliteRowContent}>
           {satellites.map((sat, idx) => (
           <TouchableOpacity
             key={idx}
@@ -159,7 +154,12 @@ export default function HomeScreen() {
       <View style={styles.divider} />
 
       <View style={styles.watchlistContainer}>
-        <Text style={styles.sectionTitle}>Watchlist</Text>
+        <View style={styles.sectionRow}>
+        <Text style={styles.sectionTitle}>Track Satellites</Text>
+        <TouchableOpacity onPress={() => router.push("/TrackSatellitesTempPage")}>
+          <Text style={styles.seeAll}>See All</Text>
+        </TouchableOpacity>
+        </View>
       </View>
 
 
@@ -167,8 +167,9 @@ export default function HomeScreen() {
       <View style={styles.divider} />
 
       {/* Discover section */}
-      <Text style={styles.sectionTitle}>Discover</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}>
+      <Text style={styles.sectionTitle}>Getting Started</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}
+      contentContainerStyle={styles.satelliteRowContent}>
         {discoverItems.map((item) => (
           <TouchableOpacity
             key={item.name}
@@ -222,17 +223,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 18,
   },
+  logo: {
+    width: 40,
+    height: 40,
+    resizeMode: "contain",
+  },
   title: {
-    color: "#fff",
-    fontSize: 35,
+    color: "#f0efec",
+    fontSize: 37,
     fontWeight: "bold",
     marginLeft: 5,
+    marginBottom: -5,
   },
   quotaRow: {
     marginBottom: 12,
   },
   quotaText: {
-    color: "#fff",
+    color: "f0efec",
     fontSize: 14,
   },
   searchRow: {
@@ -261,11 +268,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     opacity: 0.75,
     marginRight: 4,
+    marginBottom: 14,
   },
 
-  
   sectionTitle: {
-    color: "#fff",
+    color: "#f0efec",
     fontSize: 22,
     fontWeight: "bold",
     marginBottom: 18,
@@ -276,6 +283,10 @@ const styles = StyleSheet.create({
   satelliteRow: {
     flexDirection: "row",
     marginBottom: 10,
+    marginHorizontal: -20, 
+  },
+  satelliteRowContent: {
+    paddingHorizontal: 20,
   },
   satelliteBox: {
     alignItems: "center",
@@ -289,12 +300,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   satelliteName: {
-    color: "#fff",
+    color: "#f0efec",
     fontSize: 14,
   },
   divider: {
     height: 2,
-    backgroundColor: "#222A3A",
+    backgroundColor: "#56596029",
     marginVertical: 18,
     borderRadius: 2,
   },
@@ -315,7 +326,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   discoverText: {
-    color: "#fff",
+    color: "#f0efec",
     fontSize: 14,
     textAlign: "center",
   },
@@ -339,7 +350,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   modalTitle: {
-    color: '#fff',
+    color: '#f0efec',
     fontWeight: 'bold',
     fontSize: 20,
     marginBottom: 12,
@@ -358,7 +369,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   modalButtonText: {
-    color: '#fff',
+    color: '#f0efec',
     fontWeight: 'bold',
     fontSize: 16,
   },
