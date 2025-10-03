@@ -123,7 +123,7 @@ export default function HomeScreen() {
         />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search favourite satellite"
+          placeholder="Search favourite satellites"
           placeholderTextColor="#AAA"
         />
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#232C48",
-    borderRadius: 16,
+    borderRadius: 24,
     paddingHorizontal: 14,
     marginBottom: 20,
     height: 40,
