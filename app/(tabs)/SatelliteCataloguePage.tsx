@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  Modal,
   StyleSheet,
   Text,
   TextInput,
@@ -43,6 +44,9 @@ export default function SatelliteList() {
     satellites: CatalogueSatellites[];
     page: number;
   } | null>(null);
+
+  //Filter modal state
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
 
   // Refs
   const debounceTimerRef = useRef<NodeJS.Timeout>();
@@ -259,7 +263,7 @@ export default function SatelliteList() {
           size={20}
           color="#AAA"
           style={{ marginRight: 5, marginLeft: 14}}
-          />
+          />   
           <TextInput
             style={styles.searchInput}
             placeholder="Search by Name or Norad ID"
@@ -276,10 +280,31 @@ export default function SatelliteList() {
             </TouchableOpacity>
           )}
         </View>
-        <TouchableOpacity style={styles.filterButton}>
-          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20}} />
+        <TouchableOpacity style={styles.filterButton} onPress={() => setFilterModalVisible(true)}>
+          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20, tintColor: '#007AFF' }} />
         </TouchableOpacity>
       </View>
+
+      {/*Filter Modal*/}
+       <Modal
+        visible={filterModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setFilterModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            {/* Empty modal content */}
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={() => setFilterModalVisible(false)}
+            >
+              <Text style={styles.modalButtonText}>Exit</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
 
       {/* Search Status */}
       <View style={styles.statusContainer}>
@@ -377,11 +402,7 @@ filterButton: {
   alignItems: "center",
   marginBottom: 7,
 },
-filterIcon: {
-  width: 20,
-  height: 20,
-  resizeMode: "contain",
-},
+
   searchInput: {
     flex: 1,
     padding: 12,
@@ -510,4 +531,35 @@ filterIcon: {
     color: '#666',
     marginLeft: 8,
   },
+  modalOverlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0,0,0,0.4)', 
+  justifyContent: 'flex-end',        
+  alignItems: 'center',
+},
+modalBox: {
+  width: '100%',
+  height: '86%',                      
+  padding: 24,
+  backgroundColor: '#232C48',        
+  borderRadius: 18,
+  alignItems: 'center',
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.25,
+  shadowRadius: 4,
+  elevation: 5,           
+},
+modalButton: {
+  backgroundColor: '#3D4259',
+  paddingVertical: 8,
+  paddingHorizontal: 24,
+  borderRadius: 12,
+  marginTop: 20,
+},
+modalButtonText: {
+  color: '#f0efec',
+  fontWeight: 'bold',
+  fontSize: 16,
+},
 });
