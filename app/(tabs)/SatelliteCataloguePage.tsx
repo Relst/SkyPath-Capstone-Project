@@ -277,7 +277,7 @@ export default function SatelliteList() {
           )}
         </View>
         <TouchableOpacity style={styles.filterButton}>
-          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20, tintColor: '#007AFF' }} />
+          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20}} />
         </TouchableOpacity>
       </View>
 
@@ -366,7 +366,7 @@ hamburgerIcon: {
   backgroundColor: "#232C48",
   borderRadius: 16,
   marginBottom: 10,
-  height: 40,
+  height: 35,
   flex: 1,                
   paddingHorizontal: 8,
 },
@@ -380,7 +380,6 @@ filterButton: {
 filterIcon: {
   width: 20,
   height: 20,
-  tintColor: '#007AFF',
   resizeMode: "contain",
 },
   searchInput: {
