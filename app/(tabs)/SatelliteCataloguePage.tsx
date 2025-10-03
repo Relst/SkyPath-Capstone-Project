@@ -280,8 +280,8 @@ export default function SatelliteList() {
             </TouchableOpacity>
           )}
         </View>
-        <TouchableOpacity style={styles.filterButton} onPress={() => setFilterModalVisible(true)}>
-          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20, tintColor: '#007AFF' }} />
+        <TouchableOpacity style={styles.filterButton}>
+          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20}} />
         </TouchableOpacity>
       </View>
 
@@ -366,49 +366,60 @@ const styles = StyleSheet.create({
   parentContainer: {
   flexDirection: "row",     
   alignItems: "center",    
-  marginTop: 20,
-  marginBottom: 20,
+  marginTop: 5,
   paddingHorizontal: 8,
 },
 
 hamburgerButton: {
-  padding: 6,
-  paddingRight: 13,
+  marginRight: 10,
+  marginLeft: 2,
+  padding: 10,
   justifyContent: "center",
   alignItems: "center",
-  
+  marginBottom: 7,
+  //backgroundColor: "#232C48",
+  borderRadius: 24,
+  //borderColor: "#f0efec",
+  //borderWidth:1,
 },
 
 hamburgerIcon: {
-  width: 24,
-  height: 24,
+  width: 26,
+  height: 26,
   resizeMode: "contain",
-  marginBottom: 7,
 },
  searchContainer: {
   flexDirection: "row",
   alignItems: "center",
   backgroundColor: "#232C48",
-  borderRadius: 16,
+  borderRadius: 50,
   marginBottom: 10,
-  height: 35,
+  height: 40,
   flex: 1,                
   paddingHorizontal: 8,
 },
 filterButton: {
+  marginRight: 2,
   marginLeft: 10,
-  padding: 6,
+  padding: 12,
   justifyContent: "center",
   alignItems: "center",
   marginBottom: 7,
+  //backgroundColor: "#232C48",
+  //borderRadius: 24,
 },
-
+filterIcon: {
+  width: 20,
+  height: 20,
+  resizeMode: "contain",
+},
   searchInput: {
     flex: 1,
     padding: 12,
     borderRadius: 16,
     backgroundColor: '#232C48',
     fontSize: 16,
+    color: "#fff",
   },
   clearButton: {
     marginLeft: 8,
