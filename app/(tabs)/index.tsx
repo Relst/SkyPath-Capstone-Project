@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Image,
+  ImageBackground,
   Modal,
   ScrollView,
   StyleSheet,
@@ -29,6 +30,7 @@ const discoverItems = [
     text: "Homepage",
     info:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    image: require("../../assets/images/homepage-modal-bg.png"),
   },
   {
     name: "info2",
@@ -179,8 +181,15 @@ export default function HomeScreen() {
               setModalVisible(true);
             }}
           >
-            <Text style={styles.discoverText}>{item.text}</Text>
+            <ImageBackground
+              source={item.image}
+              style={styles.discoverBox}
+              imageStyle={{ borderRadius: 24 }}
+            >
+              <Text style={styles.discoverText}>{item.text}</Text>
+            </ImageBackground>
           </TouchableOpacity>
+          
         ))}
       </ScrollView>
 
@@ -330,6 +339,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
   },
+
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
