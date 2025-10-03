@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -244,9 +245,14 @@ export default function SatelliteList() {
 
   return (
     <View style={styles.container}>
-      {/* Search Bar */}
 
       <View style={styles.parentContainer}>
+        {/*Hamburger bar on the left side*/}
+        <TouchableOpacity style={styles.hamburgerButton}>
+          <Image source={require('../../assets/images/hamburger-menu-icon.png')} style={styles.hamburgerIcon} />
+        </TouchableOpacity>
+
+        {/*Search bar in the middle*/}
         <View style={styles.searchContainer}>
           <Ionicons
           name="search"
@@ -270,6 +276,9 @@ export default function SatelliteList() {
             </TouchableOpacity>
           )}
         </View>
+        <TouchableOpacity style={styles.filterButton}>
+          <Image source={require('../../assets/images/filter-icon.png')} style={{ width: 20, height: 20, tintColor: '#007AFF' }} />
+        </TouchableOpacity>
       </View>
 
       {/* Search Status */}
@@ -330,20 +339,49 @@ const styles = StyleSheet.create({
     paddingTop: 50
   },
   parentContainer: {
-  flex: 1,
-  justifyContent: "center",  
-  alignItems: "center",
-  marginTop: 20,  
-  marginBottom: 20
+  flexDirection: "row",     
+  alignItems: "center",    
+  marginTop: 20,
+  marginBottom: 20,
+  paddingHorizontal: 8,
 },
-searchContainer: {
+
+hamburgerButton: {
+  padding: 6,
+  paddingRight: 13,
+  justifyContent: "center",
+  alignItems: "center",
+  
+},
+
+hamburgerIcon: {
+  width: 24,
+  height: 24,
+  resizeMode: "contain",
+  marginBottom: 7,
+},
+ searchContainer: {
   flexDirection: "row",
   alignItems: "center",
   backgroundColor: "#232C48",
   borderRadius: 16,
   marginBottom: 10,
   height: 40,
-  width: 300,
+  flex: 1,                
+  paddingHorizontal: 8,
+},
+filterButton: {
+  marginLeft: 10,
+  padding: 6,
+  justifyContent: "center",
+  alignItems: "center",
+  marginBottom: 7,
+},
+filterIcon: {
+  width: 20,
+  height: 20,
+  tintColor: '#007AFF',
+  resizeMode: "contain",
 },
   searchInput: {
     flex: 1,
