@@ -1,9 +1,5 @@
-import { NUMBER_OF_SINGULAR_SATELLITE_REFRESHES } from "@/app/_layout"; // Adjust path if needed
-import { useRefreshQuota } from "@/services/ApiQuery";
 import { Ionicons } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
 import {
   Image,
   ImageBackground,
@@ -13,8 +9,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
+  ActivityIndicator,
 } from "react-native";
+import { useRefreshQuota } from "@/services/ApiQuery";
+import {useEffect, useState} from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {NUMBER_OF_BULK_SATELLITE_REFRESHES, NUMBER_OF_SINGULAR_SATELLITE_REFRESHES} from "@/app/_layout"; // Adjust path if needed
 
 const satellites = [
   { name: "CUBEL", link: "/aLink/" },
@@ -45,49 +46,54 @@ const discoverItems = [
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
   },
 ];
+  function getTimeTillNextHour() {
+    const now = new Date();
+    const nextHour = new Date(now);
+    nextHour.setMinutes(0, 0, 0); // reset to start of current hour
+    nextHour.setHours(nextHour.getHours() + 1); // go to next hour
+    return toString(nextHour.getTime() - now.getTime()); // milliseconds left
+  }
 
-function getTimeTillNextHour() {
-  const now = new Date();
-  const nextHour = new Date(now);
-  nextHour.setMinutes(0, 0, 0); // reset to start of current hour
-  nextHour.setHours(nextHour.getHours() + 1); // go to next hour
-  return toString(nextHour.getTime() - now.getTime()); // milliseconds left
-}
+  const toString = ( date : number) =>{
+      const currentTime = new Date(date);
+      return {minutes : currentTime.getMinutes(), seconds : currentTime.getSeconds()};
+  }
 
-const toString = (date: number) => {
-  const currentTime = new Date(date);
-  return { minutes: currentTime.getMinutes(), seconds: currentTime.getSeconds() };
-};
+
 
 export default function HomeScreen() {
   const router = useRouter();
   const { singularRemaining, bulkRemaining, isLoading } = useRefreshQuota();
   const [time, setTime] = useState(getTimeTillNextHour());
 
-  // Discover info 
-  const [modalVisible, setModalVisible] = useState(false);
-  const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
+
 
   useEffect(() => {
     (async () => {
-      const json = await AsyncStorage.getItem("refresh_state");
-      if (json) {
-        const state = JSON.parse(json);
-        if ((state.singularCount || 0) < NUMBER_OF_SINGULAR_SATELLITE_REFRESHES) {
-          state.singularCount = (state.bulkCount || 0) + 1;
-          await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
-        }
-        await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
-      }
-      console.log(json);
+    const json = await AsyncStorage.getItem("refresh_state");
+    if (json) {
+      const state = JSON.parse(json);
+      if ((state.singularCount || 0) < NUMBER_OF_SINGULAR_SATELLITE_REFRESHES) {
+      state.singularCount = (state.bulkCount || 0) + 1;
+      await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
+    }
+      await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
+    }
+
+    console.log(json);
     })();
+
 
     const interval = setInterval(() => {
       setTime(getTimeTillNextHour());
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, []);
+
+
+
+    return () => clearInterval(interval)
+  }, [])
+
 
   return (
     <View style={styles.container}>
@@ -97,7 +103,7 @@ export default function HomeScreen() {
       </View>
 
       {/* Quota Display */}
-      {/* {isLoading ? (
+      {isLoading ? (
         <ActivityIndicator color="white" />
       ) : (
         <View style={styles.quotaRow}>
@@ -111,7 +117,7 @@ export default function HomeScreen() {
             Time Till Refresh Reset : {time.minutes} minutes and {time.seconds} seconds
           </Text>
         </View>
-      )} */}
+      )}
 
       {/* Search Bar */}
       <View style={styles.searchRow}>
@@ -206,24 +212,24 @@ export default function HomeScreen() {
             <Text style={styles.modalTitle}>{modalInfo.title}</Text>
             <Text style={styles.modalBody}>{modalInfo.body}</Text>
             <TouchableOpacity
-              style={styles.modalButton}
-              onPress={() => setModalVisible(false)}
+              key={idx}
+              style={styles.satelliteBox}
+              onPress={() => router.push(sat.link)}
             >
-              <Text style={styles.modalButtonText}>Exit</Text>
+              <View style={styles.satelliteIcon} />
+              <Text style={styles.satelliteName}>{sat.name}</Text>
             </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+          ))}
+        </ScrollView>
+      </View>
     </View>
   );
 }
 
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#1B263B",
+    backgroundColor: "#18213B",
     paddingHorizontal: 20,
     paddingTop: 70,
   },
@@ -287,7 +293,8 @@ const styles = StyleSheet.create({
     color: "#f0efec",
     fontSize: 22,
     fontWeight: "bold",
-    marginBottom: 18,
+    marginTop: 10,
+    marginBottom: 8,
   },
   satellitesList: {
     marginBottom: 10,
@@ -305,8 +312,8 @@ const styles = StyleSheet.create({
     marginRight: 16,
   },
   satelliteIcon: {
-    width: 90,
-    height: 90,
+    width: 80,
+    height: 80,
     borderRadius: 24,
     backgroundColor: "#8791a8ff",
     marginBottom: 8,
