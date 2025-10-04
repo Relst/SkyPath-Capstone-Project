@@ -54,7 +54,11 @@ export async function lazyLoadFromDatabase<
       const searchConditions: any[] = [];
 
       // Only add search conditions for columns that exist in the table
-      if ('noradCatId' in table) searchConditions.push(like(table.noradCatId || table.norad_id, searchTerm));
+      if ('noradCatId' in table) {
+      searchConditions.push(like(table.noradCatId, searchTerm));
+      } else if ('noradId' in table) {
+          searchConditions.push(like(table.noradId, searchTerm));
+      } //Jank method due to name typing mismatch between satellites and satelliteCatalogue
       if ('objectName' in table) searchConditions.push(like(table.objectName, searchTerm));
       if ('objectType' in table) searchConditions.push(like(table.objectType, searchTerm));
       if ('owner' in table) searchConditions.push(like(table.owner, searchTerm));
