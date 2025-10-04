@@ -6,6 +6,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Image,
   Modal,
@@ -26,8 +27,6 @@ interface CatalogueSatellites {
 
 const PAGE_SIZE = 50;
 
-
-
 export default function SatelliteList() {
   // Main state
   const [satellites, setSatellites] = useState<CatalogueSatellites[]>([]);
@@ -45,8 +44,12 @@ export default function SatelliteList() {
     page: number;
   } | null>(null);
 
-  //Filter modal state
+  // Drawer and filter modal state
+  const [drawerVisible, setDrawerVisible] = useState(false);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
+
+  // Animation state for drawer
+  const drawerAnim = useRef(new Animated.Value(0)).current;
 
   // Refs
   const debounceTimerRef = useRef<NodeJS.Timeout>();
@@ -56,7 +59,7 @@ export default function SatelliteList() {
   const db = useDrizzleDB();
   const router = useRouter();
 
-  // Cleanup on unmount
+  //Cleanup on unmount
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
@@ -67,18 +70,16 @@ export default function SatelliteList() {
     };
   }, []);
 
-  // Debounce search query - this fixes your input issue
+  // Debounce search query - this fixes input issue
   useEffect(() => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
-
     debounceTimerRef.current = setTimeout(() => {
       if (isMountedRef.current) {
         setDebouncedQuery(searchQuery);
       }
     }, 100);
-
     return () => {
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
@@ -86,7 +87,7 @@ export default function SatelliteList() {
     };
   }, [searchQuery]);
 
-  // On focus, reset and load first page
+  //On focus, reset and load first page
   useFocusEffect(
     useCallback(() => {
       isMountedRef.current = true;
@@ -97,16 +98,12 @@ export default function SatelliteList() {
     }, [])
   );
 
-  // Load satellites with improved error handling and race condition prevention
+  //Load satellites with improved error handling and race condition prevention
   const loadSatellites = useCallback(async (query: string, pageIndex: number, append: boolean = false) => {
     if (!isMountedRef.current) return;
-
     try {
-      if (!append) {
-        setLoading(true);
-      } else {
-        setLoadingMore(true);
-      }
+      if (!append) setLoading(true);
+      else setLoadingMore(true);
       setError(null);
 
       const sats = await db.query.SatelliteCatalogue.findMany({
@@ -123,10 +120,8 @@ export default function SatelliteList() {
           : undefined,
       });
 
-      if (!isMountedRef.current) return; // Prevent state updates if unmounted
-
+      if (!isMountedRef.current) return;
       const normalized = Array.isArray(sats) ? sats : [];
-
       setSatellites(prev => append ? [...prev, ...normalized] : normalized);
       setHasMore(normalized.length === PAGE_SIZE);
       setCurrentPage(pageIndex);
@@ -144,14 +139,9 @@ export default function SatelliteList() {
     }
   }, [db]);
 
-  // Handle search query changes - this replaces your handleSearch function
   useEffect(() => {
-    if (isInitialLoadRef.current) {
-      return; // Skip initial effect
-    }
-
+    if (isInitialLoadRef.current) return;
     if (debouncedQuery === '') {
-      // Returning from search - restore previous state if available
       if (preSearchState) {
         setSatellites(preSearchState.satellites);
         setCurrentPage(preSearchState.page);
@@ -160,7 +150,6 @@ export default function SatelliteList() {
         loadSatellites('', 0, false);
       }
     } else {
-      // Starting a search - save current state if not already saved
       if (!preSearchState && satellites.length > 0 && searchQuery !== '') {
         setPreSearchState({
           satellites: [...satellites],
@@ -169,13 +158,11 @@ export default function SatelliteList() {
       }
       loadSatellites(debouncedQuery, 0, false);
     }
-  }, [debouncedQuery]); // REMOVED loadSatellites from dependencies
+  }, [debouncedQuery]);
 
   const clearSearch = useCallback(() => {
     setSearchQuery('');
-    // debouncedQuery will be updated by useEffect, triggering the restoration logic
   }, []);
-
   const navigateToDetails = useCallback((sat: CatalogueSatellites) => {
     const satId = sat.noradCatId;
     if (!satId) return;
@@ -186,7 +173,7 @@ export default function SatelliteList() {
     if (!loadingMore && hasMore && !loading) {
       loadSatellites(debouncedQuery, currentPage + 1, true);
     }
-  }, [debouncedQuery, currentPage, loadingMore, hasMore, loading]); // REMOVED loadSatellites
+  }, [debouncedQuery, currentPage, loadingMore, hasMore, loading]);
 
   const renderItem = useCallback(({ item }: { item: CatalogueSatellites }) => (
     <TouchableOpacity
@@ -217,7 +204,6 @@ export default function SatelliteList() {
         </View>
       );
     }
-
     if (!hasMore && satellites.length > 0) {
       return (
         <View style={styles.footer}>
@@ -225,13 +211,11 @@ export default function SatelliteList() {
         </View>
       );
     }
-
     return null;
   };
 
   const renderEmptyState = () => {
     if (loading) return null;
-
     return (
       <View style={styles.emptyContainer}>
         <Text style={styles.emptyTitle}>
@@ -247,23 +231,65 @@ export default function SatelliteList() {
     );
   };
 
+  // Drawer animation logic
+  const openDrawer = () => {
+    setDrawerVisible(true);
+    Animated.timing(drawerAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  };
+  const closeDrawer = () => {
+    Animated.timing(drawerAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => setDrawerVisible(false));
+  };
+  const drawerTranslateX = drawerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-350, 0],
+  });
+
   return (
     <View style={styles.container}>
 
+      {/* Drawer Modal */}
+      <Modal
+        visible={drawerVisible}
+        transparent={true}
+        animationType="none"
+        onRequestClose={closeDrawer}
+      >
+        <View style={styles.drawerOverlay}>
+          {/* Backdrop: click outside to close */}
+          <TouchableOpacity style={{flex: 1}} activeOpacity={1} onPress={closeDrawer} />
+          {/* Animated Drawer */}
+          <Animated.View
+            style={[
+              styles.drawerBox,
+              { transform: [{ translateX: drawerTranslateX }] }
+            ]}
+          >
+            <Text style={styles.drawerTitle}>Add Satellites by</Text>
+            {/* Add drawer navigation links/buttons here */}
+          </Animated.View>
+        </View>
+      </Modal>
+
+      {/* Top bar with hamburger, search, filter */}
       <View style={styles.parentContainer}>
-        {/*Hamburger bar on the left side*/}
-        <TouchableOpacity style={styles.hamburgerButton} >
+        <TouchableOpacity style={styles.hamburgerButton} onPress={openDrawer}>
           <Image source={require('../../assets/images/hamburger-menu-icon.png')} style={styles.hamburgerIcon} />
         </TouchableOpacity>
-
-        {/*Search bar in the middle*/}
         <View style={styles.searchContainer}>
           <Ionicons
-          name="search"
-          size={20}
-          color="#AAA"
-          style={{ marginRight: 5, marginLeft: 14}}
-          />   
+            name="search"
+            size={20}
+            color="#AAA"
+            style={{ marginRight: 5, marginLeft: 14}}
+          />
           <TextInput
             style={styles.searchInput}
             placeholder="Search by Name or Norad ID"
@@ -285,8 +311,8 @@ export default function SatelliteList() {
         </TouchableOpacity>
       </View>
 
-      {/*Filter Modal*/}
-       <Modal
+      {/* Filter Modal */}
+      <Modal
         visible={filterModalVisible}
         animationType="slide"
         transparent={true}
@@ -294,7 +320,6 @@ export default function SatelliteList() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
-            {/* Empty modal content */}
             <TouchableOpacity
               style={styles.modalButton}
               onPress={() => setFilterModalVisible(false)}
@@ -304,7 +329,6 @@ export default function SatelliteList() {
           </View>
         </View>
       </Modal>
-
 
       {/* Search Status */}
       <View style={styles.statusContainer}>
@@ -335,7 +359,6 @@ export default function SatelliteList() {
           <Text style={styles.loadingText}>Loading satellites...</Text>
         </View>
       ) : (
-        /* List */
         <FlatList
           data={satellites}
           keyExtractor={keyExtractor}
@@ -359,70 +382,60 @@ export default function SatelliteList() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,  
+    flex: 1,
     backgroundColor: '#18213B',
     paddingTop: 50
   },
   parentContainer: {
-  flexDirection: "row",     
-  alignItems: "center",    
-  marginTop: 5,
-  paddingHorizontal: 8,
-},
-
-hamburgerButton: {
-  marginRight: 10,
-  marginLeft: 2,
-  padding: 10,
-  justifyContent: "center",
-  alignItems: "center",
-  marginBottom: 7,
-  //backgroundColor: "#232C48",
-  borderRadius: 24,
-  //borderColor: "#f0efec",
-  //borderWidth:1,
-},
-
-hamburgerIcon: {
-  width: 26,
-  height: 26,
-  resizeMode: "contain",
-},
- searchContainer: {
-  flexDirection: "row",
-  alignItems: "center",
-  backgroundColor: "#232C48",
-  borderRadius: 50,
-  marginBottom: 10,
-  height: 40,
-  flex: 1,                
-  paddingHorizontal: 8,
-},
-filterButton: {
-  marginRight: 2,
-  marginLeft: 10,
-  padding: 12,
-  justifyContent: "center",
-  alignItems: "center",
-  marginBottom: 7,
-  //backgroundColor: "#232C48",
-  //borderRadius: 24,
-},
-filterIcon: {
-  width: 20,
-  height: 20,
-  resizeMode: "contain",
-},
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 5,
+    paddingHorizontal: 8,
+  },
+  hamburgerButton: {
+    marginRight: 10,
+    marginLeft: 2,
+    padding: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 7,
+    borderRadius: 24,
+  },
+  hamburgerIcon: {
+    width: 26,
+    height: 26,
+    resizeMode: "contain",
+  },
+  searchContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#232C48",
+    borderRadius: 50,
+    marginBottom: 10,
+    height: 40,
+    flex: 1,
+    paddingHorizontal: 8,
+  },
+  filterButton: {
+    marginRight: 2,
+    marginLeft: 10,
+    padding: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 7,
+  },
+  filterIcon: {
+    width: 20,
+    height: 20,
+    resizeMode: "contain",
+  },
   searchInput: {
     flex: 1,
-    padding: 5,
-    padding: 5,
+    padding: 12,
+    borderRadius: 16,
     backgroundColor: '#232C48',
-    fontSize: 15,
-    fontSize: 15,
+    fontSize: 16,
     color: "#fff",
-    textAlign: "left",
-    textAlign: "left",
   },
   clearButton: {
     marginLeft: 8,
@@ -546,33 +559,68 @@ filterIcon: {
     marginLeft: 8,
   },
   modalOverlay: {
-  flex: 1, 
-  justifyContent: 'flex-end',        
-  alignItems: 'center',
-},
-modalBox: {
-  width: '100%',
-  height: '88%',                      
-  padding: 24,
-  backgroundColor: '#232C48',        
-  borderRadius: 18,
-  alignItems: 'center',
-  shadowColor: '#000',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.25,
-  shadowRadius: 4,
-  elevation: 5,           
-},
-modalButton: {
-  backgroundColor: '#3D4259',
-  paddingVertical: 8,
-  paddingHorizontal: 24,
-  borderRadius: 12,
-  marginTop: 20,
-},
-modalButtonText: {
-  color: '#f0efec',
-  fontWeight: 'bold',
-  fontSize: 16,
-},
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  modalBox: {
+    width: '100%',
+    height: '88%',
+    padding: 24,
+    backgroundColor: '#232C48',
+    borderRadius: 18,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalButton: {
+    backgroundColor: '#3D4259',
+    paddingVertical: 8,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginTop: 20,
+  },
+  modalButtonText: {
+    color: '#f0efec',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  drawerOverlay: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-start',
+    alignItems: 'stretch',
+  },
+  drawerBox: {
+    width: 350,
+    backgroundColor: '#232C48',
+    height: '100%',
+    paddingTop: 50,
+    paddingHorizontal: 20,
+    borderTopRightRadius: 18,
+    borderBottomRightRadius: 18,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 2, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  drawerTitle: {
+    color: '#f0efec',
+    fontWeight: 'bold',
+    fontSize: 30,
+    marginBottom: 50,
+    marginRight: 50,
+  },
 });
