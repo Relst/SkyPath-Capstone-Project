@@ -16,6 +16,11 @@ import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 
 interface CatalogueSatellites {
+  opsStatus?: string;
+  orbitType? : string
+  orbitCenter?: string;
+  dataStatusCode?: string;
+  launchSite?: string;
   id?: number;
   noradCatId: string;
   objectName: string;
@@ -76,24 +81,36 @@ export default function SatelliteList() {
         else setLoadingMore(true);
         setError(null);
 
-        const hasFilters = Object.values(filters).some(
-          (val) => val !== undefined && val !== ''
-        );
         const searchObj = query ? { searchText: query } : undefined;
+
+        const baseColumns: Record<string, any> = {
+          id: SatelliteCatalogue.id,
+          noradCatId: SatelliteCatalogue.noradCatId,
+          objectName: SatelliteCatalogue.objectName,
+          objectType: SatelliteCatalogue.objectType,
+          owner: SatelliteCatalogue.owner,
+        };
+
+        // Dynamically add columns from active filters
+        const activeFilterColumns = Object.entries(searchFilters)
+          .filter(([_, val]) => val !== undefined && val !== '') // only active filters
+          .reduce((acc, [key]) => {
+            // Only add if the column exists in SatelliteCatalogue
+            if (key in SatelliteCatalogue) {
+              acc[key] = (SatelliteCatalogue as any)[key];
+            }
+            return acc;
+          }, {} as Record<string, any>);
+
+        const columnsToSelect = { ...baseColumns, ...activeFilterColumns };
 
         const result = await lazyLoadFromDatabase(
           db as any,
           SatelliteCatalogue,
-          {
-            id: SatelliteCatalogue.id,
-            noradCatId: SatelliteCatalogue.noradCatId,
-            objectName: SatelliteCatalogue.objectName,
-            objectType: SatelliteCatalogue.objectType,
-            owner: SatelliteCatalogue.owner,
-          },
+          columnsToSelect,
           { pageSize: PAGE_SIZE, currentPage: pageIndex },
           searchObj,
-          hasFilters ? filters : undefined
+          filters || undefined,
         );
 
         if (!isMountedRef.current) return;
@@ -160,7 +177,52 @@ export default function SatelliteList() {
 
   // Render item
   const renderItem = useCallback(
-    ({ item }: { item: CatalogueSatellites }) => (
+  ({ item }: { item: CatalogueSatellites }) => {
+    // Check if any filters are active
+    const activeFilters = Object.entries(searchFilters).filter(
+      ([, value]) => value !== undefined && value !== ''
+    );
+
+    // Default fields if no filters are active
+    const displayFields =
+      activeFilters.length > 0
+        ? activeFilters.map(([key]) => {
+            let fieldValue: string | null = null;
+
+            switch (key) {
+              case 'owner':
+                fieldValue = item.owner ?? 'Unknown';
+                break;
+              case 'objectType':
+                fieldValue = item.objectType;
+                break;
+              case 'launchSite':
+                fieldValue = item.launchSite ?? 'Unknown';
+                break;
+              case 'opsStatus':
+                fieldValue = (item).opsStatus ?? 'Unknown';
+                break;
+              case 'orbitCenter':
+                fieldValue = (item).orbitCenter ?? 'Unknown';
+                break;
+              case 'orbitType':
+                fieldValue = (item).orbitType ?? 'Unknown';
+                break;
+              case 'dataStatusCode':
+                fieldValue = (item).dataStatusCode ?? 'Unknown';
+                break;
+              default:
+                fieldValue = (item)[key] ?? 'Unknown';
+            }
+
+            return { label: key, value: fieldValue };
+          })
+        : [
+            { label: 'Type', value: item.objectType },
+            { label: 'Owner', value: item.owner ?? 'Unknown' },
+          ];
+
+    return (
       <TouchableOpacity
         style={styles.item}
         onPress={() => navigateToDetails(item)}
@@ -172,12 +234,18 @@ export default function SatelliteList() {
           </Text>
           <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
         </View>
-        <Text style={styles.payloadType}>Type: {item.objectType}</Text>
-        <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
+
+        {displayFields.map((field) => (
+          <Text key={field.label} style={styles.payloadType}>
+            {field.label}: {field.value}
+          </Text>
+        ))}
       </TouchableOpacity>
-    ),
-    [navigateToDetails]
-  );
+    );
+  },
+  [navigateToDetails, searchFilters]
+);
+
 
   const keyExtractor = useCallback(
     (item: CatalogueSatellites) => `${item.noradCatId}-${item.objectName}`,
