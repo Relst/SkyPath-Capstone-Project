@@ -1,7 +1,6 @@
 import AdvancedSearchDropdown, { SearchFilters } from '@/components/AdvancedSearchDropdown';
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
-import { like, or } from 'drizzle-orm';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -14,6 +13,7 @@ import {
   View
 } from 'react-native';
 import NoradIDsInputModal from '../modals/NoradIDsInputModal';
+import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 
 interface CatalogueSatellites {
   id?: number;
@@ -24,9 +24,6 @@ interface CatalogueSatellites {
 }
 
 const PAGE_SIZE = 50;
-
-
-
 
 export default function SatelliteList() {
   // Main state
@@ -39,172 +36,153 @@ export default function SatelliteList() {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // State for preserving scroll position when returning from search
-  const [preSearchState, setPreSearchState] = useState<{
-    satellites: CatalogueSatellites[];
-    page: number;
-  } | null>(null);
-
   // ADVANCED SEARCH STATES
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
   const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
 
+  // TEMPORARY NORAD ID MODAL
+  const [showNoradIdSearch, setShowNoradIdSearch] = useState(false);
+  const [noradIDs, setNoradIDs] = useState("");
+
   // Refs
   const debounceTimerRef = useRef<NodeJS.Timeout>();
-  const isInitialLoadRef = useRef(true);
   const isMountedRef = useRef(true);
+  const isInitialLoadRef = useRef(true);
 
   const db = useDrizzleDB();
   const router = useRouter();
 
-
-  // Debounce search query - this fixes your input issue
+  // Debounce search query
   useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     debounceTimerRef.current = setTimeout(() => {
-      if (isMountedRef.current) {
-        setDebouncedQuery(searchQuery);
-      }
+      if (isMountedRef.current) setDebouncedQuery(searchQuery);
     }, 100);
-
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
+    return () => clearTimeout(debounceTimerRef.current);
   }, [searchQuery]);
 
-  // On focus, reset and load first page
+  // Load satellites function
+  const loadSatellites = useCallback(
+    async (
+      pageIndex: number,
+      append: boolean = false,
+      query: string,
+      filters: SearchFilters
+    ) => {
+      if (!isMountedRef.current) return;
+
+      try {
+        if (!append) setLoading(true);
+        else setLoadingMore(true);
+        setError(null);
+
+        const hasFilters = Object.values(filters).some(
+          (val) => val !== undefined && val !== ''
+        );
+        const searchObj = query ? { searchText: query } : undefined;
+
+        const result = await lazyLoadFromDatabase(
+          db as any,
+          SatelliteCatalogue,
+          {
+            id: SatelliteCatalogue.id,
+            noradCatId: SatelliteCatalogue.noradCatId,
+            objectName: SatelliteCatalogue.objectName,
+            objectType: SatelliteCatalogue.objectType,
+            owner: SatelliteCatalogue.owner,
+          },
+          { pageSize: PAGE_SIZE, currentPage: pageIndex },
+          searchObj,
+          hasFilters ? filters : undefined
+        );
+
+        if (!isMountedRef.current) return;
+
+        const data = Array.isArray(result.data) ? result.data : [];
+
+        setSatellites((prev) => (append ? [...prev, ...data] : data));
+        setHasMore(result.hasMore);
+        setCurrentPage(result.currentPage);
+      } catch (err) {
+        console.error('Error loading satellites:', err);
+        if (isMountedRef.current) setError('Failed to load satellites');
+      } finally {
+        if (isMountedRef.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [db]
+  );
+
+  // Initial load on focus
   useFocusEffect(
     useCallback(() => {
       isMountedRef.current = true;
-      if (isInitialLoadRef.current) {
-        isInitialLoadRef.current = false;
-        loadSatellites('', 0, false);
-      }
-
+      loadSatellites(0, false, debouncedQuery, searchFilters);
       return () => {
-      isMountedRef.current = false;
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
+        isMountedRef.current = false;
       };
-    }, [])
+    }, [debouncedQuery, searchFilters])
   );
 
-  // Load satellites with improved error handling and race condition prevention
-  const loadSatellites = useCallback(async (query: string, pageIndex: number, append: boolean = false) => {
-    if (!isMountedRef.current) return;
-
-    try {
-      if (!append) {
-        setLoading(true);
-      } else {
-        setLoadingMore(true);
-      }
-      setError(null);
-
-      const sats = await db.query.SatelliteCatalogue.findMany({
-        columns: { id: true, noradCatId: true, objectName: true, objectType: true, owner: true },
-        offset: pageIndex * PAGE_SIZE,
-        limit: PAGE_SIZE,
-        where: query
-          ? or(
-              like(SatelliteCatalogue.noradCatId, `%${query}%`),
-              like(SatelliteCatalogue.objectName, `%${query}%`),
-              like(SatelliteCatalogue.objectType, `%${query}%`),
-              like(SatelliteCatalogue.owner, `%${query}%`)
-            )
-          : undefined,
-      });
-
-      if (!isMountedRef.current) return; // Prevent state updates if unmounted
-
-      const normalized = Array.isArray(sats) ? sats : [];
-
-      setSatellites(prev => append ? [...prev, ...normalized] : normalized);
-      setHasMore(normalized.length === PAGE_SIZE);
-      setCurrentPage(pageIndex);
-
-    } catch (err) {
-      console.error('Error loading satellites:', err);
-      if (isMountedRef.current) {
-        setError('Failed to load satellites');
-      }
-    } finally {
-      if (isMountedRef.current) {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    }
-  }, [db]);
-
-  // Handle search query changes - this replaces your handleSearch function
+  // Reload on search or filter change
   useEffect(() => {
     if (isInitialLoadRef.current) {
-      return; // Skip initial effect
+      isInitialLoadRef.current = false;
+      return;
     }
+    loadSatellites(0, false, debouncedQuery, searchFilters);
+  }, [debouncedQuery, searchFilters]);
 
-    if (debouncedQuery === '') {
-      // Returning from search - restore previous state if available
-      if (preSearchState) {
-        setSatellites(preSearchState.satellites);
-        setCurrentPage(preSearchState.page);
-        setPreSearchState(null);
-      } else {
-        loadSatellites('', 0, false);
-      }
-    } else {
-      // Starting a search - save current state if not already saved
-      if (!preSearchState && satellites.length > 0 && searchQuery !== '') {
-        setPreSearchState({
-          satellites: [...satellites],
-          page: currentPage,
-        });
-      }
-      loadSatellites(debouncedQuery, 0, false);
-    }
-  }, [debouncedQuery]); // REMOVED loadSatellites from dependencies
-
+  // Clear search
   const clearSearch = useCallback(() => {
     setSearchQuery('');
-    // debouncedQuery will be updated by useEffect, triggering the restoration logic
   }, []);
 
-  const navigateToDetails = useCallback((sat: CatalogueSatellites) => {
-    const satId = sat.noradCatId;
-    if (!satId) return;
-    router.push({ pathname: '/satelliteDetails', params: { id: String(satId) } });
-  }, [router]);
+  // Navigate to satellite details
+  const navigateToDetails = useCallback(
+    (sat: CatalogueSatellites) => {
+      const satId = sat.noradCatId;
+      if (!satId) return;
+      router.push({ pathname: '/satelliteDetails', params: { id: String(satId) } });
+    },
+    [router]
+  );
 
+  // Pagination
   const handleEndReached = useCallback(() => {
     if (!loadingMore && hasMore && !loading) {
-      loadSatellites(debouncedQuery, currentPage + 1, true);
+      loadSatellites(currentPage + 1, true, debouncedQuery, searchFilters);
     }
-  }, [debouncedQuery, currentPage, loadingMore, hasMore, loading]); // REMOVED loadSatellites
+  }, [currentPage, loading, loadingMore, hasMore, debouncedQuery, searchFilters]);
 
-  const renderItem = useCallback(({ item }: { item: CatalogueSatellites }) => (
-    <TouchableOpacity
-      style={styles.item}
-      onPress={() => navigateToDetails(item)}
-      activeOpacity={0.7}
-    >
-      <View style={styles.itemHeader}>
-        <Text style={styles.name} numberOfLines={2}>
-          {item.objectName}
-        </Text>
-        <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
-      </View>
-      <Text style={styles.payloadType}>Type: {item.objectType}</Text>
-      <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
-    </TouchableOpacity>
-  ), [navigateToDetails]);
+  // Render item
+  const renderItem = useCallback(
+    ({ item }: { item: CatalogueSatellites }) => (
+      <TouchableOpacity
+        style={styles.item}
+        onPress={() => navigateToDetails(item)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.itemHeader}>
+          <Text style={styles.name} numberOfLines={2}>
+            {item.objectName}
+          </Text>
+          <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
+        </View>
+        <Text style={styles.payloadType}>Type: {item.objectType}</Text>
+        <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
+      </TouchableOpacity>
+    ),
+    [navigateToDetails]
+  );
 
-  const keyExtractor = useCallback((item: CatalogueSatellites, index: number) =>
-    `${item.noradCatId}-${item.objectName}`, []);
+  const keyExtractor = useCallback(
+    (item: CatalogueSatellites) => `${item.noradCatId}-${item.objectName}`,
+    []
+  );
 
   const renderFooter = () => {
     if (loadingMore) {
@@ -238,16 +216,11 @@ export default function SatelliteList() {
         <Text style={styles.emptySubtitle}>
           {debouncedQuery
             ? `No satellites match "${debouncedQuery}"`
-            : 'No satellite data available'
-          }
+            : 'No satellite data available'}
         </Text>
       </View>
     );
   };
-
-    // TEMPORARY - Search by Norad ID pop-up interface
-  const [showNoradIdSearch, setShowNoradIdSearch] = useState(false);
-  const [noradIDs, setNoradIDs] = useState("");
 
   // ADVANCED SEARCH TOGGLE
   const toggleAdvancedSearch = () => {
@@ -338,6 +311,7 @@ export default function SatelliteList() {
         onToggle={toggleAdvancedSearch}
         filters={searchFilters}
         onFiltersChange={handleFiltersChange}
+        onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
       />
       {/* </View> */}
 
