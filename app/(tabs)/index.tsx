@@ -262,7 +262,10 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    fontSize: 15,
     color: "#fff",
+    
+    padding: 5,
   },
 
   sectionRow: {
@@ -342,13 +345,12 @@ const styles = StyleSheet.create({
 
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
   modalBox: {
     width: '100%',
-    height: '86%',
+    height: '85%',
     padding: 24,
     backgroundColor: '#232C48',
     borderRadius: 18,

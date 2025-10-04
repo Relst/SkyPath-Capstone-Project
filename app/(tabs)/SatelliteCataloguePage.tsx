@@ -13,8 +13,9 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
+
 interface CatalogueSatellites {
   id?: number;
   noradCatId: string;
@@ -24,7 +25,6 @@ interface CatalogueSatellites {
 }
 
 const PAGE_SIZE = 50;
-
 
 
 
@@ -252,7 +252,7 @@ export default function SatelliteList() {
 
       <View style={styles.parentContainer}>
         {/*Hamburger bar on the left side*/}
-        <TouchableOpacity style={styles.hamburgerButton}>
+        <TouchableOpacity style={styles.hamburgerButton} >
           <Image source={require('../../assets/images/hamburger-menu-icon.png')} style={styles.hamburgerIcon} />
         </TouchableOpacity>
 
@@ -415,11 +415,14 @@ filterIcon: {
 },
   searchInput: {
     flex: 1,
-    padding: 12,
-    borderRadius: 16,
+    padding: 5,
+    padding: 5,
     backgroundColor: '#232C48',
-    fontSize: 16,
+    fontSize: 15,
+    fontSize: 15,
     color: "#fff",
+    textAlign: "left",
+    textAlign: "left",
   },
   clearButton: {
     marginLeft: 8,
@@ -543,8 +546,7 @@ filterIcon: {
     marginLeft: 8,
   },
   modalOverlay: {
-  flex: 1,
-  backgroundColor: 'rgba(0,0,0,0.4)', 
+  flex: 1, 
   justifyContent: 'flex-end',        
   alignItems: 'center',
 },
