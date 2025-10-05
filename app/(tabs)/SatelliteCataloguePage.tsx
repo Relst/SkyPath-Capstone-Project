@@ -282,7 +282,7 @@ export default function SatelliteList() {
                     Tracks the satellites you’ve added to your watchlist, providing predicted passes and other relevant details.
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
+                <Ionicons name="chevron-forward" size={20} color="#fff" style={styles.drawerMenuArrow} />
               </TouchableOpacity>
               {/* Catalogue */}
               <TouchableOpacity style={styles.drawerMenuItem} activeOpacity={0.7}>
@@ -292,7 +292,7 @@ export default function SatelliteList() {
                     Catalogue allows you to browse and add satellites from the satellite database to your watchlist.
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
+                <Ionicons name="chevron-forward" size={20} color="#fff" style={styles.drawerMenuArrow} />
               </TouchableOpacity>
             </View>
           </Animated.View>
@@ -645,14 +645,14 @@ drawerMenuTextBlock: {
   flex: 1,
 },
 drawerMenuTitle: {
-  fontSize: 34,
+  fontSize: 24,
   fontWeight: 'bold',
   color: '#fff',
   marginBottom: 2,
 },
 drawerMenuDesc: {
   color: '#BFC5D6',
-  fontSize: 12,
+  fontSize: 10,
   marginBottom: 0,
   marginRight: 18,
 },
