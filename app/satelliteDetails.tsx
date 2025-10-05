@@ -1,54 +1,33 @@
+import { ScrollView, ActivityIndicator, Text, View, TouchableOpacity } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
 import { SatelliteInfo } from '@/components/SatelliteInfo';
 import { SatellitePasses } from '@/components/SatellitePasses';
 import { SatellitePassViewField } from '@/components/SatellitePassViewField';
-import { useDrizzleDB } from "@/DB/Drizzle-Provider";
-import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
 import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
-import { getSettings } from "@/services/settingServices";
-import { SatellitePass } from '@/types/satellite';
-import { DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { DropdownSelect } from "react-native-input-select";
-
-export const navigationOptions = {
-  headerShown: false,
-};
+import { SatellitePass } from '@/types/satellite';
+import { Picker } from '@react-native-picker/picker';
+import {getSettings} from "@/services/settingServices";
 
 export default function SatelliteDetails() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const noradId = parseInt(id, 10);
   const { satelliteData, loading } = useSatelliteTracking(noradId);
-  
+
   const [passes, setPasses] = useState<SatellitePass[]>([]);
   const [calculating, setCalculating] = useState(false);
   const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
-  const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
-  const [foundPassCount, setFoundPassCount] = useState(0);
-  const db = useDrizzleDB();
+  const minElevation = 10;
 
   // Load satellite passes
   useEffect(() => {
     async function loadPasses() {
       setCalculating(true);
-      const settings = await getSettings();
-      setSettings(settings);
-      const daysLookAhead = (settings).DAYS_TO_LOOK_AHEAD;
-      const computed = await computeSatellitePassesForSatellite(
-          db,
-          noradId,
-          daysLookAhead,
-          (count) => setFoundPassCount(count)  // Progress callback
-      );
+      const daysLookAhead = (await getSettings()).DAYS_TO_LOOK_AHEAD;
+      const computed = await computeSatellitePassesForSatellite(noradId, minElevation, daysLookAhead);
       setPasses(computed);
-      if (computed.length > 0) {
-          const now = new Date();
-          const firstUpcomingIndex = computed.findIndex(pass => new Date(pass.aos) > now);
-          // If all passes are in the past, fallback to the first pass
-          setViewingPassId(firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : 1);
-      }
+      if (computed.length > 0) setViewingPassId(1); // auto-select first pass
       setCalculating(false);
     }
     loadPasses();
@@ -60,52 +39,14 @@ export default function SatelliteDetails() {
   const currentPass = passes[viewingPassId - 1]; // 1-indexed
 
   return (
-    <ScrollView style={{ flex: 1, padding: 0, backgroundColor: '#1B263B' }}>
-      {/* Back Button */}
-      <TouchableOpacity
-        onPress={() => router.back()}
-        style={{
-          position: 'absolute',
-          top: 40,
-          left: 16,
-          zIndex: 10,
-          backgroundColor: '#202a3c',
-          borderRadius: 8,
-          paddingVertical: 6,
-          paddingHorizontal: 14,
-        }}
-      >
-        <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
-      </TouchableOpacity>
-
-      <View style={{ paddingTop: 84, paddingBottom: 12 }}>
-        <Text
-          style={{
-            fontSize: 24,
-            fontWeight: 'bold',
-            textAlign: 'center',
-            color: '#fff',
-            marginBottom: 4,
-          }}
-        >
-          {satelliteData.name}
-        </Text>
-        <Text
-          style={{
-            fontSize: 15,
-            textAlign: 'center',
-            color: '#bfc8e6',
-            fontWeight: '600',
-            marginBottom: 2,
-          }}
-        >
-          Norad ID: {satelliteData.noradId}
-        </Text>
-      </View>
+    <ScrollView style={{ flex: 1, padding: 16 }}>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 16 }}>
+        {satelliteData.name}
+      </Text>
 
       {/* Render SatellitePassViewField only if current pass and TLE exist */}
       {currentPass && satelliteData && (
-        <View style={{ marginLeft: 16, marginRight: 16 }}>
+        <View style={{ marginTop: 16 }}>
           <SatellitePassViewField
             ViewingPassId={viewingPassId}
             start={new Date(currentPass.aos)}
@@ -119,7 +60,7 @@ export default function SatelliteDetails() {
 
       {/* Pass navigation */}
       {passes.length > 0 && (
-        <View style={{ alignItems: "center", marginVertical: 0 }}>
+        <View style={{ alignItems: "center", marginVertical: 16 }}>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
             <TouchableOpacity
               disabled={viewingPassId <= 1}
@@ -128,17 +69,13 @@ export default function SatelliteDetails() {
                 padding: 8,
                 marginHorizontal: 12,
                 borderRadius: 6,
-                backgroundColor: viewingPassId > 1 ? "#26334d" : "#232d44",
+                backgroundColor: viewingPassId > 1 ? "blue" : "lightgray",
               }}
             >
-              <Text style={{ color: "#bfc8e6", fontWeight: "600" }}>◀ Prev</Text>
+              <Text style={{ color: "white" }}>◀ Prev</Text>
             </TouchableOpacity>
 
-            <Text style={{
-              fontSize: 16,
-              color: "#bfc8e6",
-              fontWeight: "600",
-            }}>
+            <Text style={{ fontSize: 16 }}>
               {`Pass ${viewingPassId} of ${passes.length}`}
             </Text>
 
@@ -149,125 +86,52 @@ export default function SatelliteDetails() {
                 padding: 8,
                 marginHorizontal: 12,
                 borderRadius: 6,
-                backgroundColor: viewingPassId < passes.length ? "#26334d" : "#232d44",
+                backgroundColor: viewingPassId < passes.length ? "blue" : "lightgray",
               }}
             >
-              <Text style={{ color: "#bfc8e6", fontWeight: "600" }}>Next ▶</Text>
+              <Text style={{ color: "white" }}>Next ▶</Text>
             </TouchableOpacity>
           </View>
 
           {/* Dropdown to jump to a pass */}
-          <View style={{ width: "80%", maxWidth: 400, marginBottom: 12 }}>
-            <DropdownSelect
-              options={passes.map((pass, index) => ({
-                label: `Pass ${index + 1}: ${new Date(pass.aos).toLocaleTimeString()} → ${new Date(pass.los).toLocaleTimeString()}`,
-                value: index + 1,
-              }))}
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: "gray",
+              borderRadius: 6,
+              width: "80%",
+              backgroundColor: "white",
+            }}
+          >
+            <Picker
               selectedValue={viewingPassId}
-              onValueChange={(value) => setViewingPassId(Number(value))}
-              primaryColor="#007AFF"
-              dropdownStyle={{
-                borderColor: "#415A77",
-                borderWidth: 2,
-                borderRadius: 8,
-                marginTop: 5,
-                minHeight: 40,
-                paddingHorizontal: 12,
-                paddingVertical: 8,
-                backgroundColor: "#202a3c",
-                shadowColor: '#000',
-                shadowOpacity: 0.1,
-                shadowRadius: 8,
-                elevation: 3,
-              }}
-              dropdownIconStyle={{
-                top: "50%",
-              }}
-              selectedItemStyle={{
-                color: "#ffffff",
-              }}
-              placeholder="Select a pass"
-              placeholderStyle={{
-                fontSize: 14,
-                color: "#ffffff",
-              }}
-              isSearchable={true}
-              searchControls={{
-                textInputStyle: {
-                  fontSize: 14,
-                  minHeight: 50,
-                  color: "#ffffff",
-                  backgroundColor: "#202a3c",
-                  shadowColor: '#000',
-                  shadowOpacity: 0.1,
-                  shadowRadius: 8,
-                  elevation: 3,
-                  borderRadius: 8,
-                },
-                textInputContainerStyle: {
-                  backgroundColor: "#202a3c",
-                  shadowColor: '#000',
-                  shadowOpacity: 0.1,
-                  shadowRadius: 8,
-                  elevation: 3,
-                  borderRadius: 8,
-                },
-                textInputProps: {
-                  placeholder: "Search passes...",
-                  placeholderTextColor: "#bfc8e6",
-                },
-              }}
-              checkboxControls={{
-                checkboxLabelStyle: {
-                  fontSize: 14,
-                  flex: 1,
-                  flexWrap: "wrap",
-                  width: "100%",
-                  maxHeight: 36,
-                  lineHeight: 18,
-                  color: "#bfc8e6",
-                },
-                checkboxStyle: {
-                  backgroundColor: "#232d44",
-                  borderColor: "#bfc8e6",
-                },
-                checkboxUnselectedColor: "#232d44",
-              }}
-              modalControls={{
-                modalOptionsContainerStyle: {
-                  paddingHorizontal: 0,
-                  backgroundColor: "#202a3c",
-                },
-              }}
-            />
+              onValueChange={(value) => setViewingPassId(value)}
+            >
+              {passes.map((pass, index) => (
+                <Picker.Item
+                  key={index}
+                  label={`Pass ${index + 1}: ${new Date(pass.aos).toLocaleTimeString()} → ${new Date(pass.los).toLocaleTimeString()}`}
+                  value={index + 1}
+                />
+              ))}
+            </Picker>
           </View>
         </View>
       )}
 
+
       {/* Fallback if no passes */}
       {passes.length === 0 && !calculating && (
-        <Text style={{
-          textAlign: 'center',
-          marginTop: 16,
-          color: "#bfc8e6",
-          fontStyle: "italic",
-        }}>
-          No upcoming passes available
-        </Text>
+        <Text style={{ textAlign: 'center', marginTop: 16 }}>No upcoming passes available</Text>
       )}
-      <Text style={{fontSize: 24, fontWeight: 'bold', marginVertical: 18, color: '#fff', textAlign: 'center',}}>
-        Live Satellite Info
-      </Text>
+
       <SatelliteInfo data={satelliteData} />
+      {calculating && <ActivityIndicator size="small" />}
 
       {/* List of passes */}
-      <SatellitePasses
-        passes={passes}
-        minElevation={settings.MIN_ELEVATION}
-        calculating={calculating}
-        viewingPassId={viewingPassId}
-        passesFound={foundPassCount}
-      />
+      <SatellitePasses passes={passes} minElevation={minElevation} calculating = {calculating} />
+
+
     </ScrollView>
   );
 }

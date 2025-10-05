@@ -1,14 +1,13 @@
 import {
   SatelliteCatalogue,
   SatelliteCatalogueInsert,
-  SatelliteCatalogueType, SatelliteInsert,
+  SatelliteCatalogueType,
   Satellites,
   SatelliteType
 } from "@/DB/schema";
 import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {inArray, sql} from "drizzle-orm";
-import {fetchAllSatellites} from "@/services/ApiQuery";
 
 export const BLOCK_SIZE = 200;
 
@@ -18,8 +17,9 @@ export const BLOCK_SIZE = 200;
 
 export async function upsertSatellites(
   db: ExpoSQLiteDatabase,
-  satellites: SatelliteInsert[],
+  satellites: SatelliteType[],
   CHUNK_SIZE = BLOCK_SIZE,
+  returnControl = false
 ): Promise<void> {
   const totalRecords = satellites.length;
   if (totalRecords === 0) return;
@@ -36,6 +36,7 @@ export async function upsertSatellites(
         tle1: sql.placeholder("tle1"),
         tle2: sql.placeholder("tle2"),
         noradId: sql.placeholder("noradId"),
+        wishToQuery: sql.placeholder("wishToQuery"),
         lastRequested: sql.placeholder("lastRequested"),
       })
       .onConflictDoUpdate({
@@ -44,6 +45,7 @@ export async function upsertSatellites(
           name: Satellites.name,
           tle1: Satellites.tle1,
           tle2: Satellites.tle2,
+          wishToQuery: Satellites.wishToQuery,
           lastRequested: Satellites.lastRequested,
         },
       })
@@ -60,6 +62,7 @@ export async function upsertSatellites(
           tle1: sat.tle1,
           tle2: sat.tle2,
           noradId: sat.noradId,
+          wishToQuery: sat.wishToQuery,
           lastRequested: sat.lastRequested,
         });
       }
@@ -68,28 +71,11 @@ export async function upsertSatellites(
 
   const endTime = Date.now();
   console.log(`Satellite upsert complete in ${endTime - startTime} ms`);
+
+  if (returnControl) return;
 }
 
-/**
- * Fetch all satellites from Celestrak and store in DB
- */
-export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDatabase): Promise<number> {
-  console.log("Starting fetch and store of all satellites...");
-  const raw = await fetchAllSatellites();
 
-  // Map to Satellite type
-  const satellites: SatelliteInsert[] = raw.map(r => ({
-    noradId: r.noradId,
-    name: r.name,
-    tle1: r.tle1,
-    tle2: r.tle2,
-    lastRequested: Date.now().toString(),
-  }));
-
-  await upsertSatellites(db, satellites, 1000);
-  console.log("All satellites stored successfully");
-  return satellites.length;
-}
 
 
 

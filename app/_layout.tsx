@@ -1,25 +1,18 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import * as FileSystem from "expo-file-system/legacy";
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { Suspense, useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { DATABASE_NAME, initSQLiteDatabase } from "@/DB/Drizzle-Provider";
-import { VerifySuccess } from "@/Errors/error-handlers";
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
-
+import {Suspense, useEffect, useState} from 'react';
+import {DATABASE_NAME, initSQLiteDatabase} from "@/DB/Drizzle-Provider";
 import { ActivityIndicator } from 'react-native';
+import {SQLiteDatabase, SQLiteProvider} from 'expo-sqlite';
+import {VerifySuccess} from "@/Errors/error-handlers";
 export const NUMBER_OF_SINGULAR_SATELLITE_REFRESHES = 5;
 export const NUMBER_OF_BULK_SATELLITE_REFRESHES = 5;
 
-export async function ProviderInitialisation(db: SQLiteDatabase)  {
-      initSQLiteDatabase(db).then(result => VerifySuccess(result));
-}
-
-SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
     const colorScheme = useColorScheme();
@@ -28,12 +21,18 @@ export default function RootLayout() {
     });
 
 
-    console.log('Document Directory Path:', FileSystem.documentDirectory);
-    useEffect(() => {
-        if (loaded) {
-        SplashScreen.hide();
+    const ProviderInitialisation = async (db: SQLiteDatabase) => {
+      initSQLiteDatabase(db).then(result => VerifySuccess(result));
     }
-    }, [loaded]);
+
+
+
+
+
+
+
+
+
     if (!loaded) {
         // Async font loading only occurs in development.
         return null;
@@ -51,7 +50,6 @@ export default function RootLayout() {
             <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
                 <Stack>
                     <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                    <Stack.Screen name="satelliteDetails" options={{ headerShown: false }} />
                     <Stack.Screen name="+not-found" />
                 </Stack>
                 <StatusBar style="auto" />

@@ -11,25 +11,17 @@ import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import {SatelliteCatalogue, Satellites} from "@/DB/schema";
 import {RunStartupLogic} from "@/services/initService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
-import {getSettings} from "@/services/settingServices";
-import {desc} from "drizzle-orm";
+import {fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme(); // light/dark mode
   const db = useDrizzleDB();
-  const { success , error} = useDrizzleWithMigrations();
+  const { success } = useDrizzleWithMigrations();
   const hasInitialized = useRef(false);
   const router = useRouter();
 
   // Control modal visibility
   const [showModal, setShowModal] = useState(false);
-
-    useEffect(() => {
-        console.log(error)
-
-    }, [error]);
-
 
   useEffect(() => {
     if (!success || hasInitialized.current) return;
@@ -44,48 +36,26 @@ export default function TabLayout() {
         const now = Date.now();
         const oneWeek = 7 * 24 * 60 * 60 * 1000;
         const numCatalogues = await db.$count(SatelliteCatalogue);
-        const settings = await getSettings();
 
         if (now - updateTime > oneWeek ||  numCatalogues == 0) {
           const completed = await fetchAndStoreSatelliteCatalogue(db);
         }
-        const numSatellites = await db.$count(Satellites)
-        const oldestSatellite = db.select({ lastRequested: Satellites.lastRequested })
-            .from(Satellites)
-            .orderBy(desc(Satellites.lastRequested))
-            .limit(1).get();
-        console.log("stuff",oldestSatellite);
-        console.log(
-          `Now: ${new Date(now).toLocaleTimeString()}` +
-          `, Oldest Satellite: ${oldestSatellite ? new Date(parseInt(oldestSatellite.lastRequested)).toLocaleTimeString() : "N/A"}` +
-          `, Settings Time in hours: ${(settings.TIME_TO_UPDATE).toFixed(2)}`
-        );
-
-        if (
-          numSatellites === 0 ||
-          (oldestSatellite &&
-            now - parseInt(oldestSatellite.lastRequested) > settings.TIME_TO_UPDATE * 60 * 60 * 1000)
-        ) {
-          console.log("Fetching and storing all satellites...");
-          await fetchAndStoreAllSatellites(db);
-          console.log("Fetch and store completed.");
-        } else {
-          console.log("No need to fetch satellites right now.");
-        }
+        onFirstApplicationOpen();
     };
-
-      initialize();
+    initialize();
   }, [success]);
 
 
-
+  // Show modal if database is empty
   const onFirstApplicationOpen = async () => {
     try {
       const count = await db.$count(Satellites);
       console.log(count);
       console.log((await db.select().from(Satellites)).length);
+      if (count === 0) setShowModal(true);
     } catch (err) {
       console.error(err);
+      setShowModal(true);
     }
   };
 

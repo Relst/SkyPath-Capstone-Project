@@ -1,10 +1,18 @@
 //Infor table
+import { View, Text, StyleSheet } from 'react-native';
 import { SatelliteData } from '@/types/satellite';
-import { StyleSheet, Text, View } from 'react-native';
-import {azimuthToCompass} from '@/services/utils';
 
 export function SatelliteInfo({ data }: { data: SatelliteData }) {
   if (!data) return null;
+  function azimuthToCompass(deg: number): string {
+  const directions = [
+    'N','NNE','NE','ENE','E','ESE','SE','SSE',
+    'S','SSW','SW','WSW','W','WNW','NW','NNW'
+  ];
+  const index = Math.round(deg / 22.5) % 16;
+  return directions[index];
+}
+
 
   return (
     <View style={styles.passBlock}>
@@ -26,11 +34,15 @@ export function SatelliteInfo({ data }: { data: SatelliteData }) {
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Azimuth:</Text>
-        <Text style={styles.value}>{data.azimuth.toFixed(2)}° {azimuthToCompass(data.azimuth)}</Text>
+        <Text style={styles.value}>{data.azimuth.toFixed(2)}°{azimuthToCompass(data.azimuth)}</Text>
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Elevation:</Text>
         <Text style={styles.value}>{data.elevation.toFixed(2)}°</Text>
+      </View>
+      <View style={styles.row}>
+          <Text style={styles.label}>Norad Id:</Text>
+        <Text style={styles.value}>{data.noradId}</Text>
       </View>
     </View>
   );
@@ -38,17 +50,12 @@ export function SatelliteInfo({ data }: { data: SatelliteData }) {
 
 const styles = StyleSheet.create({
   passBlock: {
-    marginVertical: 0,
-    padding: 18,
-    borderRadius: 0,
-    backgroundColor: '#232d44',
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-    width: '100%',
-    alignSelf: 'center',
-    marginHorizontal: 0,
+    marginVertical: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: '#ccc',
+    backgroundColor: '#fff',
   },
   row: {
     flexDirection: 'row',
@@ -57,13 +64,10 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: '600',
-    color: '#bfc8e6',
-    fontSize: 15,
+    color: '#333',
   },
   value: {
     marginLeft: 8,
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '400',
+    color: '#555',
   },
 });

@@ -1,7 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {LOCATION, USER_SETTINGS, DEFAULT_USER_SETTINGS} from "@/types/Settings";
-import {getSettings, setSettings} from "@/services/settingServices";
-import * as LocationServices from 'expo-location';
+import {LOCATION, USER_SETTINGS} from "@/types/Settings";
+import {getSettings} from "@/services/settingServices";
 
 export async function loadSettings(): Promise<USER_SETTINGS> {
   const settings = await getSettings();
@@ -39,40 +38,5 @@ export function formatDuration(seconds: number): string {
 
 export async function getLocationFromSettings(): Promise<LOCATION> {
   const settings = await getSettings();
-  // console.log("Getting location from settings:", settings);
-  if (settings.LOCATION_MODE === "LiveTracking" || settings.LOCATION_MODE === "LiveTrackingCustomAltitude") {
-    let { status } = await LocationServices.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      alert('Permission to access live location was denied, reverting to Custom Location');
-      settings.LOCATION_MODE = "CustomLocation";
-      await setSettings(settings);
-      return settings.LOCATION;
-    }
-    let currentLocation = await LocationServices.getLastKnownPositionAsync({});
-    // console.log("Current location:", currentLocation);
-    if (!currentLocation) {
-      alert('Could not get current location, reverting to Custom Location');
-      settings.LOCATION_MODE = "CustomLocation";
-      await setSettings(settings);
-      return settings.LOCATION;
-    }
-    return {
-      LATITUDE: currentLocation.coords.latitude,
-      LONGITUDE: currentLocation.coords.longitude,
-      ALTITUDE:
-        settings.LOCATION_MODE === "LiveTrackingCustomAltitude" && typeof settings.CUSTOM_ALTITUDE === "number"
-          ? settings.CUSTOM_ALTITUDE
-          : (currentLocation.coords.altitude ?? DEFAULT_USER_SETTINGS.LOCATION.ALTITUDE),
-    };
-  }
   return settings.LOCATION;
-}
-
-export function azimuthToCompass(deg: number): string {
-    const directions = [
-      'N','NNE','NE','ENE','E','ESE','SE','SSE',
-      'S','SSW','SW','WSW','W','WNW','NW','NNW'
-    ];
-    const index = Math.round(deg / 22.5) % 16;
-    return directions[index];
 }
