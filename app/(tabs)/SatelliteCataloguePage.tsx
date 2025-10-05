@@ -414,7 +414,7 @@ export default function SatelliteList() {
         onRequestClose={closeDrawer}
       >
         <View style={styles.drawerOverlay}>
-          {/* Backdrop: click outside to close */}
+          {/* Clicks outside to close */}
           <TouchableOpacity style={{flex: 1}} activeOpacity={1} onPress={closeDrawer} />
           {/* Animated Drawer */}
           <Animated.View
@@ -423,11 +423,33 @@ export default function SatelliteList() {
               { transform: [{ translateX: drawerTranslateX }] }
             ]}
           >
-            <Text style={styles.drawerTitle}>Add Satellites by</Text>
-            {/* Add drawer navigation links/buttons here */}
+            {/* Menubar drawer content */}
+            <View style={styles.drawerMenuSection}>
+              {/* Watchlist */}
+              <TouchableOpacity style={styles.drawerMenuItem} activeOpacity={0.7}>
+                <View style={styles.drawerMenuTextBlock}>
+                  <Text style={styles.drawerMenuTitle}>Watchlist</Text>
+                  <Text style={styles.drawerMenuDesc}>
+                    Tracks the satellites you’ve added to your watchlist, providing predicted passes and other relevant details.
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
+              </TouchableOpacity>
+              {/* Catalogue */}
+              <TouchableOpacity style={styles.drawerMenuItem} activeOpacity={0.7}>
+                <View style={styles.drawerMenuTextBlock}>
+                  <Text style={styles.drawerMenuTitle}>Catalogue</Text>
+                  <Text style={styles.drawerMenuDesc}>
+                    Catalogue allows you to browse and add satellites from the satellite database to your watchlist.
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
+              </TouchableOpacity>
+            </View>
           </Animated.View>
         </View>
       </Modal>
+
 
       {/* Top bar with hamburger, search, filter */}
       <View style={styles.parentContainer}>
@@ -811,30 +833,44 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   drawerBox: {
-    width: 350,
-    backgroundColor: '#232C48',
-    height: '100%',
-    paddingTop: 50,
-    paddingHorizontal: 20,
-    borderTopRightRadius: 18,
-    borderBottomRightRadius: 18,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 2, height: 0 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  drawerTitle: {
-    color: '#f0efec',
-    fontWeight: 'bold',
-    fontSize: 30,
-    marginBottom: 50,
-    marginRight: 50,
-  },
+  width: 350,
+  backgroundColor: '#232C48',
+  height: '100%',
+  paddingHorizontal: 32,
+  paddingTop: 54,
+  borderTopRightRadius: 40,
+  borderBottomRightRadius: 40,
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  bottom: 0,
+},
+drawerMenuSection: {
+  flex: 1,
+  justifyContent: 'flex-start',
+  marginTop: 120,
+},
+drawerMenuItem: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: 42,
+},
+drawerMenuTextBlock: {
+  flex: 1,
+},
+drawerMenuTitle: {
+  fontSize: 32,
+  fontWeight: 'bold',
+  color: '#fff',
+  marginBottom: 2,
+},
+drawerMenuDesc: {
+  color: '#BFC5D6',
+  fontSize: 15,
+  marginBottom: 0,
+  marginRight: 18,
+},
+drawerMenuArrow: {
+  marginLeft: 10,
+},
 });
