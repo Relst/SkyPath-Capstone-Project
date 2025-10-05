@@ -18,7 +18,7 @@ import {
   TouchableOpacity, TouchableWithoutFeedback,
   View
 } from 'react-native';
-import NoradIDsInputModal from '../modals/NoradIDsInputModal';
+// import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 
 interface CatalogueSatellites {
   opsStatus?: string;
@@ -389,7 +389,7 @@ export default function SatelliteList() {
         marginBottom: 10,
         }}> */}
 
-      <View style={{ alignSelf: 'center', marginBottom: 10, }}>
+      {/* <View style={{ alignSelf: 'center', marginBottom: 10, }}>
         <TouchableOpacity
           onPress={() => setShowNoradIdSearch(true)}
           style={{
@@ -411,7 +411,7 @@ export default function SatelliteList() {
         visible={showNoradIdSearch}
         onClose={() => setShowNoradIdSearch(false)}
         // onSubmit={}
-      />
+      /> */}
       {/* Filter Modal */}
       <Modal
         visible={filterModalVisible}
