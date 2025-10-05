@@ -424,7 +424,8 @@ export default function SatelliteList() {
           <View style={styles.modalBox}>
             {/* Advanced Search Dropdown */}
             <AdvancedSearchDropdown
-              isOpen={showAdvancedSearch}
+              //isOpen={showAdvancedSearch}
+              isOpen={true}
               onToggle={toggleAdvancedSearch}
               filters={searchFilters}
               onFiltersChange={handleFiltersChange}
