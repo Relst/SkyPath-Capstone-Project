@@ -1,8 +1,9 @@
 import AdvancedSearchDropdown, { SearchFilters } from '@/components/AdvancedSearchDropdown';
+import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
 import { Ionicons } from "@expo/vector-icons";
-import { like, or } from 'drizzle-orm';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -17,8 +18,7 @@ import {
   TouchableOpacity, TouchableWithoutFeedback,
   View
 } from 'react-native';
-import NoradIDsInputModal from '../modals/NoradIDsInputModal';
-import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
+// import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 
 interface CatalogueSatellites {
   opsStatus?: string;
@@ -389,7 +389,7 @@ export default function SatelliteList() {
         marginBottom: 10,
         }}> */}
 
-      <View style={{ alignSelf: 'center', marginBottom: 10, }}>
+      {/* <View style={{ alignSelf: 'center', marginBottom: 10, }}>
         <TouchableOpacity
           onPress={() => setShowNoradIdSearch(true)}
           style={{
@@ -411,7 +411,7 @@ export default function SatelliteList() {
         visible={showNoradIdSearch}
         onClose={() => setShowNoradIdSearch(false)}
         // onSubmit={}
-      />
+      /> */}
       {/* Filter Modal */}
       <Modal
         visible={filterModalVisible}
@@ -423,21 +423,35 @@ export default function SatelliteList() {
         <View style={styles.modalOverlay}>
           <TouchableWithoutFeedback>
           <View style={styles.modalBox}>
+            <View style={styles.modalTitleBar}>
+              <Text style={styles.modalTitleText}>Satellite Search Filters</Text>
+              <TouchableOpacity
+                style={styles.closeModalButton}
+              onPress={() => setFilterModalVisible(false)}
+              >
+                <View>
+                  <AntDesign name="close" size={24} color="#f0efec" />
+                </View>
+                
+              </TouchableOpacity>
+            </View>
+
             {/* Advanced Search Dropdown */}
             <AdvancedSearchDropdown
-              isOpen={showAdvancedSearch}
+              //isOpen={showAdvancedSearch}
+              isOpen={true}
               onToggle={toggleAdvancedSearch}
               filters={searchFilters}
               onFiltersChange={handleFiltersChange}
               onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
             />
             {/* </View> */}
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={styles.modalButton}
               onPress={() => setFilterModalVisible(false)}
             >
               <Text style={styles.modalButtonText}>Exit</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
           </TouchableWithoutFeedback>
         </View>
@@ -682,7 +696,13 @@ const styles = StyleSheet.create({
   modalBox: {
     width: '100%',
     height: '88%',
-    padding: 24,
+    // padding: 24, // -> ORIGINAL
+    // MATT | KEANE - reduced padding to fit the child container (AdvancedSearchDropdown) better
+    // PADDING CHANGES
+    paddingTop: 12,
+    paddingBottom: 24,
+    paddingHorizontal: 0,
+    // END OF PADDING CHANGES
     backgroundColor: '#232C48',
     borderRadius: 18,
     alignItems: 'center',
@@ -692,12 +712,34 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
+  modalTitleBar: {
+    width: '100%',
+    height: 40,
+    // backgroundColor: 'gray',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 0,
+    paddingHorizontal: 16,
+  },
+  modalTitleText: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#f0efec',
+    paddingVertical: 0
+  },
   modalButton: {
     backgroundColor: '#3D4259',
     paddingVertical: 8,
     paddingHorizontal: 24,
     borderRadius: 12,
     marginTop: 20,
+  },
+  closeModalButton: {
+    backgroundColor: '#3D4259',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 12,
   },
   modalButtonText: {
     color: '#f0efec',
