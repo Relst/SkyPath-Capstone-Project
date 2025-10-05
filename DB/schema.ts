@@ -6,10 +6,10 @@ export const Satellites = sqliteTable("Satellites", {
   name: text("name").notNull(),
   tle1: text("tle1").notNull(),
   tle2: text("tle2").notNull(),
+  wishToQuery: integer("wishToQuery").default(1).notNull(),
   lastRequested: text("lastRequested").notNull(),
 });
 export type SatelliteType = typeof Satellites.$inferSelect;
-export type SatelliteInsert = typeof Satellites.$inferInsert;
 
 export const SatelliteCatalogue = sqliteTable("SatelliteCatalogue", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -34,11 +34,4 @@ export const SatelliteCatalogue = sqliteTable("SatelliteCatalogue", {
 
 export type SatelliteCatalogueType = typeof SatelliteCatalogue.$inferSelect;
 export type SatelliteCatalogueInsert = typeof SatelliteCatalogue.$inferInsert;
-
-export const FavouriteSatellites = sqliteTable("Favourites", {
-  noradId : integer("norad_id").primaryKey(),
-})
-
-export type FavouriteSatelliteInsert = typeof FavouriteSatellites.$inferInsert;
-export type FavouriteSatelliteSelect = typeof FavouriteSatellites.$inferSelect;
 

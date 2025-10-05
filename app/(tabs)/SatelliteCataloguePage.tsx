@@ -1,10 +1,9 @@
-import AdvancedSearchDropdown, { SearchFilters } from '@/components/AdvancedSearchDropdown';
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
 import { Ionicons } from "@expo/vector-icons";
 import { like, or } from 'drizzle-orm';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -17,15 +16,8 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import NoradIDsInputModal from '../modals/NoradIDsInputModal';
-import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 
 interface CatalogueSatellites {
-  opsStatus?: string;
-  orbitType? : string
-  orbitCenter?: string;
-  dataStatusCode?: string;
-  launchSite?: string;
   id?: number;
   noradCatId: string;
   objectName: string;
@@ -46,13 +38,11 @@ export default function SatelliteList() {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // ADVANCED SEARCH STATES
-  const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
-  const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
-
-  // TEMPORARY NORAD ID MODAL
-  const [showNoradIdSearch, setShowNoradIdSearch] = useState(false);
-  const [noradIDs, setNoradIDs] = useState("");
+  // State for preserving scroll position when returning from search
+  const [preSearchState, setPreSearchState] = useState<{
+    satellites: CatalogueSatellites[];
+    page: number;
+  } | null>(null);
 
   // Drawer and filter modal state
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -63,8 +53,8 @@ export default function SatelliteList() {
 
   // Refs
   const debounceTimerRef = useRef<NodeJS.Timeout>();
-  const isMountedRef = useRef(true);
   const isInitialLoadRef = useRef(true);
+  const isMountedRef = useRef(true);
 
   const db = useDrizzleDB();
   const router = useRouter();
@@ -86,88 +76,26 @@ export default function SatelliteList() {
       clearTimeout(debounceTimerRef.current);
     }
     debounceTimerRef.current = setTimeout(() => {
-      if (isMountedRef.current) setDebouncedQuery(searchQuery);
+      if (isMountedRef.current) {
+        setDebouncedQuery(searchQuery);
+      }
     }, 100);
-    return () => clearTimeout(debounceTimerRef.current);
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
   }, [searchQuery]);
 
-  // Load satellites function
-  const loadSatellites = useCallback(
-    async (
-      pageIndex: number,
-      append: boolean = false,
-      query: string,
-      filters: SearchFilters
-    ) => {
-      if (!isMountedRef.current) return;
-
-      try {
-        if (!append) setLoading(true);
-        else setLoadingMore(true);
-        setError(null);
-
-        const searchObj = query ? { searchText: query } : undefined;
-
-        const baseColumns: Record<string, any> = {
-          id: SatelliteCatalogue.id,
-          noradCatId: SatelliteCatalogue.noradCatId,
-          objectName: SatelliteCatalogue.objectName,
-          objectType: SatelliteCatalogue.objectType,
-          owner: SatelliteCatalogue.owner,
-        };
-
-        // Dynamically add columns from active filters
-        const activeFilterColumns = Object.entries(searchFilters)
-          .filter(([_, val]) => val !== undefined && val !== '') // only active filters
-          .reduce((acc, [key]) => {
-            // Only add if the column exists in SatelliteCatalogue
-            if (key in SatelliteCatalogue) {
-              acc[key] = (SatelliteCatalogue as any)[key];
-            }
-            return acc;
-          }, {} as Record<string, any>);
-
-        const columnsToSelect = { ...baseColumns, ...activeFilterColumns };
-
-        const result = await lazyLoadFromDatabase(
-          db as any,
-          SatelliteCatalogue,
-          columnsToSelect,
-          { pageSize: PAGE_SIZE, currentPage: pageIndex },
-          searchObj,
-          filters || undefined,
-        );
-
-        if (!isMountedRef.current) return;
-
-        const data = Array.isArray(result.data) ? result.data : [];
-
-        setSatellites((prev) => (append ? [...prev, ...data] : data));
-        setHasMore(result.hasMore);
-        setCurrentPage(result.currentPage);
-      } catch (err) {
-        console.error('Error loading satellites:', err);
-        if (isMountedRef.current) setError('Failed to load satellites');
-      } finally {
-        if (isMountedRef.current) {
-          setLoading(false);
-          setLoadingMore(false);
-        }
-      }
-    },
-    [db]
-  );
-
   //On focus, reset and load first page
-  // Initial load on focus
   useFocusEffect(
     useCallback(() => {
       isMountedRef.current = true;
-      loadSatellites(0, false, debouncedQuery, searchFilters);
-      return () => {
-        isMountedRef.current = false;
-      };
-    }, [debouncedQuery, searchFilters])
+      if (isInitialLoadRef.current) {
+        isInitialLoadRef.current = false;
+        loadSatellites('', 0, false);
+      }
+    }, [])
   );
 
   //Load satellites with improved error handling and race condition prevention
@@ -231,113 +159,41 @@ export default function SatelliteList() {
       loadSatellites(debouncedQuery, 0, false);
     }
   }, [debouncedQuery]);
-  // Reload on search or filter change
-  useEffect(() => {
-    if (isInitialLoadRef.current) {
-      isInitialLoadRef.current = false;
-      return;
-    }
-    loadSatellites(0, false, debouncedQuery, searchFilters);
-  }, [debouncedQuery, searchFilters]);
 
-  // Clear search
   const clearSearch = useCallback(() => {
     setSearchQuery('');
   }, []);
+  const navigateToDetails = useCallback((sat: CatalogueSatellites) => {
+    const satId = sat.noradCatId;
+    if (!satId) return;
+    router.push({ pathname: '/satelliteDetails', params: { id: String(satId) } });
+  }, [router]);
 
-  // Navigate to satellite details
-  const navigateToDetails = useCallback(
-    (sat: CatalogueSatellites) => {
-      const satId = sat.noradCatId;
-      if (!satId) return;
-      router.push({ pathname: '/satelliteDetails', params: { id: String(satId) } });
-    },
-    [router]
-  );
-
-  // Pagination
   const handleEndReached = useCallback(() => {
     if (!loadingMore && hasMore && !loading) {
-      loadSatellites(currentPage + 1, true, debouncedQuery, searchFilters);
+      loadSatellites(debouncedQuery, currentPage + 1, true);
     }
-  }, [currentPage, loading, loadingMore, hasMore, debouncedQuery, searchFilters]);
+  }, [debouncedQuery, currentPage, loadingMore, hasMore, loading]);
 
-  // Render item
-  const renderItem = useCallback(
-  ({ item }: { item: CatalogueSatellites }) => {
-    // Check if any filters are active
-    const activeFilters = Object.entries(searchFilters).filter(
-      ([, value]) => value !== undefined && value !== ''
-    );
+  const renderItem = useCallback(({ item }: { item: CatalogueSatellites }) => (
+    <TouchableOpacity
+      style={styles.item}
+      onPress={() => navigateToDetails(item)}
+      activeOpacity={0.7}
+    >
+      <View style={styles.itemHeader}>
+        <Text style={styles.name} numberOfLines={2}>
+          {item.objectName}
+        </Text>
+        <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
+      </View>
+      <Text style={styles.payloadType}>Type: {item.objectType}</Text>
+      <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
+    </TouchableOpacity>
+  ), [navigateToDetails]);
 
-    // Default fields if no filters are active
-    const displayFields =
-      activeFilters.length > 0
-        ? activeFilters.map(([key]) => {
-            let fieldValue: string | null = null;
-
-            switch (key) {
-              case 'owner':
-                fieldValue = item.owner ?? 'Unknown';
-                break;
-              case 'objectType':
-                fieldValue = item.objectType;
-                break;
-              case 'launchSite':
-                fieldValue = item.launchSite ?? 'Unknown';
-                break;
-              case 'opsStatus':
-                fieldValue = (item).opsStatus ?? 'Unknown';
-                break;
-              case 'orbitCenter':
-                fieldValue = (item).orbitCenter ?? 'Unknown';
-                break;
-              case 'orbitType':
-                fieldValue = (item).orbitType ?? 'Unknown';
-                break;
-              case 'dataStatusCode':
-                fieldValue = (item).dataStatusCode ?? 'Unknown';
-                break;
-              default:
-                fieldValue = (item)[key] ?? 'Unknown';
-            }
-
-            return { label: key, value: fieldValue };
-          })
-        : [
-            { label: 'Type', value: item.objectType },
-            { label: 'Owner', value: item.owner ?? 'Unknown' },
-          ];
-
-    return (
-      <TouchableOpacity
-        style={styles.item}
-        onPress={() => navigateToDetails(item)}
-        activeOpacity={0.7}
-      >
-        <View style={styles.itemHeader}>
-          <Text style={styles.name} numberOfLines={2}>
-            {item.objectName}
-          </Text>
-          <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
-        </View>
-
-        {displayFields.map((field) => (
-          <Text key={field.label} style={styles.payloadType}>
-            {field.label}: {field.value}
-          </Text>
-        ))}
-      </TouchableOpacity>
-    );
-  },
-  [navigateToDetails, searchFilters]
-);
-
-
-  const keyExtractor = useCallback(
-    (item: CatalogueSatellites) => `${item.noradCatId}-${item.objectName}`,
-    []
-  );
+  const keyExtractor = useCallback((item: CatalogueSatellites, index: number) =>
+    `${item.noradCatId}-${item.objectName}`, []);
 
   const renderFooter = () => {
     if (loadingMore) {
@@ -368,7 +224,8 @@ export default function SatelliteList() {
         <Text style={styles.emptySubtitle}>
           {debouncedQuery
             ? `No satellites match "${debouncedQuery}"`
-            : 'No satellite data available'}
+            : 'No satellite data available'
+          }
         </Text>
       </View>
     );
@@ -394,14 +251,6 @@ export default function SatelliteList() {
     inputRange: [0, 1],
     outputRange: [-350, 0],
   });
-  // ADVANCED SEARCH TOGGLE
-  const toggleAdvancedSearch = () => {
-    setShowAdvancedSearch((prev) => !prev);
-  };
-
-  const handleFiltersChange = useCallback((filters: SearchFilters) => {
-    setSearchFilters(filters);
-  }, []);
 
   return (
     <View style={styles.container}>
@@ -502,69 +351,6 @@ export default function SatelliteList() {
           </View>
         </View>
       </Modal>
-      {/* TEMPORARY - Search by Norad ID pop-up interface */}
-      {/* <Modal
-        visible={showNoradIdSearch}
-        animationType="slide"
-        onRequestClose={toggleNoradIdSearch}
-      >
-        <View style={styles.modalContainer}>
-          <Text style={styles.modalTitle}>Search by NORAD ID</Text>
-          <TextInput
-            style={styles.modalInput}
-            placeholder="Enter NORAD ID"
-            value={noradIDs}
-            onChangeText={setNoradDs}
-          />
-          <TouchableOpacity onPress={handleNoradIdSearch} style={styles.modalButton}>
-            <Text style={styles.modalButtonText}>Search</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={toggleNoradIdSearch} style={styles.modalCloseButton}>
-            <Text style={styles.modalCloseButtonText}>Close</Text>
-          </TouchableOpacity>
-        </View>
-      </Modal> */}
-
-      {/* <View style={{ 
-        flexDirection: 'row', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        marginBottom: 10,
-        }}> */}
-
-      <View style={{ alignSelf: 'center', marginBottom: 10, }}>
-        <TouchableOpacity
-          onPress={() => setShowNoradIdSearch(true)}
-          style={{
-            padding: 12,
-            backgroundColor: "#007AFF",
-            borderRadius: 5,
-            marginHorizontal: 80, // temporary
-            alignItems: "center",
-            minWidth: "50%"
-          }}
-        >
-          <Text style={{ color: "#fff", fontWeight: "bold" }}>
-            Add by NORAD IDs
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      <NoradIDsInputModal
-        visible={showNoradIdSearch}
-        onClose={() => setShowNoradIdSearch(false)}
-        // onSubmit={}
-      />
-
-      {/* Advanced Search Dropdown */}
-      <AdvancedSearchDropdown 
-        isOpen={showAdvancedSearch}
-        onToggle={toggleAdvancedSearch}
-        filters={searchFilters}
-        onFiltersChange={handleFiltersChange}
-        onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
-      />
-      {/* </View> */}
 
       {/* Search Status */}
       <View style={styles.statusContainer}>
@@ -619,7 +405,7 @@ export default function SatelliteList() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: '#18213B',
     paddingTop: 50
   },
   parentContainer: {
@@ -723,7 +509,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1B263B',
     marginHorizontal: 16,
     marginVertical: 4,
-    borderRadius: 8,
+    borderRadius: 15,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
