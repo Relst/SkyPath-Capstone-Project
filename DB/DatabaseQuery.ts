@@ -71,7 +71,7 @@ export async function lazyLoadFromDatabase<
     // Apply advanced filters if provided
     if (filters) {
       if (filters.owner?.trim() && 'owner' in table) {
-        conditions.push(eq(table.owner, `%${filters.owner.trim()}%`));
+        conditions.push(eq(table.owner, `${filters.owner.trim()}`));
       }
 
       if (filters.launchSite?.trim() && 'launchSite' in table) {
@@ -113,6 +113,7 @@ export async function lazyLoadFromDatabase<
 
     // Execute query
     const results = await query;
+    console.log("results are:", results )
 
     // Check if there are more results
     const hasMore = results.length > pageSize;
