@@ -113,7 +113,7 @@ export async function lazyLoadFromDatabase<
 
     // Execute query
     const results = await query;
-    console.log("results are:", results )
+
 
     // Check if there are more results
     const hasMore = results.length > pageSize;

@@ -125,7 +125,6 @@ export default function SatelliteList() {
           filters || undefined,
         );
 
-        console.log(result)
 
         if (!isMountedRef.current) return;
 

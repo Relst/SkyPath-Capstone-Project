@@ -1,12 +1,19 @@
-import { View, Text, SafeAreaView, Button } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import {deleteAllSatellites, dropSatellitesTable, ensureDatabase} from "@/services/dbService";
+import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import {useDrizzleDB, useDrizzleWithMigrations} from "@/DB/Drizzle-Provider";
+
 import {SatelliteCatalogue, Satellites} from "@/DB/schema";
 import {sql} from "drizzle-orm";
 import {migrate} from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "@/drizzle/migrations";
 import {useSQLiteContext} from "expo-sqlite";
+
+
+const BG_COLOUR = "#1B263B";
+const TEXT_COLOR = "#fff";
+const SUBTEXT_COLOR = "#BFC5D6";
+const BORDER_COLOR = "#BFC5D6";
 
 
 async function resetAndShowTables(db) {
@@ -50,32 +57,157 @@ export default function ApplicationSettings() {
 
 
   return (
-    <SafeAreaView style={{ flex: 1, padding: 16 }}>
-      <Text style={{ fontSize: 20, marginBottom: 20 }}>
-        Application Settings Page
-      </Text>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.innerContainer}>
+        <Text style={styles.title}>Settings</Text>
 
-      {/* Navigate to User Settings */}
-      <Button
-          title="User Settings"
-          onPress={() => router.push("/settings/userSettings")}
-        />
-      <Button
-          title="Database Options"
-          onPress={() => router.push("/settings/databaseSettings")}
-      />
+        <View style={styles.menuSection}>
+          {/* User specifications */}
+          <TouchableOpacity
+            style={styles.menuItem}
+            activeOpacity={0.7}
+            onPress={() => router.push("/settings/userSettings")}
+          >
+            <Ionicons name="person-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+            <View style={styles.menuTextBlock}>
+              <Text style={styles.menuTitle}>User specifications</Text>
+              <Text style={styles.menuDescription}>
+                Customize the way how you want to update your satellites, check locations, and check other user information
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
+          </TouchableOpacity>
 
+          {/* Database */}
+          <TouchableOpacity
+            style={styles.menuItem}
+            activeOpacity={0.7}
+            onPress={() => router.push("/settings/databaseSettings")}
+          >
+            <Ionicons name="archive-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+            <View style={styles.menuTextBlock}>
+              <Text style={styles.menuTitle}>Database</Text>
+              <Text style={styles.menuDescription}>
+                Delve into the satellite database in more depth, delete satellites, or change the multiple query flags in your own bidding
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
+          </TouchableOpacity>
 
-      {/* Reset Application (example action) */}
-      <Button
-        title="Reset Application"
-        color="red"
-        onPress={async () => {
+          {/* Additional Resources */}
+          <TouchableOpacity
+            style={[styles.menuItem, { marginBottom: 32 }]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/settings/tempLink")}
+          >
+            <Ionicons name="archive-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+            <View style={styles.menuTextBlock}>
+              <Text style={styles.menuTitle}>Additional Resources</Text>
+              <Text style={styles.menuDescription}>
+                Delve into the satellite database in more depth, delete satellites, or change the multiple query flags in your own bidding
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.resetButtonContainer}>
+          <TouchableOpacity
+            style={styles.resetButton}
+            activeOpacity={0.7}
+            onPress={async () => {
             await resetAndShowTables(db);
             await logTables();
-
-        }}
-      />
+            }}
+          >
+            <Text style={styles.resetButtonText}>Reset Application</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: BG_COLOUR,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  innerContainer: {
+    width: "92%", // keeps all content away from edges
+    alignSelf: "center",
+    flex: 1,
+    justifyContent: "flex-start",
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: TEXT_COLOR,
+    marginBottom: 24,
+    marginTop: 8,
+    marginLeft: 14,
+    letterSpacing: 0.5,
+  },
+  menuSection: {
+    marginBottom: 16,
+    marginTop: 10,
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    backgroundColor: "transparent",
+    borderRadius: 18,
+    paddingVertical: 13,
+    paddingHorizontal: 10,
+    marginBottom: 10,
+  },
+  menuIcon: {
+    marginRight: 16,
+    marginTop: 2,
+  },
+  menuTextBlock: {
+    flex: 1,
+    marginRight: 8,
+  },
+  menuTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: TEXT_COLOR,
+    marginBottom: 2,
+  },
+  menuDescription: {
+    color: SUBTEXT_COLOR,
+    fontSize: 13,
+    marginBottom: 0,
+    marginTop: 2,
+    lineHeight: 18,
+  },
+  menuArrow: {
+    marginLeft: 10,
+    marginTop: 22,
+  },
+  resetButtonContainer: {
+    marginTop: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  resetButton: {
+    borderWidth: 2,
+    borderColor: BORDER_COLOR,
+    borderRadius: 32,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minWidth: "80%",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "transparent",
+  },
+  resetButtonText: {
+    color: TEXT_COLOR,
+    fontWeight: "bold",
+    fontSize: 16,
+    letterSpacing: 0.5,
+  },
+});
