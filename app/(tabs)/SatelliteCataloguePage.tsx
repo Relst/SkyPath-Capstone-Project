@@ -1,15 +1,20 @@
 import AdvancedSearchDropdown, { SearchFilters } from '@/components/AdvancedSearchDropdown';
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
+import { Ionicons } from "@expo/vector-icons";
+import { like, or } from 'drizzle-orm';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
+  Image,
+  Modal,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
+  TouchableOpacity, TouchableWithoutFeedback,
   View
 } from 'react-native';
 import NoradIDsInputModal from '../modals/NoradIDsInputModal';
@@ -45,14 +50,21 @@ export default function SatelliteList() {
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
   const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
 
-  // TEMPORARY NORAD ID MODAL
-  const [showNoradIdSearch, setShowNoradIdSearch] = useState(false);
-  const [noradIDs, setNoradIDs] = useState("");
+  // Drawer and filter modal state
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+
+  // Animation state for drawer
+  const drawerAnim = useRef(new Animated.Value(0)).current;
 
   // Refs
   const debounceTimerRef = useRef<NodeJS.Timeout>();
   const isMountedRef = useRef(true);
   const isInitialLoadRef = useRef(true);
+
+  // TEMPORARY NORAD ID MODAL
+  const [showNoradIdSearch, setShowNoradIdSearch] = useState(false);
+  const [noradIDs, setNoradIDs] = useState("");
 
   const db = useDrizzleDB();
   const router = useRouter();
@@ -112,6 +124,8 @@ export default function SatelliteList() {
           searchObj,
           filters || undefined,
         );
+
+        console.log(result)
 
         if (!isMountedRef.current) return;
 
@@ -175,82 +189,27 @@ export default function SatelliteList() {
     }
   }, [currentPage, loading, loadingMore, hasMore, debouncedQuery, searchFilters]);
 
-  // Render item
-  const renderItem = useCallback(
-  ({ item }: { item: CatalogueSatellites }) => {
-    // Check if any filters are active
-    const activeFilters = Object.entries(searchFilters).filter(
-      ([, value]) => value !== undefined && value !== ''
-    );
-
-    // Default fields if no filters are active
-    const displayFields =
-      activeFilters.length > 0
-        ? activeFilters.map(([key]) => {
-            let fieldValue: string | null = null;
-
-            switch (key) {
-              case 'owner':
-                fieldValue = item.owner ?? 'Unknown';
-                break;
-              case 'objectType':
-                fieldValue = item.objectType;
-                break;
-              case 'launchSite':
-                fieldValue = item.launchSite ?? 'Unknown';
-                break;
-              case 'opsStatus':
-                fieldValue = (item).opsStatus ?? 'Unknown';
-                break;
-              case 'orbitCenter':
-                fieldValue = (item).orbitCenter ?? 'Unknown';
-                break;
-              case 'orbitType':
-                fieldValue = (item).orbitType ?? 'Unknown';
-                break;
-              case 'dataStatusCode':
-                fieldValue = (item).dataStatusCode ?? 'Unknown';
-                break;
-              default:
-                fieldValue = (item)[key] ?? 'Unknown';
-            }
-
-            return { label: key, value: fieldValue };
-          })
-        : [
-            { label: 'Type', value: item.objectType },
-            { label: 'Owner', value: item.owner ?? 'Unknown' },
-          ];
-
-    return (
-      <TouchableOpacity
-        style={styles.item}
-        onPress={() => navigateToDetails(item)}
-        activeOpacity={0.7}
-      >
-        <View style={styles.itemHeader}>
-          <Text style={styles.name} numberOfLines={2}>
-            {item.objectName}
-          </Text>
-          <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
-        </View>
-
-        {displayFields.map((field) => (
-          <Text key={field.label} style={styles.payloadType}>
-            {field.label}: {field.value}
-          </Text>
-        ))}
-      </TouchableOpacity>
-    );
-  },
-  [navigateToDetails, searchFilters]
-);
 
 
-  const keyExtractor = useCallback(
-    (item: CatalogueSatellites) => `${item.noradCatId}-${item.objectName}`,
-    []
-  );
+  const renderItem = useCallback(({ item }: { item: CatalogueSatellites }) => (
+    <TouchableOpacity
+      style={styles.item}
+      onPress={() => navigateToDetails(item)}
+      activeOpacity={0.7}
+    >
+      <View style={styles.itemHeader}>
+        <Text style={styles.name} numberOfLines={2}>
+          {item.objectName}
+        </Text>
+        <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
+      </View>
+      <Text style={styles.payloadType}>Type: {item.objectType}</Text>
+      <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
+    </TouchableOpacity>
+  ), [navigateToDetails]);
+
+  const keyExtractor = useCallback((item: CatalogueSatellites, index: number) =>
+    `${item.noradCatId}-${item.objectName}`, []);
 
   const renderFooter = () => {
     if (loadingMore) {
@@ -261,7 +220,6 @@ export default function SatelliteList() {
         </View>
       );
     }
-
     if (!hasMore && satellites.length > 0) {
       return (
         <View style={styles.footer}>
@@ -269,13 +227,11 @@ export default function SatelliteList() {
         </View>
       );
     }
-
     return null;
   };
 
   const renderEmptyState = () => {
     if (loading) return null;
-
     return (
       <View style={styles.emptyContainer}>
         <Text style={styles.emptyTitle}>
@@ -284,11 +240,33 @@ export default function SatelliteList() {
         <Text style={styles.emptySubtitle}>
           {debouncedQuery
             ? `No satellites match "${debouncedQuery}"`
-            : 'No satellite data available'}
+            : 'No satellite data available'
+          }
         </Text>
       </View>
     );
   };
+
+  // Drawer animation logic
+  const openDrawer = () => {
+    setDrawerVisible(true);
+    Animated.timing(drawerAnim, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start();
+  };
+  const closeDrawer = () => {
+    Animated.timing(drawerAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => setDrawerVisible(false));
+  };
+  const drawerTranslateX = drawerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-350, 0],
+  });
 
   // ADVANCED SEARCH TOGGLE
   const toggleAdvancedSearch = () => {
@@ -301,23 +279,85 @@ export default function SatelliteList() {
 
   return (
     <View style={styles.container}>
-      {/* Search Bar */}
-      <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search by name or NORAD ID"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          clearButtonMode="while-editing"
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
-            <Text style={styles.clearButtonText}>Clear</Text>
-          </TouchableOpacity>
-        )}
+
+      {/* Drawer Modal */}
+      <Modal
+        visible={drawerVisible}
+        transparent={true}
+        animationType="none"
+        onRequestClose={closeDrawer}
+      >
+        <View style={styles.drawerOverlay}>
+          {/* Clicks outside to close */}
+          <TouchableOpacity style={{flex: 1}} activeOpacity={1} onPress={closeDrawer} />
+          {/* Animated Drawer */}
+          <Animated.View
+            style={[
+              styles.drawerBox,
+              { transform: [{ translateX: drawerTranslateX }] }
+            ]}
+          >
+            {/* Menubar drawer content */}
+            <View style={styles.drawerMenuSection}>
+              {/* Watchlist */}
+              <TouchableOpacity style={styles.drawerMenuItem} activeOpacity={0.7}>
+                <View style={styles.drawerMenuTextBlock}>
+                  <Text style={styles.drawerMenuTitle}>Watchlist</Text>
+                  <Text style={styles.drawerMenuDesc}>
+                    Tracks the satellites you’ve added to your watchlist, providing predicted passes and other relevant details.
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
+              </TouchableOpacity>
+              {/* Catalogue */}
+              <TouchableOpacity style={styles.drawerMenuItem} activeOpacity={0.7}>
+                <View style={styles.drawerMenuTextBlock}>
+                  <Text style={styles.drawerMenuTitle}>Catalogue</Text>
+                  <Text style={styles.drawerMenuDesc}>
+                    Catalogue allows you to browse and add satellites from the satellite database to your watchlist.
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+        </View>
+      </Modal>
+
+
+      {/* Top bar with hamburger, search, filter */}
+      <View style={styles.parentContainer}>
+        <TouchableOpacity style={styles.hamburgerButton} onPress={openDrawer}>
+          <Image source={require('../../assets/images/hamburger-menu-icon.png')} style={styles.hamburgerIcon} />
+        </TouchableOpacity>
+        <View style={styles.searchContainer}>
+          <Ionicons
+            name="search"
+            size={20}
+            color="#AAA"
+            style={{ marginRight: 5, marginLeft: 14}}
+          />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search by Name or Norad ID"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            clearButtonMode="while-editing"
+            autoCorrect={false}
+            autoCapitalize="none"
+            placeholderTextColor="#AAA"
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={clearSearch} style={styles.clearButton}>
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+        <TouchableOpacity style={styles.filterButton} onPress={() => setFilterModalVisible(true)}>
+          <Image source={require('../../assets/images/filter-icon.png')} style={styles.filterIcon} />
+        </TouchableOpacity>
       </View>
+
 
       {/* TEMPORARY - Search by Norad ID pop-up interface */}
       {/* <Modal
@@ -342,9 +382,9 @@ export default function SatelliteList() {
         </View>
       </Modal> */}
 
-      {/* <View style={{ 
-        flexDirection: 'row', 
-        justifyContent: 'space-between', 
+      {/* <View style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 10,
         }}> */}
@@ -372,16 +412,37 @@ export default function SatelliteList() {
         onClose={() => setShowNoradIdSearch(false)}
         // onSubmit={}
       />
-
-      {/* Advanced Search Dropdown */}
-      <AdvancedSearchDropdown 
-        isOpen={showAdvancedSearch}
-        onToggle={toggleAdvancedSearch}
-        filters={searchFilters}
-        onFiltersChange={handleFiltersChange}
-        onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
-      />
-      {/* </View> */}
+      {/* Filter Modal */}
+      <Modal
+        visible={filterModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setFilterModalVisible(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setFilterModalVisible(false)}>
+        <View style={styles.modalOverlay}>
+          <TouchableWithoutFeedback>
+          <View style={styles.modalBox}>
+            {/* Advanced Search Dropdown */}
+            <AdvancedSearchDropdown
+              isOpen={showAdvancedSearch}
+              onToggle={toggleAdvancedSearch}
+              filters={searchFilters}
+              onFiltersChange={handleFiltersChange}
+              onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
+            />
+            {/* </View> */}
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={() => setFilterModalVisible(false)}
+            >
+              <Text style={styles.modalButtonText}>Exit</Text>
+            </TouchableOpacity>
+          </View>
+          </TouchableWithoutFeedback>
+        </View>
+        </TouchableWithoutFeedback>
+      </Modal>
 
       {/* Search Status */}
       <View style={styles.statusContainer}>
@@ -437,22 +498,59 @@ export default function SatelliteList() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: '#18213B',
     paddingTop: 50
   },
+  parentContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 5,
+    paddingHorizontal: 8,
+  },
+  hamburgerButton: {
+    marginRight: 10,
+    marginLeft: 2,
+    padding: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 7,
+    borderRadius: 24,
+  },
+  hamburgerIcon: {
+    width: 26,
+    height: 26,
+    resizeMode: "contain",
+  },
   searchContainer: {
-    flexDirection: 'row',
-    margin: 16,
-    alignItems: 'center'
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#232C48",
+    borderRadius: 50,
+    marginBottom: 10,
+    height: 40,
+    flex: 1,
+    paddingHorizontal: 8,
+  },
+  filterButton: {
+    marginRight: 2,
+    marginLeft: 10,
+    padding: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 7,
+  },
+  filterIcon: {
+    width: 20,
+    height: 20,
+    resizeMode: "contain",
   },
   searchInput: {
     flex: 1,
     padding: 12,
-    borderColor: '#ddd',
-    borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: '#fff',
+    borderRadius: 16,
+    backgroundColor: '#232C48',
     fontSize: 16,
+    color: "#fff",
   },
   clearButton: {
     marginLeft: 8,
@@ -501,10 +599,10 @@ const styles = StyleSheet.create({
   },
   item: {
     padding: 16,
-    backgroundColor: '#fff',
+    backgroundColor: '#1B263B',
     marginHorizontal: 16,
     marginVertical: 4,
-    borderRadius: 8,
+    borderRadius: 15,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
@@ -521,20 +619,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     flex: 1,
     marginRight: 8,
-    color: '#333'
+    color: '#f0efec'
   },
   noradId: {
     fontSize: 12,
-    color: '#007AFF',
+    color: '#f0efec',
     fontWeight: '500'
   },
   payloadType: {
     fontSize: 12,
-    color: '#666'
+    color: '#f0efec'
   },
   owner: {
     fontSize: 12,
-    color: '#666'
+    color: '#f0efec'
   },
   contentContainer: {
     paddingBottom: 40,
@@ -575,4 +673,83 @@ const styles = StyleSheet.create({
     color: '#666',
     marginLeft: 8,
   },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  modalBox: {
+    width: '100%',
+    height: '88%',
+    padding: 24,
+    backgroundColor: '#232C48',
+    borderRadius: 18,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalButton: {
+    backgroundColor: '#3D4259',
+    paddingVertical: 8,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginTop: 20,
+  },
+  modalButtonText: {
+    color: '#f0efec',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  drawerOverlay: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-start',
+    alignItems: 'stretch',
+  },
+  drawerBox: {
+  width: 350,
+  backgroundColor: '#232C48',
+  height: '100%',
+  paddingHorizontal: 32,
+  paddingTop: 54,
+  borderTopRightRadius: 40,
+  borderBottomRightRadius: 40,
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  bottom: 0,
+},
+drawerMenuSection: {
+  flex: 1,
+  justifyContent: 'flex-start',
+  marginTop: 120,
+},
+drawerMenuItem: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: 42,
+},
+drawerMenuTextBlock: {
+  flex: 1,
+},
+drawerMenuTitle: {
+  fontSize: 32,
+  fontWeight: 'bold',
+  color: '#fff',
+  marginBottom: 2,
+},
+drawerMenuDesc: {
+  color: '#BFC5D6',
+  fontSize: 15,
+  marginBottom: 0,
+  marginRight: 18,
+},
+drawerMenuArrow: {
+  marginLeft: 10,
+},
 });
