@@ -7,7 +7,7 @@ export default function SettingsLayout() {
         name="index"
         options={{
           title: "Settings",
-          headerShown: false, // header not shown
+          headerShown: true, // show a header for index
         }}
       />
       <Stack.Screen

@@ -1,9 +1,19 @@
-import {getApiUrl} from "@/services/settingServices";
+import {getApiUrl, getSettings} from "@/services/settingServices";
+import * as network from "expo-network";
 
 /**
  * Fetch TLE data from Celestrak
  */
 export async function fetchAllSatellites(): Promise<{ name: string, tle1: string, tle2: string, noradId: number }[]> {
+
+  // Check if we can download TLE data over network
+  console.log("Checking network conditions for TLE download...");
+  const canDownload = await canDownloadTLE();
+  if (!canDownload) {
+    console.log("Network conditions do not allow TLE download.");
+    return [];
+  }
+
   console.log('Fetching all active satellites from Celestrak...');
 
   const API_URL = await getApiUrl();
@@ -12,7 +22,7 @@ export async function fetchAllSatellites(): Promise<{ name: string, tle1: string
 
   if (!response.ok){
     Alert.alert("Response Failed from Celestrak", response.statusText);
-    return;
+    return [];
   }
 
   const text = await response.text();
@@ -84,7 +94,59 @@ export async function fetchSatellitesById(
   return satellites;
 }
 
+export function getNetworkType(): Promise<"WIFI" | "CELLULAR" | "NONE" | "UNKNOWN"> {
+  return new Promise((resolve) => {
+    network.getNetworkStateAsync().then(state => {
+      if (!state.isConnected) {
+        resolve("NONE");
+      } else if (state.type === "WIFI") {
+        resolve("WIFI");
+      } else if (state.type === "CELLULAR") {
+        resolve("CELLULAR");
+      } else {
+        resolve("UNKNOWN");
+      }
+    }).catch(() => resolve("UNKNOWN"));
+  });
+}
 
+export function canDownloadTLE(): Promise<boolean> {
+  return new Promise(async (resolve) => {
+    const settings = await getSettings();
+    const networkType = await getNetworkType();
+    console.log(`Network type: ${networkType}, Mobile Data Setting: ${settings.MOBILE_DATA}`);
+    if (networkType === "NONE") {
+      Alert.alert("Cannot update satellite data: No network connection");
+    } else if (networkType === "WIFI") {
+      resolve(true);
+    } else if (networkType === "CELLULAR") {
+      if (settings.MOBILE_DATA === "Enabled") {
+        resolve(true);
+      } else if (settings.MOBILE_DATA === "Disabled") {
+        Alert.alert("Cannot update satellite data: Mobile data is disabled in settings");
+        resolve(false);
+      } else { // Ask
+        Alert.alert(
+          "Mobile Data Usage",
+          "You are on a cellular network. Do you want to download satellite data using mobile data?",
+          [
+            { text: "NO", onPress: () => resolve(false), style: "cancel" },
+            { text: "YES", onPress: () => resolve(true) }
+          ]
+        );
+      }
+    } else { // UNKNOWN
+      Alert.alert("Cannot update satellite data: Unknown network type",
+        "Please check your network connection and settings.",
+        [
+          { text: "OK", onPress: () => resolve(false) },
+          { text: "ATTEMPT ANYWAY", onPress: () => resolve(true) }
+        ]
+
+      );
+    }
+  });
+}
 
 
 
