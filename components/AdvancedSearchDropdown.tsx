@@ -101,6 +101,7 @@ export default function AdvancedSearchDropdown({
                 } // callback when selection changes
                 primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
                 dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                selectedItemStyle={styles.optionTextStyles}
                 dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
                   modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
@@ -114,10 +115,13 @@ export default function AdvancedSearchDropdown({
                   textInputContainerStyle: styles.searchContainer,
                   textInputProps: {
                     placeholder: "Search owners...",
+                    placeholderTextColor: "#bfc8e6",
                   },
                 }}
                 checkboxControls={{
                   checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                  checkboxStyle: styles.checkboxStyle, // controls the checkbox style (size, color, etc.)
+                  checkboxUnselectedColor: "#232d44", // controls the checkbox color when unselected
                 }}
               />
             </View>
@@ -134,6 +138,7 @@ export default function AdvancedSearchDropdown({
                 } // callback when selection changes
                 primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
                 dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                selectedItemStyle={styles.optionTextStyles}
                 dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
                   modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
@@ -147,10 +152,13 @@ export default function AdvancedSearchDropdown({
                   textInputContainerStyle: styles.searchContainer,
                   textInputProps: {
                     placeholder: "Search launch sites...",
+                    placeholderTextColor: "#bfc8e6",
                   },
                 }}
                 checkboxControls={{
                   checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                  checkboxStyle: styles.checkboxStyle, // controls the checkbox style (size, color, etc.)
+                  checkboxUnselectedColor: "#232d44", // controls the checkbox color when unselected
                 }}
               />
             </View>
@@ -167,6 +175,7 @@ export default function AdvancedSearchDropdown({
                 } // callback when selection changes
                 primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
                 dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                selectedItemStyle={styles.optionTextStyles}
                 dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
                   modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
@@ -180,10 +189,13 @@ export default function AdvancedSearchDropdown({
                   textInputContainerStyle: styles.searchContainer,
                   textInputProps: {
                     placeholder: "Search ops status...",
+                    placeholderTextColor: "#bfc8e6",
                   },
                 }}
                 checkboxControls={{
                   checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                  checkboxStyle: styles.checkboxStyle, // controls the checkbox style (size, color, etc.)
+                  checkboxUnselectedColor: "#232d44", // controls the checkbox color when unselected
                 }}
               />
             </View>
@@ -200,6 +212,7 @@ export default function AdvancedSearchDropdown({
                 } // callback when selection changes
                 primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
                 dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                selectedItemStyle={styles.optionTextStyles}
                 dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
                   modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
@@ -213,10 +226,13 @@ export default function AdvancedSearchDropdown({
                   textInputContainerStyle: styles.searchContainer,
                   textInputProps: {
                     placeholder: "Search object types...",
+                    placeholderTextColor: "#bfc8e6",
                   },
                 }}
                 checkboxControls={{
                   checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                  checkboxStyle: styles.checkboxStyle, // controls the checkbox style (size, color, etc.)
+                  checkboxUnselectedColor: "#232d44", // controls the checkbox color when unselected
                 }}
               />
             </View>
@@ -233,6 +249,7 @@ export default function AdvancedSearchDropdown({
                 } // callback when selection changes
                 primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
                 dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                selectedItemStyle={styles.optionTextStyles}
                 dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
                   modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
@@ -246,10 +263,13 @@ export default function AdvancedSearchDropdown({
                   textInputContainerStyle: styles.searchContainer,
                   textInputProps: {
                     placeholder: "Search orbit centers...",
+                    placeholderTextColor: "#bfc8e6",
                   },
                 }}
                 checkboxControls={{
                   checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                  checkboxStyle: styles.checkboxStyle, // controls the checkbox style (size, color, etc.)
+                  checkboxUnselectedColor: "#232d44", // controls the checkbox color when unselected
                 }}
               />
             </View>
@@ -266,6 +286,7 @@ export default function AdvancedSearchDropdown({
                 } // callback when selection changes
                 primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
                 dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                selectedItemStyle={styles.optionTextStyles}
                 dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
                   modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
@@ -279,10 +300,13 @@ export default function AdvancedSearchDropdown({
                   textInputContainerStyle: styles.searchContainer,
                   textInputProps: {
                     placeholder: "Search orbit types...",
+                    placeholderTextColor: "#bfc8e6",
                   },
                 }}
                 checkboxControls={{
                   checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                  checkboxStyle: styles.checkboxStyle, // controls the checkbox style (size, color, etc.)
+                  checkboxUnselectedColor: "#232d44", // controls the checkbox color when unselected
                 }}
               />
             </View>
@@ -299,6 +323,7 @@ export default function AdvancedSearchDropdown({
                 } // callback when selection changes
                 primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
                 dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
+                selectedItemStyle={styles.optionTextStyles}
                 dropdownIconStyle={styles.dropdownIconStyles} // controls the chevron icon
                 modalControls={{
                   modalOptionsContainerStyle: styles.modalStyles, // styling for bottom sheet modal
@@ -312,10 +337,13 @@ export default function AdvancedSearchDropdown({
                   textInputContainerStyle: styles.searchContainer,
                   textInputProps: {
                     placeholder: "Search data status codes...",
+                    placeholderTextColor: "#bfc8e6",
                   },
                 }}
                 checkboxControls={{
                   checkboxLabelStyle: styles.checkboxLabelStyle, // controls the styling for labels within the bottom sheet..... why it's here idk, im crashing out
+                  checkboxStyle: styles.checkboxStyle, // controls the checkbox style (size, color, etc.)
+                  checkboxUnselectedColor: "#232d44", // controls the checkbox color when unselected
                 }}
               />
             </View>
@@ -376,7 +404,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 8,
     // MATT
-    backgroundColor: "#E0E1DD",
+    //backgroundColor: "#E0E1DD",
     borderRadius: 8,
     // paddingHorizontal: 15, // -> ORIGINAL
     // MATT | KEANE - padding changes for modal
@@ -406,6 +434,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
+    color: "#f0efec",
     //marginHorizontal: 12,
   },
   dropdownStyles: {
@@ -416,6 +445,11 @@ const styles = StyleSheet.create({
     minHeight: 40, // controls height of dropdown, idfk why it's minHeight, just height not work; 10 good
     paddingHorizontal: 12,
     paddingVertical: 8, // overrides the internal padding in source code
+    backgroundColor: "#202a3c",
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
     //width: "95%",
     //marginHorizontal: 12,
     //alignSelf: "center", // has a mind of its own, needs alignSelf to center as flex on container doesn't work
@@ -426,8 +460,7 @@ const styles = StyleSheet.create({
     top: "50%",
   },
   optionTextStyles: {
-    fontSize: 20,
-    color: "#333",
+    color: "#f0efec",
   },
   checkboxLabelStyle: {
     fontSize: 14,
@@ -437,10 +470,15 @@ const styles = StyleSheet.create({
     maxHeight: 36, // roughly 2 lines at 18px line height
     lineHeight: 18,
     //textAlign: "left",
+    color: "#f0efec",
+  },
+  checkboxStyle: {
+    backgroundColor: "#232d44",
+    borderColor: "#bfc8e6",
   },
   modalStyles: {
     paddingHorizontal: 0,
-    //backgroundColor: "#000",
+    backgroundColor: "#232C48",
     //flex: 1,
     //flexDirection: "column",
     //gap: 0,
@@ -454,13 +492,26 @@ const styles = StyleSheet.create({
     //borderColor: "black",
     //borderWidth: 1,
     //backgroundColor: "black",
+    backgroundColor: "#202a3c",
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+    borderRadius: 8,
   },
   searchInputStyles: {
     fontSize: 14,
-    paddingVertical: 5,
-    //paddingHorizontal: 10,
-    //backgroundColor: "#f00",
     minHeight: 50, // source code default is 63
+    color: "#ffffff",
+    //backgroundColor: "#f0efec",
+    backgroundColor: "#202a3c",
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+    borderRadius: 8,
+    // paddingVertical: 5,
+    //paddingHorizontal: 10,
   },
   actionButtonsContainer: {
     flexDirection: "row",
