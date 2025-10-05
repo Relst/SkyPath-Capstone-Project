@@ -1,8 +1,8 @@
 import AdvancedSearchDropdown, { SearchFilters } from '@/components/AdvancedSearchDropdown';
+import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
 import { Ionicons } from "@expo/vector-icons";
-import { like, or } from 'drizzle-orm';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -18,7 +18,6 @@ import {
   View
 } from 'react-native';
 import NoradIDsInputModal from '../modals/NoradIDsInputModal';
-import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 
 interface CatalogueSatellites {
   opsStatus?: string;
@@ -682,7 +681,13 @@ const styles = StyleSheet.create({
   modalBox: {
     width: '100%',
     height: '88%',
-    padding: 24,
+    // padding: 24, // -> ORIGINAL
+    // MATT | KEANE - reduced padding to fit the child container (AdvancedSearchDropdown) better
+    // PADDING CHANGES
+    paddingTop: 12,
+    paddingBottom: 24,
+    paddingHorizontal: 0,
+    // END OF PADDING CHANGES
     backgroundColor: '#232C48',
     borderRadius: 18,
     alignItems: 'center',

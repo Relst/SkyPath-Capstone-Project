@@ -352,6 +352,7 @@ export default function AdvancedSearchDropdown({
 const styles = StyleSheet.create({
   container: {
     marginBottom: 16,
+    width: "100%",
   },
   toggleText: {
     fontSize: 16,
@@ -377,7 +378,11 @@ const styles = StyleSheet.create({
     // MATT
     backgroundColor: "#E0E1DD",
     borderRadius: 8,
-    paddingHorizontal: 15,
+    // paddingHorizontal: 15, // -> ORIGINAL
+    // MATT | KEANE - padding changes for modal
+    // PADDING CHANGES
+    paddingHorizontal: 0,
+    // END OF PADDING CHANGES
     paddingVertical: 10,
     //maxHeight: "auto", // limit height when expanded
   },
