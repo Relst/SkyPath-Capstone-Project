@@ -356,20 +356,20 @@ export default function AdvancedSearchDropdown({
               style={[styles.actionButton, styles.clearActionButton]}
             >
               <Text style={styles.actionButtonLabel} onPress={clearAllFilters}>
-                Clear
+                Clear All Filters
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={[styles.actionButton, styles.applyActionButton]}
             >
-              {/* <Text style={styles.actionButtonLabel} onPress={onApplyFilters}> */}
+              
               <Text
                 style={styles.actionButtonLabel}
                 onPress={() => console.log(filters)}
               >
                 Apply Filters
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </View>
       )}
@@ -515,18 +515,29 @@ const styles = StyleSheet.create({
   },
   actionButtonsContainer: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    justifyContent: "center",
     alignItems: "center",
     gap: 10,
     marginTop: 10,
   },
   actionButton: {
-    padding: 12,
-    backgroundColor: "#778DA9",
-    borderRadius: 8,
+    // padding: 12,
+    // backgroundColor: "#778DA9",
+    // borderRadius: 8,
+    // width: "45%",
+    backgroundColor: "#3D4259",
+    paddingVertical: 8,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginTop: 20,
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   actionButtonLabel: {
-    fontSize: 14,
+    color: "#f0efec",
+    fontWeight: "bold",
+    fontSize: 16,
   },
   clearActionButton: {
     backgroundColor: "#BB4430",
