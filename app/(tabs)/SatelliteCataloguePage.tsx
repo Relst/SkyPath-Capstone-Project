@@ -3,6 +3,7 @@ import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
 import { Ionicons } from "@expo/vector-icons";
+import AntDesign from '@expo/vector-icons/AntDesign';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -422,6 +423,19 @@ export default function SatelliteList() {
         <View style={styles.modalOverlay}>
           <TouchableWithoutFeedback>
           <View style={styles.modalBox}>
+            <View style={styles.modalTitleBar}>
+              <Text style={styles.modalTitleText}>Satellite Search Filters</Text>
+              <TouchableOpacity
+                style={styles.closeModalButton}
+              onPress={() => setFilterModalVisible(false)}
+              >
+                <View>
+                  <AntDesign name="close" size={24} color="#f0efec" />
+                </View>
+                
+              </TouchableOpacity>
+            </View>
+
             {/* Advanced Search Dropdown */}
             <AdvancedSearchDropdown
               //isOpen={showAdvancedSearch}
@@ -432,12 +446,12 @@ export default function SatelliteList() {
               onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
             />
             {/* </View> */}
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={styles.modalButton}
               onPress={() => setFilterModalVisible(false)}
             >
               <Text style={styles.modalButtonText}>Exit</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
           </TouchableWithoutFeedback>
         </View>
@@ -698,12 +712,34 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
+  modalTitleBar: {
+    width: '100%',
+    height: 40,
+    // backgroundColor: 'gray',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 0,
+    paddingHorizontal: 16,
+  },
+  modalTitleText: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#f0efec',
+    paddingVertical: 0
+  },
   modalButton: {
     backgroundColor: '#3D4259',
     paddingVertical: 8,
     paddingHorizontal: 24,
     borderRadius: 12,
     marginTop: 20,
+  },
+  closeModalButton: {
+    backgroundColor: '#3D4259',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 12,
   },
   modalButtonText: {
     color: '#f0efec',
