@@ -645,14 +645,14 @@ drawerMenuTextBlock: {
   flex: 1,
 },
 drawerMenuTitle: {
-  fontSize: 32,
+  fontSize: 34,
   fontWeight: 'bold',
   color: '#fff',
   marginBottom: 2,
 },
 drawerMenuDesc: {
   color: '#BFC5D6',
-  fontSize: 15,
+  fontSize: 12,
   marginBottom: 0,
   marginRight: 18,
 },
