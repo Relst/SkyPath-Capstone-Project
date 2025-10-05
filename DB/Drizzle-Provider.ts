@@ -44,7 +44,6 @@ export async function initSQLiteDatabase(db: SQLiteDatabase) {
 export function useDrizzleWithMigrations() {
     const db = useDrizzleDB();
     const { success, error } = useMigrations(db, migrations);
-    const sqlite = useSQLiteContext();
 
     if (error) {
         console.error("Failed to run migrations:", error);

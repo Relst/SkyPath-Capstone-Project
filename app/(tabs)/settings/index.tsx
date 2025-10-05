@@ -1,22 +1,53 @@
-import { deleteAllSatellites, dropSatellitesTable, ensureDatabase } from "@/services/dbService";
+import { View, Text, SafeAreaView, Button } from "react-native";
 import { useRouter } from "expo-router";
-import { Button, SafeAreaView, Text } from "react-native";
+import {deleteAllSatellites, dropSatellitesTable, ensureDatabase} from "@/services/dbService";
+import {useDrizzleDB, useDrizzleWithMigrations} from "@/DB/Drizzle-Provider";
+import {SatelliteCatalogue, Satellites} from "@/DB/schema";
+import {sql} from "drizzle-orm";
+import {migrate} from "drizzle-orm/expo-sqlite/migrator";
+import migrations from "@/drizzle/migrations";
+import {useSQLiteContext} from "expo-sqlite";
 
-const BG_COLOUR = "#1B263B";
-const BUTTON_COLOUR = "#007AFF";
-const DANGER_COLOUR = "#c33";
-const TEXT_COLOR = "#fff";
 
-const ApplicationResetProtocol = () => {
-    deleteAllSatellites().then(s => {console.log("All Satellites deleted from local database.")});
-    dropSatellitesTable().then(s => {console.log("Satellites table dropped from local database.")});
-    ensureDatabase().then(s => {console.log("Database re-initialized.")});
-    alert("Application has been reset!");
+async function resetAndShowTables(db) {
+    // Drop tables
+    await db.run(sql`DROP TABLE IF EXISTS Satellites`);
+    await db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
+    await db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
+
+    // Run migrations to recreate tables
+    await migrate(db, migrations);
+    console.log('Migrations Finished');
+
+    // Now it's safe to query the tables
+    const count = await db.$count(Satellites);
+    console.log('Satellite table count:', count)
 }
+
 
 
 export default function ApplicationSettings() {
   const router = useRouter();
+  const db = useDrizzleDB();
+
+  const logTables = async () => {
+    const result = await db.all(
+        sql`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;`
+    );
+    const tableNames = result.map(row => row.name).join(", ");
+    alert(
+      `Application Reset and Migrations Complete!\n\n` +
+      `Tables in Database:\n` +
+      tableNames.split(", ")
+          .filter(name => !name.toLowerCase().includes("sqlite") && !name.toLowerCase().includes("migrations"))
+          .map(name => `- ${name}`)
+          .join("\n")
+    );
+
+};
+
+
+
 
   return (
     <SafeAreaView style={{ flex: 1, padding: 16 }}>
@@ -39,8 +70,10 @@ export default function ApplicationSettings() {
       <Button
         title="Reset Application"
         color="red"
-        onPress={() => {
-          ApplicationResetProtocol()
+        onPress={async () => {
+            await resetAndShowTables(db);
+            await logTables();
+
         }}
       />
     </SafeAreaView>
