@@ -6,19 +6,22 @@ import { Satellite } from "@/types/satellite";
 import SearchBar from "@/components/SearchBar";
 import SatelliteViewTable from "@/components/SatelliteViewTable";
 import SatelliteDetailModal from "@/app/modals/databaseViewModal";
+import {useDrizzleDB} from "@/DB/Drizzle-Provider";
+import {Satellites, SatelliteType} from "@/DB/schema";
 
 export default function ViewSatellites() {
   const router = useRouter();
-  const [satellites, setSatellites] = useState<Satellite[]>([]);
+  const [satellites, setSatellites] = useState<SatelliteType[]>([]);
   const [search, setSearch] = useState("");
-  const [selectedSatellite, setSelectedSatellite] = useState<Satellite | null>(null);
+  const [selectedSatellite, setSelectedSatellite] = useState<SatelliteType | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const db = useDrizzleDB();
 
   useFocusEffect(
     useCallback(() => {
       const loadData = async () => {
         try {
-          const satelliteData = await getAllSatellites();
+          const satelliteData = db.select().from(Satellites).all()
           setSatellites(satelliteData);
         } catch (error) {
           console.error("Error fetching satellites:", error);
@@ -36,7 +39,7 @@ export default function ViewSatellites() {
       s.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleView = useCallback((satellite: Satellite) => {
+  const handleView = useCallback((satellite: SatelliteType) => {
     setSelectedSatellite(satellite);
     setModalVisible(true);
   }, []);
