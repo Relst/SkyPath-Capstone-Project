@@ -18,7 +18,17 @@ export const navigationOptions = {
   headerShown: false,
 };
 
-function isGeostationaryFromOrbitalData({
+export type OrbitClassification = {
+  orbitType: string;   // LEO, MEO, GEO, HEO, Molniya
+  state: string;       // Geostationary, Geosynchronous (Inclined), Other
+  period : number;
+  inclination : number;
+  apogee: number;
+  perigee: number;
+  eccentricity: string;
+};
+
+function classifyOrbitDetailed({
   period,
   inclination,
   apogee,
@@ -28,11 +38,39 @@ function isGeostationaryFromOrbitalData({
   inclination: number;
   apogee: number;
   perigee: number;
-}): boolean {
-  const isPeriodOk = Math.abs(period - 1436) < 10;
-  const isInclinationOk = inclination < 15;
-  const isAltitudeOk = Math.abs((apogee + perigee) / 2 - 35786) < 300;
-  return isPeriodOk && isInclinationOk && isAltitudeOk;
+  eccentricity: number;
+}): OrbitClassification {
+  const avgAltitude = (apogee + perigee) / 2;
+  let orbitType = "Other";
+
+  const eccentricity = (apogee - perigee) / (apogee + perigee);
+
+  // Altitude-based classification
+  if (avgAltitude < 2000) orbitType = "LEO";
+  else if (avgAltitude < 35786 && Math.abs(apogee - perigee) < 5000) orbitType = "MEO";
+  else if (avgAltitude >= 35786 && inclination < 20) orbitType = "GEO";
+  else if (inclination > 60 && eccentricity > 0.2) orbitType = "Molniya";
+  else orbitType = "HEO";
+
+  // State classification
+  let state = "Other";
+  const periodOk = Math.abs(period - 1436) < 10; // ~1 sidereal day
+  const inclinationOk = Math.abs(inclination) < 0.1; // strictly equatorial
+  const altitudeOk = Math.abs(avgAltitude - 35786) < 50; // near GEO altitude
+
+  if (periodOk && inclinationOk && altitudeOk) state = "Geostationary";
+  else if (periodOk) state = "Geosynchronous (Inclined)";
+  else state = "Other";
+
+  return {
+    orbitType,
+    state,
+    period,
+    inclination,
+    apogee,
+    perigee,
+    eccentricity: eccentricity?.toFixed(4) ?? "N/A",
+  };
 }
 
 
@@ -48,8 +86,8 @@ export default function SatelliteDetails() {
   const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const [foundPassCount, setFoundPassCount] = useState(0);
   const db = useDrizzleDB();
-  const [geostationary, setGeostationary] = useState<
-      string>("N/A")
+  const [geostationary, setGeostationary] = useState<OrbitClassification
+   | null >(null);
 
     useEffect(() => {
         const sat = db.select({period : SatelliteCatalogue.period,
@@ -60,8 +98,11 @@ export default function SatelliteDetails() {
       .where(
       eq(SatelliteCatalogue.noradCatId, id)
       ).get()
-        const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
-        setGeostationary(isGEO)
+
+    if (sat) {
+    const classification = classifyOrbitDetailed(sat);
+    setGeostationary(classification);
+  }
 
     }, []);
 
