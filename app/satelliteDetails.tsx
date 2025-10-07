@@ -30,9 +30,7 @@ function isGeostationaryFromOrbitalData({
   perigee: number;
 }): boolean {
   const isPeriodOk = Math.abs(period - 1436) < 10;
-  const isInclinationOk = inclination < 15;
-  const isAltitudeOk = Math.abs((apogee + perigee) / 2 - 35786) < 300;
-  return isPeriodOk && isInclinationOk && isAltitudeOk;
+  return isPeriodOk;
 }
 
 
@@ -48,7 +46,7 @@ export default function SatelliteDetails() {
   const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const [foundPassCount, setFoundPassCount] = useState(0);
   const db = useDrizzleDB();
-  const [geostationary, setGeostationary] = useState<
+  const [geosynchronous, setGeosynchronous] = useState<
       string>("N/A")
 
     useEffect(() => {
@@ -61,7 +59,7 @@ export default function SatelliteDetails() {
       eq(SatelliteCatalogue.noradCatId, id)
       ).get()
         const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
-        setGeostationary(isGEO)
+        setGeosynchronous(isGEO)
 
     }, []);
 
@@ -299,7 +297,7 @@ export default function SatelliteDetails() {
       <Text style={{fontSize: 24, fontWeight: 'bold', marginVertical: 18, color: '#fff', textAlign: 'center',}}>
         Live Satellite Info
       </Text>
-      <SatelliteInfo data={satelliteData} geostationary={geostationary} />
+      <SatelliteInfo data={satelliteData} geosynchronous={geosynchronous} />
 
       {/* List of passes */}
       <SatellitePasses
