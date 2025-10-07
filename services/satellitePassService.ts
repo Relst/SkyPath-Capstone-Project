@@ -125,8 +125,14 @@ function backtrackTillXDeg(
   elevationThreshold : number = 0
 ){
   let backStart = new Date(time.getTime() - stepSize);
-  while (getElevationAtTime(satrec, observerGd, backStart) > elevationThreshold){
+  const initalBackStart = backStart;
+  const maxExtensionMs = 24 * 60 * 60 * 1000; // 6 hour safety margin
+  const absoluteCutoff = new Date(backStart.getTime() - maxExtensionMs);
+  while (getElevationAtTime(satrec, observerGd, backStart) > elevationThreshold) {
       backStart = new Date(backStart.getTime() - stepSize);
+      if (backStart > absoluteCutoff) {
+        return initalBackStart;
+      }
   }
   return backStart;
 }
@@ -165,6 +171,7 @@ export async function computeSatellitePasses(
 
   while (t < end && t < absoluteCutoff) {
     const tNext = new Date(t.getTime() + stepS * 1000);
+
 
     const elev1 = getElevationAtTime(satrec, observerGd, t);
     const elev2 = getElevationAtTime(satrec, observerGd, tNext);

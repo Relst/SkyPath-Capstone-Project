@@ -11,10 +11,30 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
+import {SatelliteCatalogue} from "@/DB/schema";
+import {eq} from "drizzle-orm";
 
 export const navigationOptions = {
   headerShown: false,
 };
+
+function isGeostationaryFromOrbitalData({
+  period,
+  inclination,
+  apogee,
+  perigee,
+}: {
+  period: number;
+  inclination: number;
+  apogee: number;
+  perigee: number;
+}): boolean {
+  const isPeriodOk = Math.abs(period - 1436) < 10;
+  const isInclinationOk = inclination < 15;
+  const isAltitudeOk = Math.abs((apogee + perigee) / 2 - 35786) < 300;
+  return isPeriodOk && isInclinationOk && isAltitudeOk;
+}
+
 
 export default function SatelliteDetails() {
   const router = useRouter();
@@ -28,6 +48,22 @@ export default function SatelliteDetails() {
   const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const [foundPassCount, setFoundPassCount] = useState(0);
   const db = useDrizzleDB();
+  const [geostationary, setGeostationary] = useState<
+      string>("N/A")
+
+    useEffect(() => {
+        const sat = db.select({period : SatelliteCatalogue.period,
+      inclination: SatelliteCatalogue.inclination,
+      apogee: SatelliteCatalogue.apogee,
+      perigee: SatelliteCatalogue.perigee}
+       ).from(SatelliteCatalogue)
+      .where(
+      eq(SatelliteCatalogue.noradCatId, id)
+      ).get()
+        const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
+        setGeostationary(isGEO)
+
+    }, []);
 
   // Load satellite passes
   useEffect(() => {
@@ -42,6 +78,8 @@ export default function SatelliteDetails() {
           daysLookAhead,
           (count) => setFoundPassCount(count)  // Progress callback
       );
+
+
       setPasses(computed);
       if (computed.length > 0) {
           const now = new Date();
@@ -51,11 +89,14 @@ export default function SatelliteDetails() {
       }
       setCalculating(false);
     }
-    loadPasses();
-  }, [noradId]);
+    if (!loading){
+        loadPasses();
+  }
+  }, [noradId, loading]);
+
 
   if (loading) return <ActivityIndicator style={{ flex: 1 }} size="large" />;
-  if (!satelliteData?.name) return <Text style={{ flex: 1 }}>Satellite not found</Text>;
+  if (!satelliteData?.name && !loading) return <Text style={{ flex: 1 }}>Satellite not found</Text>;
 
   const currentPass = passes[viewingPassId - 1]; // 1-indexed
 
@@ -258,7 +299,7 @@ export default function SatelliteDetails() {
       <Text style={{fontSize: 24, fontWeight: 'bold', marginVertical: 18, color: '#fff', textAlign: 'center',}}>
         Live Satellite Info
       </Text>
-      <SatelliteInfo data={satelliteData} />
+      <SatelliteInfo data={satelliteData} geostationary={geostationary} />
 
       {/* List of passes */}
       <SatellitePasses

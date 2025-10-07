@@ -3,7 +3,7 @@ import { SatelliteData } from '@/types/satellite';
 import { StyleSheet, Text, View } from 'react-native';
 import {azimuthToCompass} from '@/services/utils';
 
-export function SatelliteInfo({ data }: { data: SatelliteData }) {
+export function SatelliteInfo({ data , geostationary}: { data: SatelliteData , geostationary : string}) {
   if (!data) return null;
 
   return (
@@ -31,6 +31,10 @@ export function SatelliteInfo({ data }: { data: SatelliteData }) {
       <View style={styles.row}>
         <Text style={styles.label}>Elevation:</Text>
         <Text style={styles.value}>{data.elevation.toFixed(2)}°</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Geostationary:</Text>
+        <Text style={styles.value}>{geostationary}</Text>
       </View>
     </View>
   );
