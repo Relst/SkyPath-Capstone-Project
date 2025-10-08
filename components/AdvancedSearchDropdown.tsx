@@ -471,6 +471,7 @@ const styles = StyleSheet.create({
   checkboxStyle: {
     backgroundColor: "#232d44",
     borderColor: "#bfc8e6",
+    borderRadius: 999, // makes the checkboxes a circle so ppl don't think you can select multiple
   },
   modalStyles: {
     paddingHorizontal: 0,
