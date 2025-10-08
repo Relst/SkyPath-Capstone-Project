@@ -68,6 +68,21 @@ export async function getLocationFromSettings(): Promise<LOCATION> {
   return settings.LOCATION;
 }
 
+export async function getStepSizeFromSettings(): Promise<number> {
+  const settings = await getSettings();
+  switch (settings.PREDICTION_QUALITY) {
+    case "Accurate":
+      return 10; // 10 seconds
+    case "Balanced":
+      return 20; // 20 seconds
+    case "Performance":
+      return 50; // 50 seconds
+    case "Fast":
+      return 100; // 100 seconds
+  }
+  return 20; // default to Balanced if something goes wrong
+}
+
 export function azimuthToCompass(deg: number): string {
     const directions = [
       'N','NNE','NE','ENE','E','ESE','SE','SSE',

@@ -194,6 +194,58 @@ export default function UserSettings() {
           />
         </View>
 
+        {/* PREDICTION QUALITY OPTIONS */}
+        <View style={styles.card}>
+          <Text style={styles.label}>Satellite Pass Prediction Quality</Text>
+          <Controller
+            control={control}
+            name="PREDICTION_QUALITY"
+            render={({ field: { value, onChange } }) => {
+              const options = SETTINGS_OPTIONS.PREDICTION_QUALITY;
+              const stepSizeMap: Record<string, string> = {
+                Accurate: '10 seconds',
+                Balanced: '20 seconds',
+                Performance: '50 seconds',
+                Fast: '100 seconds',
+              };
+              const rows = [];
+              for (let i = 0; i < options.length; i += 2) {
+                rows.push(options.slice(i, i + 2));
+              }
+              return (
+                <View style={{ gap: 8 }}>
+                  {rows.map((row, rowIdx) => (
+                    <View key={rowIdx} style={{ flexDirection: 'row', gap: 8 }}>
+                      {row.map(option => (
+                        <TouchableOpacity
+                          key={option}
+                          style={[styles.optionButton, value === option && styles.optionButtonActive, { flex: 1 }]}
+                          onPress={() => {
+                            if (option === "Fast") {
+                              Alert.alert(
+                                "Warning",
+                                "Fast mode uses a larger time step (100 seconds) which may create degenerate passes."
+                              );
+                            }
+                            onChange(option);
+                          }}
+                        >
+                          <View style={{ alignItems: 'center' }}>
+                            <Text style={[styles.optionText, value === option && styles.optionTextActive]}>
+                              {option}
+                            </Text>
+                            <Text style={{ fontSize: 12, color: '#bfc8e6', marginTop: 2 }}>{stepSizeMap[option]}</Text>
+                          </View>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  ))}
+                </View>
+              );
+            }}
+          />
+        </View>
+
         {/* MIN_ELEVATION */}
         <View style={styles.card}>
           <Text style={styles.label}>Minimum Elevation</Text>
