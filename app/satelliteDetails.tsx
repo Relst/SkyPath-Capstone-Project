@@ -2,17 +2,18 @@ import { SatelliteInfo } from '@/components/SatelliteInfo';
 import { SatellitePasses } from '@/components/SatellitePasses';
 import { SatellitePassViewField } from '@/components/SatellitePassViewField';
 import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { SatelliteCatalogue } from "@/DB/schema";
 import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
 import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
 import { getSettings } from "@/services/settingServices";
 import { SatellitePass } from '@/types/satellite';
 import { DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
+import { Ionicons, MaterialIcons } from '@expo/vector-icons'; // Add this import
+import { eq } from "drizzle-orm";
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import {useEffect, useRef, useState} from 'react';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
-import {SatelliteCatalogue} from "@/DB/schema";
-import {eq} from "drizzle-orm";
 
 export const navigationOptions = {
   headerShown: false,
@@ -39,7 +40,7 @@ export default function SatelliteDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const noradId = parseInt(id, 10);
   const { satelliteData, loading } = useSatelliteTracking(noradId);
-  
+
   const [passes, setPasses] = useState<SatellitePass[]>([]);
   const [calculating, setCalculating] = useState(false);
   const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
@@ -47,19 +48,22 @@ export default function SatelliteDetails() {
   const [foundPassCount, setFoundPassCount] = useState(0);
   const db = useDrizzleDB();
   const [geosynchronous, setGeosynchronous] = useState<
-      string>("N/A")
+    string>("N/A")
+  const [menuVisible, setMenuVisible] = useState(false); // Add this state
 
-    useEffect(() => {
-        const sat = db.select({period : SatelliteCatalogue.period,
+  useEffect(() => {
+    const sat = db.select({
+      period: SatelliteCatalogue.period,
       inclination: SatelliteCatalogue.inclination,
       apogee: SatelliteCatalogue.apogee,
-      perigee: SatelliteCatalogue.perigee}
-       ).from(SatelliteCatalogue)
+      perigee: SatelliteCatalogue.perigee
+    }
+    ).from(SatelliteCatalogue)
       .where(
-      eq(SatelliteCatalogue.noradCatId, id)
+        eq(SatelliteCatalogue.noradCatId, id)
       ).get()
-        const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
-        setGeosynchronous(isGEO)
+    const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
+    setGeosynchronous(isGEO)
 
     }, []);
   const changedRef = useRef(false);
@@ -128,17 +132,113 @@ export default function SatelliteDetails() {
         onPress={() => router.back()}
         style={{
           position: 'absolute',
-          top: 40,
+          top: 50,
           left: 16,
+          zIndex: 10,
+          backgroundColor: '#202a3c',
+          borderRadius: 8,
+          paddingVertical: 8,
+          paddingHorizontal: 14,
+          borderWidth: 1,
+          borderColor: '#8994b6ff',
+          shadowColor: '#000',
+          shadowOpacity: 0.5,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 8,
+        }}
+      >
+        <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
+      </TouchableOpacity>
+
+      {/* Top Right Menu Button */}
+      <TouchableOpacity
+        onPress={() => setMenuVisible(true)}
+        style={{
+          position: 'absolute',
+          top: 50,
+          right: 16,
           zIndex: 10,
           backgroundColor: '#202a3c',
           borderRadius: 8,
           paddingVertical: 6,
           paddingHorizontal: 14,
+          borderWidth: 1,
+          borderColor: '#8994b6ff',
+          shadowColor: '#000',
+          shadowOpacity: 0.5,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 8,
         }}
       >
-        <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
+        <MaterialIcons name="more-vert" size={24} color="#bfc8e6" />
       </TouchableOpacity>
+
+      {/* Pop-out Section Modal */}
+      <Modal
+        transparent
+        visible={menuVisible}
+        animationType="fade"
+        onRequestClose={() => setMenuVisible(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+          <View style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.2)',
+          }}>
+            <TouchableWithoutFeedback>
+              <View style={{
+                position: 'absolute',
+                top: 40,
+                right: 16,
+                flexDirection: 'row',
+                zIndex: 20,
+              }}>
+                <View style={{
+                  backgroundColor: '#202a3c',
+                  borderRadius: 12,
+                  flexDirection: 'row',
+                  paddingVertical: 6,
+                  paddingHorizontal: 3,
+                  elevation: 8,
+                  shadowColor: '#000',
+                  shadowOpacity: 0.2,
+                  shadowRadius: 8,
+                  shadowOffset: { width: 0, height: 2 },
+                }}>
+                  <Pressable
+                    style={{
+                      marginHorizontal: 2,
+                      padding: 8,
+                      borderRadius: 8,
+                      backgroundColor: '#26334d',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    android_ripple={{ color: '#415A77' }}
+                  >
+                    <Ionicons name="settings-outline" size={24} color="#FFFFFF" />
+                  </Pressable>
+                  <Pressable
+                    style={{
+                      marginHorizontal: 2,
+                      padding: 8,
+                      borderRadius: 8,
+                      backgroundColor: '#26334d',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    android_ripple={{ color: '#415A77' }}
+                  >
+                    <MaterialIcons name="star-outline" size={24} color="#FFFFFF" />
+                  </Pressable>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
 
       <View style={{ paddingTop: 84, paddingBottom: 12 }}>
         <Text
@@ -203,6 +303,13 @@ export default function SatelliteDetails() {
                 marginHorizontal: 12,
                 borderRadius: 6,
                 backgroundColor: viewingPassId > 1 ? "#26334d" : "#232d44",
+                borderWidth: 1,
+                borderColor: '#8994b6ff',
+                shadowColor: '#000',
+                shadowOpacity: 0.2,
+                shadowRadius: 12,
+                shadowOffset: { width: 0, height: 6 },
+                elevation: 8,
               }}
             >
               <Text style={{ color: "#bfc8e6", fontWeight: "600" }}>◀ Prev</Text>
@@ -228,6 +335,13 @@ export default function SatelliteDetails() {
                 marginHorizontal: 12,
                 borderRadius: 6,
                 backgroundColor: viewingPassId < passes.length ? "#26334d" : "#232d44",
+                borderWidth: 1,
+                borderColor: '#8994b6ff',
+                shadowColor: '#000',
+                shadowOpacity: 0.2,
+                shadowRadius: 12,
+                shadowOffset: { width: 0, height: 6 },
+                elevation: 8,
               }}
             >
               <Text style={{ color: "#bfc8e6", fontWeight: "600" }}>Next ▶</Text>
@@ -248,7 +362,7 @@ export default function SatelliteDetails() {
               }}
               primaryColor="#007AFF"
               dropdownStyle={{
-                borderColor: "#415A77",
+                borderColor: "#8994b6ff",
                 borderWidth: 2,
                 borderRadius: 8,
                 marginTop: 5,
@@ -257,9 +371,10 @@ export default function SatelliteDetails() {
                 paddingVertical: 8,
                 backgroundColor: "#202a3c",
                 shadowColor: '#000',
-                shadowOpacity: 0.1,
-                shadowRadius: 8,
-                elevation: 3,
+                shadowOpacity: 0.3,
+                shadowRadius: 12,
+                shadowOffset: { width: 0, height: 6 },
+                elevation: 8,
               }}
               dropdownIconStyle={{
                 top: "50%",
@@ -311,6 +426,7 @@ export default function SatelliteDetails() {
                 checkboxStyle: {
                   backgroundColor: "#232d44",
                   borderColor: "#bfc8e6",
+                  borderRadius: 999,
                 },
                 checkboxUnselectedColor: "#232d44",
               }}
@@ -336,7 +452,7 @@ export default function SatelliteDetails() {
           No upcoming passes available
         </Text>
       )}
-      <Text style={{fontSize: 24, fontWeight: 'bold', marginVertical: 18, color: '#fff', textAlign: 'center',}}>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', marginVertical: 18, color: '#fff', textAlign: 'center', }}>
         Live Satellite Info
       </Text>
       <SatelliteInfo data={satelliteData} geosynchronous={geosynchronous} />

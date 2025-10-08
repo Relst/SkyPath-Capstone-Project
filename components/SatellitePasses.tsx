@@ -1,8 +1,8 @@
 //Pass Table
 import { formatLocalUTCStyle } from "@/services/satelliteServices";
 import { SatellitePass } from '@/types/satellite';
-import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export function SatellitePasses({ passes, minElevation, calculating, viewingPassId, passesFound }: { passes: SatellitePass[], minElevation: number, calculating: boolean, viewingPassId: number , passesFound : number}) {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -254,12 +254,12 @@ const styles = StyleSheet.create({
     minWidth: 80,
     // Enhanced 3D effect:
     shadowColor: '#000',
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.5,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
     elevation: 8,
     borderWidth: 1,
-    borderColor: '#26334d',
+    borderColor: '#8994b6ff',
     // Optional subtle gradient for more depth (requires expo-linear-gradient or similar for true gradients)
     // If you use expo, you can replace backgroundColor with a LinearGradient component.
   },
