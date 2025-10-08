@@ -1,6 +1,6 @@
 //Pass Service
 import { querySatelliteById } from "@/services/dbService";
-import { getLocationFromSettings } from "@/services/utils";
+import {getLocationFromSettings, getStepSizeFromSettings} from "@/services/utils";
 import { AzmElevPoint, SatellitePass } from '@/types/satellite';
 import * as satellite from 'satellite.js';
 
@@ -145,7 +145,8 @@ export async function computeSatellitePasses(
   observerLat = -37.0308,
   observerLon = 174.9613422,
   observerHeightKm = 0,
-  onProgress?: (passCount: number) => void
+  onProgress?: (passCount: SatellitePass[]) => void,
+  signal?: { cancelled: boolean }
 ): Promise<SatellitePass[]> {
   const satrec = satellite.twoline2satrec(tle1, tle2);
   const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
@@ -154,14 +155,18 @@ export async function computeSatellitePasses(
   const now = new Date();
   const end = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
 
-  const maxExtensionMs = 6 * 60 * 60 * 1000; // 6 hour safety margin
+  const extensionHours = 6;
+  const maxExtensionMs = extensionHours * 60 * 60 * 1000; // 6 hour safety margin
   const absoluteCutoff = new Date(end.getTime() + maxExtensionMs);
 
   let t = new Date(now);
-  const stepS = 20; // coarse step in seconds
+  const stepS = await getStepSizeFromSettings();
+  const estimatedIterations = (daysLookAhead * 24 * 60 * 60) / stepS;
 
-  // Check if we're already in a pass at start
+  console.log(`Step Size ${stepS}, Estimated Iterations ${estimatedIterations}\n`)
+
   const initialElevation = getElevationAtTime(satrec, observerGd, t);
+
   if (initialElevation > 0) {
     t = backtrackTillXDeg(satrec, observerGd, t, 300000, 0);
   }
@@ -170,8 +175,12 @@ export async function computeSatellitePasses(
   t = new Date(t.getTime() - 30 * 60 * 1000)
 
   let prevElev = getElevationAtTime(satrec, observerGd, t);
-
   while (t < end && t < absoluteCutoff) {
+    if (signal?.cancelled) {
+      console.log("KILLED")
+      break;
+    }
+
     const tNext = new Date(t.getTime() + stepS * 1000);
 
 
@@ -200,9 +209,13 @@ export async function computeSatellitePasses(
         let searchTime = new Date(aosMinElev.getTime() + stepS * 1000);
         let losMinElev: Date | null = null;
 
-        let prevElevSearch1 = getElevationAtTime(satrec, observerGd, searchTime);;
+        let prevElevSearch1 = getElevationAtTime(satrec, observerGd, searchTime);
 
         while (searchTime < absoluteCutoff) {
+          if(signal?.cancelled) {
+            console.log("Breaking inner loop");
+            break;
+          }
           const tSearchNext = new Date(searchTime.getTime() + stepS * 1000);
 
           const elevSearch1 = prevElevSearch1
@@ -243,12 +256,9 @@ export async function computeSatellitePasses(
             duration: (losMinElev.getTime() - aosMinElev.getTime()) / 1000,
           });
 
-          const length = filterPasses(passes).length;
-          if (onProgress) onProgress(length);
-
-
-          const delay = Math.max(40, 300 - length * 250); // Start at 100ms, decrease by 10ms per pass, minimum 10ms
-          await new Promise(resolve => setTimeout(resolve, delay));
+          const retPasses = filterPasses(passes);
+          if (onProgress) onProgress(retPasses);
+          await new Promise(resolve => setTimeout(resolve, 10));
           // Jump to end of pass to continue searching
           t = new Date(losMinElev.getTime() + stepS * 1000);
           continue;
@@ -278,7 +288,7 @@ export async function computeSatellitePassesALT(
   observerLat = -37.0308,
   observerLon = 174.9613422,
   observerHeightKm = 0,
-  onProgress?: (passCount: number) => void
+  onProgress?: (passCount: SatellitePass[]) => void
 ): Promise<SatellitePass[]> {
   const satrec = satellite.twoline2satrec(tle1, tle2);
   const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
@@ -299,7 +309,7 @@ export async function computeSatellitePassesALT(
     t = backtrackTillXDeg(satrec, observerGd, t, 300000, 0);
   }
 
-  t = new Date(t.getTime() - 30 * 60 * 1000);
+  t = new Date(t.getTime() - 24 * 60 * 60 * 1000);
 
   // Progress tracking with batching
   let passCount = 0;
@@ -380,7 +390,7 @@ export async function computeSatellitePassesALT(
         });
 
         passCount++;
-        if (onProgress) onProgress(filterPasses(passes).length);
+        if (onProgress) onProgress(filterPasses(passes));
         // Jump to end of pass to continue searching
         t = new Date(losMinElev.getTime() + stepS * 1000);
         prevElev = getElevationAtTime(satrec, observerGd, t);
@@ -420,7 +430,7 @@ function filterPasses(passes : SatellitePass[]){
 }
 
 
-export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase, noradId : number, daysLookAhead : number, onProgress?: (passCount: number) => void ){
+export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase, noradId : number, daysLookAhead : number, onProgress?: (passCount: SatellitePass[]) => void , signal? : {cancelled : boolean}){
   let satellite = db.select()
                               .from(Satellites)
                               .where(eq(Satellites.noradId, noradId)).get();
@@ -437,7 +447,7 @@ export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase
   let alt = location.ALTITUDE;
 
   console.log("Location is :" , location);
-  return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt, onProgress);
+  return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt, onProgress, signal);
 }
 
 

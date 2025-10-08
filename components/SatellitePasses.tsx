@@ -16,7 +16,7 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
     return () => clearInterval(interval);
   }, []);
 
-  if (calculating) {
+  /*if (calculating && passes.length === 0) {
   return (
     <View style={{ padding: 20, alignItems: 'center' }}>
       <ActivityIndicator size="large" color="#bfc8e6" />
@@ -25,7 +25,7 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
       </Text>
     </View>
   );
-  }
+  }*/
 
   if (!passes || passes.length === 0) return <Text style={styles.noPasses}>No passes found</Text>;
 

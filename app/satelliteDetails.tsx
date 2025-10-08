@@ -8,7 +8,7 @@ import { getSettings } from "@/services/settingServices";
 import { SatellitePass } from '@/types/satellite';
 import { DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import {useEffect, useRef, useState} from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
 import {SatelliteCatalogue} from "@/DB/schema";
@@ -62,9 +62,18 @@ export default function SatelliteDetails() {
         setGeosynchronous(isGEO)
 
     }, []);
+  const changedRef = useRef(false);
+
+  const immediatePassIndex = (pass: SatellitePass, now: Date) => {
+      const aos = new Date(pass.aos);
+      const los = new Date(pass.los);
+      return (aos <= now && now <= los) || aos > now;
+    };
+
 
   // Load satellite passes
   useEffect(() => {
+      const signal = {cancelled : false}
     async function loadPasses() {
       setCalculating(true);
       const settings = await getSettings();
@@ -74,26 +83,40 @@ export default function SatelliteDetails() {
           db,
           noradId,
           daysLookAhead,
-          (count) => setFoundPassCount(count)  // Progress callback
+          (pass) => {
+              if ((pass.length) % 5 == 0|| pass.length == 3){
+                const now = new Date();
+                setPasses(pass);
+                const firstUpcomingIndex = pass.findIndex(p => immediatePassIndex(p, now));
+                if (!changedRef.current) {
+                setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : prev);
+                }
+              }
+              setFoundPassCount(pass.length);
+          },  // Progress callback
+          signal, // STOPS computation to make resources available
       );
 
 
       setPasses(computed);
       if (computed.length > 0) {
           const now = new Date();
-          const firstUpcomingIndex = computed.findIndex(pass => new Date(pass.aos) > now);
+          const firstUpcomingIndex = computed.findIndex(pass => immediatePassIndex(pass, now));
           // If all passes are in the past, fallback to the first pass
-          setViewingPassId(firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : 1);
+            if (!changedRef.current) {
+                setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : prev);
+            }
       }
       setCalculating(false);
     }
     if (!loading){
         loadPasses();
   }
+    return () => {signal.cancelled = true;}; // cancels calcs if exit screen
   }, [noradId, loading]);
 
 
-  if (loading) return <ActivityIndicator style={{ flex: 1 }} size="large" />;
+  if (loading || (calculating && passes.length < 3)) return <ActivityIndicator style={{ flex: 1, backgroundColor: '#1B263B'}} size="large"/>;
   if (!satelliteData?.name && !loading) return <Text style={{ flex: 1 }}>Satellite not found</Text>;
 
   const currentPass = passes[viewingPassId - 1]; // 1-indexed
@@ -155,6 +178,13 @@ export default function SatelliteDetails() {
           />
         </View>
       )}
+        {/* Display a loading status*/}
+      {calculating && (<View style={{ paddingBottom: 5, alignItems: 'center' }}>
+          <ActivityIndicator size="small" color="#bfc8e6" />
+          <Text style={{ color: '#bfc8e6', marginTop: 8 }}>
+            Calculating passes...
+          </Text>
+        </View>)}
 
       {/* Pass navigation */}
       {passes.length > 0 && (
@@ -162,7 +192,12 @@ export default function SatelliteDetails() {
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
             <TouchableOpacity
               disabled={viewingPassId <= 1}
-              onPress={() => setViewingPassId(viewingPassId - 1)}
+              onPress={() => {
+                  setViewingPassId(viewingPassId - 1);
+                  changedRef.current = true;
+
+              }
+              }
               style={{
                 padding: 8,
                 marginHorizontal: 12,
@@ -183,7 +218,11 @@ export default function SatelliteDetails() {
 
             <TouchableOpacity
               disabled={viewingPassId >= passes.length}
-              onPress={() => setViewingPassId(viewingPassId + 1)}
+              onPress={() => {
+                  setViewingPassId(viewingPassId + 1);
+                  changedRef.current = true;
+              }
+              }
               style={{
                 padding: 8,
                 marginHorizontal: 12,
@@ -203,7 +242,10 @@ export default function SatelliteDetails() {
                 value: index + 1,
               }))}
               selectedValue={viewingPassId}
-              onValueChange={(value) => setViewingPassId(Number(value))}
+              onValueChange={(value) => {
+                  setViewingPassId(Number(value));
+                  changedRef.current = true;
+              }}
               primaryColor="#007AFF"
               dropdownStyle={{
                 borderColor: "#415A77",
