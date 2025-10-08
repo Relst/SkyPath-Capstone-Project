@@ -7,6 +7,13 @@ export const MOBILE_DATA = [
   "Ask"
 ] as const;
 
+export const PREDICTION_QUALITY = [
+  "Accurate",
+  "Balanced",
+  "Performance",
+  "Fast"
+] as const;
+
 // Location modes for user settings
 export const LOCATION_MODES = [
   "LiveTracking",
@@ -25,6 +32,7 @@ export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"
   },
   LOCATION_MODE: LOCATION_MODES, // available location modes
   MOBILE_DATA: MOBILE_DATA,
+  PREDICTION_QUALITY: PREDICTION_QUALITY,
   API_URL : 'https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle',
 
 };
@@ -35,6 +43,7 @@ export const DEFAULT_USER_SETTINGS: USER_SETTINGS = {
   DAYS_TO_LOOK_AHEAD: 1,              // a number within min/max
   LOCATION_MODE: "CustomLocation",     // LiveTracking | LiveTrackingCustomAltitude | CustomLocation
   MOBILE_DATA: "Ask",                 // Enabled | Disabled | Ask
+  PREDICTION_QUALITY: "Balanced",  // Accurate | Balanced | Performance | Fast
   MIN_ELEVATION : 10,
   LOCATION: {
     LONGITUDE: 174.7645,              // default longitude
@@ -53,6 +62,7 @@ export type USER_SETTINGS = {
   MIN_ELEVATION : number;
   LOCATION_MODE: typeof LOCATION_MODES[number]; // LiveTracking | LiveTrackingCustomAltitude | CustomLocation
   MOBILE_DATA: typeof MOBILE_DATA[number]; // Enabled | Disabled | Ask
+  PREDICTION_QUALITY: typeof PREDICTION_QUALITY[number]; // Accurate | Balanced | Performance | Fast
   LOCATION: LOCATION;          // longitude, latitude, altitude
   CUSTOM_ALTITUDE?: number;    // Used for LiveTrackingCustomAltitude and CustomLocation
   readonly API_URL: string;    // fixed, cannot be changed
@@ -61,51 +71,54 @@ export type USER_SETTINGS = {
 
 // Validates we have correct values for settings if not reset to defaults
 export function validateSettings(settings: USER_SETTINGS): boolean {
-  // console.log("Starting settings validation...");
-
   const isValidNumber = (value: any, min: number, max: number) => {
     return typeof value === "number" && !isNaN(value) && value >= min && value <= max;
   };
 
   // TIME_TO_UPDATE
   if (!isValidNumber(settings.TIME_TO_UPDATE, SETTINGS_OPTIONS.TIME_TO_UPDATE.min, SETTINGS_OPTIONS.TIME_TO_UPDATE.max)) {
-    // console.log(`TIME_TO_UPDATE invalid: ${settings.TIME_TO_UPDATE}`);
-    return false;
+    console.log(`TIME_TO_UPDATE invalid: ${settings.TIME_TO_UPDATE}`);
+    settings.TIME_TO_UPDATE = DEFAULT_USER_SETTINGS.TIME_TO_UPDATE;
   }
-  // console.log(`TIME_TO_UPDATE valid: ${settings.TIME_TO_UPDATE}`);
 
   // DAYS_TO_LOOK_AHEAD
   if (!isValidNumber(settings.DAYS_TO_LOOK_AHEAD, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.min, SETTINGS_OPTIONS.DAYS_TO_LOOK_AHEAD.max)) {
-    // console.log(`DAYS_TO_LOOK_AHEAD invalid: ${settings.DAYS_TO_LOOK_AHEAD}`);
-    return false;
+    console.log(`DAYS_TO_LOOK_AHEAD invalid: ${settings.DAYS_TO_LOOK_AHEAD}`);
+    settings.DAYS_TO_LOOK_AHEAD = DEFAULT_USER_SETTINGS.DAYS_TO_LOOK_AHEAD;
   }
-  // console.log(`DAYS_TO_LOOK_AHEAD valid: ${settings.DAYS_TO_LOOK_AHEAD}`);
 
   // LOCATION
   const loc = settings.LOCATION;
   for (const key of ["LATITUDE", "LONGITUDE", "ALTITUDE"] as const) {
     if (!isValidNumber(loc[key], SETTINGS_OPTIONS.LOCATION[key].min, SETTINGS_OPTIONS.LOCATION[key].max)) {
-      // console.log(`${key} invalid: ${loc[key]}`);
-      return false;
+      console.log(`${key} invalid: ${loc[key]}`);
+      loc[key] = DEFAULT_USER_SETTINGS.LOCATION[key];
     }
-    // console.log(`${key} valid: ${loc[key]}`);
   }
 
   // LOCATION_MODE
   if (!SETTINGS_OPTIONS.LOCATION_MODE.includes(settings.LOCATION_MODE)) {
-    // console.log(`LOCATION_MODE invalid: ${settings.LOCATION_MODE}`);
-    return false;
+    console.log(`LOCATION_MODE invalid: ${settings.LOCATION_MODE}`);
+    settings.LOCATION_MODE = DEFAULT_USER_SETTINGS.LOCATION_MODE;
+  }
+
+  // MOBILE_DATA
+  if (!SETTINGS_OPTIONS.MOBILE_DATA.includes(settings.MOBILE_DATA)) {
+    console.log(`MOBILE_DATA invalid: ${settings.MOBILE_DATA}`);
+    settings.MOBILE_DATA = DEFAULT_USER_SETTINGS.MOBILE_DATA;
+  }
+
+  // PREDICTION_QUALITY
+  if (!SETTINGS_OPTIONS.PREDICTION_QUALITY.includes(settings.PREDICTION_QUALITY)) {
+    console.log(`PREDICTION_QUALITY invalid: ${settings.PREDICTION_QUALITY}`);
+    settings.PREDICTION_QUALITY = DEFAULT_USER_SETTINGS.PREDICTION_QUALITY;
   }
 
   // MIN_ELEVATION
-  // console.log(typeof settings.MIN_ELEVATION);
   if (!isValidNumber(settings.MIN_ELEVATION, SETTINGS_OPTIONS.MIN_ELEVATION.min, SETTINGS_OPTIONS.MIN_ELEVATION.max)) {
-    return false;
+    console.log(`MIN_ELEVATION invalid: ${settings.MIN_ELEVATION}`);
+    settings.MIN_ELEVATION = DEFAULT_USER_SETTINGS.MIN_ELEVATION;
   }
-  // console.log(`MIN_ELEVATION valid: ${settings.MIN_ELEVATION}`);
-
-
-  // console.log("Settings validation passed.");
   return true;
 }
 

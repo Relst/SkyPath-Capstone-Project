@@ -1,10 +1,11 @@
 import { getSettings, setSettings } from "@/services/settingServices";
 import { DEFAULT_USER_SETTINGS, SETTINGS_OPTIONS, USER_SETTINGS } from "@/types/Settings";
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as LocationServices from 'expo-location';
 import { useFocusEffect } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
 
 type IntegerInputProps = {
   value: number | '';
@@ -84,6 +85,13 @@ const NumericInput = ({ value, onChange, min, max, error, placeholder, unit }: N
 );
 
 export default function UserSettings() {
+  const [showStepModal, setShowStepModal] = useState(false);
+  const predictionStepSizes = {
+    Accurate: '10 seconds',
+    Balanced: '20 seconds',
+    Performance: '50 seconds',
+    Fast: '100 seconds',
+  };
   const [initialSettings, setInitialSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
 
   useFocusEffect(
@@ -191,6 +199,54 @@ export default function UserSettings() {
                 placeholder="Days"
               />
             )}
+          />
+        </View>
+
+        {/* PREDICTION QUALITY OPTIONS */}
+        <View style={styles.card}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={styles.label}>Satellite Pass Prediction Quality</Text>
+            <TouchableOpacity onPress={() => setShowStepModal(true)} style={{ padding: 4, marginTop: -10 }}>
+              <MaterialIcons name="info-outline" size={22} color="#bfc8e6" />
+            </TouchableOpacity>
+          </View>
+          <Controller
+            control={control}
+            name="PREDICTION_QUALITY"
+            render={({ field: { value, onChange } }) => {
+              const options = SETTINGS_OPTIONS.PREDICTION_QUALITY;
+              const rows = [];
+              for (let i = 0; i < options.length; i += 2) {
+                rows.push(options.slice(i, i + 2));
+              }
+              return (
+                <View style={{ gap: 8 }}>
+                  {rows.map((row, rowIdx) => (
+                    <View key={rowIdx} style={{ flexDirection: 'row', gap: 8 }}>
+                      {row.map(option => (
+                        <TouchableOpacity
+                          key={option}
+                          style={[styles.optionButton, value === option && styles.optionButtonActive, { flex: 1 }]}
+                          onPress={() => {
+                            if (option === "Fast") {
+                              Alert.alert(
+                                "Warning",
+                                "Fast mode uses a larger time step (100 seconds) which may create degenerate passes."
+                              );
+                            }
+                            onChange(option);
+                          }}
+                        >
+                          <Text style={[styles.optionText, value === option && styles.optionTextActive]}>
+                            {option}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  ))}
+                </View>
+              );
+            }}
           />
         </View>
 
@@ -368,11 +424,40 @@ export default function UserSettings() {
         </TouchableOpacity>
 
       </ScrollView>
+      {/* Modal and overlay rendered as siblings at root level, modal after overlay for stacking */}
+      {showStepModal && (
+        <View style={styles.modalRoot} pointerEvents="box-none">
+          <TouchableWithoutFeedback onPress={() => setShowStepModal(false)}>
+            <View style={styles.fullScreenModalOverlay} />
+          </TouchableWithoutFeedback>
+          <View style={styles.absoluteModalContent}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 12, color: '#EEE' }}>Prediction Quality Step Sizes</Text>
+            {Object.entries(predictionStepSizes).map(([quality, step]) => (
+              <Text key={quality} style={{ fontSize: 16, color: '#CCC', marginBottom: 6 }}>
+                <Text style={{ fontWeight: 'bold', color: '#FFF' }}>{quality}:</Text> {step}
+              </Text>
+            ))}
+            <TouchableOpacity onPress={() => setShowStepModal(false)} style={styles.closeModalButton}>
+              <Text style={{ color: '#FFF', fontWeight: 'bold', fontSize: 16 }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  modalRoot: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 9999,
+    justifyContent: 'flex-start',
+    alignItems: 'stretch',
+  },
   container: { padding: 16, paddingBottom: 40 },
   title: { fontSize: 28, fontWeight: "bold", marginBottom: 24, textAlign: "center" },
   card: { backgroundColor: "#1E1F28", padding: 16, borderRadius: 12, marginBottom: 16 },
@@ -386,7 +471,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   buttonRow: { flexDirection: "row", gap: 12 },
-    buttonColumn: { flexDirection: "column", gap: 8 },
+  buttonColumn: { flexDirection: "column", gap: 8 },
   optionButton: { flex: 1, paddingVertical: 10, borderRadius: 8, backgroundColor: "#444", alignItems: "center" },
   optionButtonActive: { backgroundColor: "#4CAF50" },
   optionText: { color: "#CCC", fontWeight: "600" },
@@ -395,4 +480,42 @@ const styles = StyleSheet.create({
   saveButtonText: { color: "#FFF", fontSize: 16, fontWeight: "bold" },
   inputError: { borderColor: "red" },
   errorText: { color: "red", fontSize: 12, marginTop: 4 },
+  fullScreenModalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.3)', // more transparent
+    zIndex: 1,
+  },
+  modalContent: {
+    backgroundColor: '#222',
+    padding: 24,
+    borderRadius: 16,
+    minWidth: 260,
+    alignItems: 'center',
+    elevation: 5,
+  },
+  absoluteModalContent: {
+    position: 'absolute',
+    left: '15%',
+    right: '15%',
+    top: 180,
+    backgroundColor: '#222',
+    padding: 20,
+    borderRadius: 16,
+    minWidth: 180,
+    maxWidth: 350,
+    alignItems: 'center',
+    elevation: 5,
+    zIndex: 2,
+  },
+  closeModalButton: {
+    marginTop: 16,
+    backgroundColor: '#4CAF50',
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
 });
