@@ -1,7 +1,4 @@
-import { SafeAreaView, Button, View, StyleSheet, Alert } from "react-native";
-import { useRouter } from "expo-router";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider"
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Satellites } from "@/DB/schema";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { useRouter } from "expo-router";
