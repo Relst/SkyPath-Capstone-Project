@@ -50,6 +50,10 @@ export default function SatelliteList() {
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
   const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
 
+  // FAVOURITES STATES
+  // const [favourites, setFavourites] = useState<CatalogueSatellites[]>([]); // stores full objects, but mightt be slower? idk
+  const [favourites, setFavourites] = useState<Set<string>>(new Set()); // stores only noradCatId for faster lookup
+
   // Drawer and filter modal state
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -188,7 +192,26 @@ export default function SatelliteList() {
     }
   }, [currentPage, loading, loadingMore, hasMore, debouncedQuery, searchFilters]);
 
+  
+  // FAVOURITES TOGGLE
+  // moved favourites toggle here bc typescript is crashing out
+  const toggleFavourite = useCallback((noradCatId: string) => {
+    setFavourites((prev) => {
+      const newFavourites = new Set(prev);
+      if (newFavourites.has(noradCatId)) {
+        newFavourites.delete(noradCatId);
+      } else {
+        newFavourites.add(noradCatId);
+      }
+      return newFavourites;
+    });
+  }, []);
 
+  // DEBUG - log favourites to check
+  // TODO: remove later
+  useEffect(() => {
+    console.log('current favourites set:', Array.from(favourites).join(', '));
+  }, [favourites]);
 
   const renderItem = useCallback(({ item }: { item: CatalogueSatellites }) => (
     <TouchableOpacity
@@ -202,10 +225,25 @@ export default function SatelliteList() {
         </Text>
         <Text style={styles.noradId}>Norad ID: {item.noradCatId}</Text>
       </View>
-      <Text style={styles.payloadType}>Type: {item.objectType}</Text>
-      <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
+      <View style={styles.itemBody}>
+        <View style={styles.itemDetails}>
+          <Text style={styles.payloadType}>Type: {item.objectType}</Text>
+          <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
+        </View>
+        <TouchableOpacity 
+          style={styles.favouriteButton} 
+          onPress={() => toggleFavourite(item.noradCatId)}
+          activeOpacity={0.5}
+        >
+          <Ionicons 
+            name={favourites.has(item.noradCatId) ? "star" : "star-outline"}
+            size={24} 
+            color={favourites.has(item.noradCatId) ? "#FCA311" : "#AAAAAA"}
+          />
+        </TouchableOpacity>
+      </View>
     </TouchableOpacity>
-  ), [navigateToDetails]);
+  ), [navigateToDetails, favourites, toggleFavourite]);
 
   const keyExtractor = useCallback((item: CatalogueSatellites, index: number) =>
     `${item.noradCatId}-${item.objectName}`, []);
@@ -633,6 +671,22 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 8,
     color: '#f0efec'
+  },
+  itemBody: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  itemDetails: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+  favouriteButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingLeft: 15, // increased padding for better touch area, decrease if need to be tighter
+    paddingVertical: 4, // same as above, 4 is max to not change height of entire item
   },
   noradId: {
     fontSize: 12,
