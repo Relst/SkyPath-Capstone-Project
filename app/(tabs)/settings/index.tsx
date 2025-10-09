@@ -1,16 +1,15 @@
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {useDrizzleDB, useDrizzleWithMigrations} from "@/DB/Drizzle-Provider";
 
-import {SatelliteCatalogue, Satellites} from "@/DB/schema";
-import {sql} from "drizzle-orm";
-import {migrate} from "drizzle-orm/expo-sqlite/migrator";
+import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
-import {useSQLiteContext} from "expo-sqlite";
+import { sql } from "drizzle-orm";
+import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 
 
-const BG_COLOUR = "#1B263B";
+const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
