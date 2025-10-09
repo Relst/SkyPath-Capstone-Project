@@ -1,11 +1,14 @@
 import { NUMBER_OF_SINGULAR_SATELLITE_REFRESHES } from "@/app/_layout"; // Adjust path if needed
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { SatelliteCatalogue } from "@/DB/schema";
 import { useRefreshQuota } from "@/services/ApiQuery";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { like, or } from "drizzle-orm";
+import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { useRouter } from "expo-router";
-import {useCallback, useEffect, useState} from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
   ImageBackground,
   Modal,
@@ -16,10 +19,6 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
-import {SatelliteCatalogue, SatelliteCatalogueType} from "@/DB/schema";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
-import {inArray, like, or} from "drizzle-orm";
 
 const discoverItems = [
   {
