@@ -26,6 +26,7 @@ export default function AdditionalResources() {
       {/* Spacer to push logo to bottom */}
       <View style={{ flex: 1 }} />
 
+      {/* Concept by & Logo */}
       <View style={styles.conceptContainer}>
         <Text style={styles.conceptText}>Concept by</Text>
         <Image

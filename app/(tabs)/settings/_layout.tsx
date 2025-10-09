@@ -26,6 +26,8 @@ export default function SettingsLayout() {
         options={{
           title: "Database Settings",
           tabBarStyle: { display: "none" },
+          headerStyle: { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 },
+          headerTransparent: true,
         }}
       />
       <Stack.Screen
