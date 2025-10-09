@@ -350,10 +350,9 @@ export default function AdvancedSearchDropdown({
         <View style={styles.actionButtonsContainer}>
           <TouchableOpacity
             style={[styles.actionButton, styles.clearActionButton]}
+            onPress={clearAllFilters}
           >
-            <Text style={styles.actionButtonLabel} onPress={clearAllFilters}>
-              Clear All Filters
-            </Text>
+            <Text style={styles.actionButtonLabel}>Clear All Filters</Text>
           </TouchableOpacity>
           {/* <TouchableOpacity
               style={[styles.actionButton, styles.applyActionButton]}
