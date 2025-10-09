@@ -337,7 +337,13 @@ export default function SatelliteList() {
             {/* Menubar drawer content */}
             <View style={styles.drawerMenuSection}>
               {/* Watchlist */}
-              <TouchableOpacity style={styles.drawerMenuItem} activeOpacity={0.7}>
+              <TouchableOpacity 
+                style={styles.drawerMenuItem} 
+                activeOpacity={0.7} 
+                onPress={() => {
+                  closeDrawer();
+                  router.push('/favourites');
+                }}>
                 <View style={styles.drawerMenuTextBlock}>
                   <Text style={styles.drawerMenuTitle}>Watchlist</Text>
                   <Text style={styles.drawerMenuDesc}>
