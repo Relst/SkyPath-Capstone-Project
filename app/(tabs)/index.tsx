@@ -2,7 +2,6 @@ import { NUMBER_OF_SINGULAR_SATELLITE_REFRESHES } from "@/app/_layout"; // Adjus
 import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { SatelliteCatalogue } from "@/DB/schema";
 import { useRefreshQuota } from "@/services/ApiQuery";
-import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { like, or } from "drizzle-orm";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
@@ -15,7 +14,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View
 } from "react-native";
@@ -139,7 +137,8 @@ export default function HomeScreen() {
       )} */}
 
       {/* Search Bar */}
-      <View style={styles.searchRow}>
+      {/*}
+      < View style={styles.searchRow} >
         <Ionicons
           name="search"
           size={20}
@@ -152,7 +151,7 @@ export default function HomeScreen() {
           placeholderTextColor="#AAA"
         />
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />
-      </View>
+      < View > */}
 
       {/* Satellites section */}
       <View style={styles.satellitesList}>
@@ -249,30 +248,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#18213B',
-    paddingHorizontal: 20,
-    paddingTop: 70,
+    paddingHorizontal: 10,
+    paddingTop: 50,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    height: 40,
-    marginBottom: 18,
-    paddingHorizontal: 8,
-    marginTop: -20,
+    marginTop: 8,
+    paddingHorizontal: 10,
+    marginBottom: 10,
   },
   logo: {
-    width: 26,
-    height: 26,
+    width: 34,
+    height: 34,
     resizeMode: "contain",
-    marginLeft: -10,
-    marginTop: 5,
+    marginTop: 2,
+    left: -4,
   },
   title: {
     color: "#f0efec",
-    fontSize: 32,
+    fontSize: 26,
     fontWeight: "bold",
-    marginLeft: 5,
-    marginBottom: -5,
     position: 'absolute',
     left: 0,
     right: 0,
@@ -320,7 +316,7 @@ const styles = StyleSheet.create({
 
   sectionTitle: {
     color: "#f0efec",
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "bold",
     marginBottom: 18,
   },

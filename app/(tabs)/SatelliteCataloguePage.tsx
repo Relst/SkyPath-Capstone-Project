@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#18213B',
-    paddingTop: 50
+    paddingTop: 50,
   },
   parentContainer: {
     flexDirection: "row",
@@ -476,11 +476,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   logo: {
-    width: 26,      
-    height: 26,
+    width: 34,      
+    height: 34,
     resizeMode: "contain",
-    marginRight: 10, 
-    marginTop: -8,
+    marginRight: 12, 
+    marginLeft: 8,
+    marginTop: -7,
 },
   searchContainer: {
     flexDirection: "row",
