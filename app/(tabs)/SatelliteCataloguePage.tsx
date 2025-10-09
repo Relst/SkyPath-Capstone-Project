@@ -475,9 +475,6 @@ export default function SatelliteList() {
 
             {/* Advanced Search Dropdown */}
             <AdvancedSearchDropdown
-              //isOpen={showAdvancedSearch}
-              isOpen={true}
-              onToggle={toggleAdvancedSearch}
               filters={searchFilters}
               onFiltersChange={handleFiltersChange}
               onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
