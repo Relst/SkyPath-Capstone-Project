@@ -345,9 +345,9 @@ export default function SatelliteList() {
                   router.push('/favourites');
                 }}>
                 <View style={styles.drawerMenuTextBlock}>
-                  <Text style={styles.drawerMenuTitle}>Watchlist</Text>
+                  <Text style={styles.drawerMenuTitle}>Favourites</Text>
                   <Text style={styles.drawerMenuDesc}>
-                    Tracks the satellites you’ve added to your watchlist, providing predicted passes and other relevant details.
+                    Tracks the satellites you’ve added to your favourites, providing predicted passes and other relevant details.
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
@@ -357,7 +357,7 @@ export default function SatelliteList() {
                 <View style={styles.drawerMenuTextBlock}>
                   <Text style={styles.drawerMenuTitle}>Catalogue</Text>
                   <Text style={styles.drawerMenuDesc}>
-                    Catalogue allows you to browse and add satellites from the satellite database to your watchlist.
+                    Catalogue allows you to browse and add satellites from the satellite database to your favourites.
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
