@@ -8,29 +8,25 @@ import migrations from "@/drizzle/migrations";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 
-
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
 
-
 async function resetAndShowTables(db) {
-    // Drop tables
+    //Drop tables
     await db.run(sql`DROP TABLE IF EXISTS Satellites`);
     await db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
     await db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
 
-    // Run migrations to recreate tables
+    //Run migrations to recreate tables
     await migrate(db, migrations);
     console.log('Migrations Finished');
 
-    // Now it's safe to query the tables
+    //Now its safe to query the tables
     const count = await db.$count(Satellites);
     console.log('Satellite table count:', count)
 }
-
-
 
 export default function ApplicationSettings() {
   const router = useRouter();
@@ -49,25 +45,23 @@ export default function ApplicationSettings() {
           .map(name => `- ${name}`)
           .join("\n")
     );
-
-};
-
-
-
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.innerContainer}>
-         <View style={styles.headerRow}>
+        <View style={styles.headerRow}>
           <Image
             source={require("../../../assets/images/skypath-logo-transparent.png")}
             style={styles.logo}
           />
-          <Text style={styles.title}>Settings</Text>
+          <View style={styles.titleContainer}>
+            <Text style={styles.title}>Settings</Text>
+          </View>
         </View>
 
         <View style={styles.menuSection}>
-          {/* User specifications */}
+          {/*User specifications*/}
           <TouchableOpacity
             style={styles.menuItem}
             activeOpacity={0.7}
@@ -83,7 +77,7 @@ export default function ApplicationSettings() {
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
           </TouchableOpacity>
 
-          {/* Database */}
+          {/*Database*/}
           <TouchableOpacity
             style={styles.menuItem}
             activeOpacity={0.7}
@@ -99,9 +93,9 @@ export default function ApplicationSettings() {
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
           </TouchableOpacity>
 
-          {/* Additional Resources */}
+          {/*Additional Resources*/}
           <TouchableOpacity
-            style={[styles.menuItem, { marginBottom: 32 }]}
+            style={styles.menuItem}
             activeOpacity={0.7}
             onPress={() => router.push("/settings/additionalResourcesView")}
           >
@@ -109,7 +103,23 @@ export default function ApplicationSettings() {
             <View style={styles.menuTextBlock}>
               <Text style={styles.menuTitle}>Additional Resources</Text>
               <Text style={styles.menuDescription}>
-                Delve into the satellite database in more depth, delete satellites, or change the multiple query flags in your own bidding
+                Check out other places for helpful information to learn more about Skypath.
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
+          </TouchableOpacity>
+
+          {/*Help Centre*/}
+          <TouchableOpacity
+            style={[styles.menuItem, { marginBottom: 32 }]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/settings/helpCenter")}
+          >
+            <Ionicons name="help-circle-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+            <View style={styles.menuTextBlock}>
+              <Text style={styles.menuTitle}>Help center</Text>
+              <Text style={styles.menuDescription}>
+                Need help? Browse FAQs or contact our support team.
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
@@ -141,17 +151,37 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   innerContainer: {
-    width: "92%", // keeps all content away from edges
+    width: "92%",
     alignSelf: "center",
     flex: 1,
     justifyContent: "flex-start",
+  },
+  headerRow: {
+    position: "relative",
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 10,
+    marginBottom: 20,
+    width: "100%",
+    justifyContent: "center",
+    height: 40,
+  },
+  logo: {
+    width: 26,
+    height: 26,
+    resizeMode: "contain",
+    position: "absolute",
+    left: 0,
+  },
+  titleContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     fontSize: 32,
     fontWeight: "bold",
     color: TEXT_COLOR,
-    marginBottom: 24,
-    marginTop: 8,
     letterSpacing: 0.5,
     textAlign: "center",
   },
@@ -214,18 +244,5 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 16,
     letterSpacing: 0.5,
-  },
-   headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 10,
-    marginBottom: 20,
-    width: "100%",
-  },
-  logo: {
-    width: 32,
-    height: 32,
-    resizeMode: "contain",
-    marginRight: 10,
   },
 });

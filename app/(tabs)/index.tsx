@@ -265,6 +265,7 @@ const styles = StyleSheet.create({
     height: 26,
     resizeMode: "contain",
     marginLeft: -10,
+    marginTop: 5,
   },
   title: {
     color: "#f0efec",
