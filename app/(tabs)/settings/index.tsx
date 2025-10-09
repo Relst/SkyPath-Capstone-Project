@@ -1,7 +1,7 @@
 import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
@@ -58,7 +58,13 @@ export default function ApplicationSettings() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.innerContainer}>
-        <Text style={styles.title}>Settings</Text>
+         <View style={styles.headerRow}>
+          <Image
+            source={require("../../../assets/images/skypath-logo-transparent.png")}
+            style={styles.logo}
+          />
+          <Text style={styles.title}>Settings</Text>
+        </View>
 
         <View style={styles.menuSection}>
           {/* User specifications */}
@@ -97,7 +103,7 @@ export default function ApplicationSettings() {
           <TouchableOpacity
             style={[styles.menuItem, { marginBottom: 32 }]}
             activeOpacity={0.7}
-            onPress={() => router.push("/settings/tempLink")}
+            onPress={() => router.push("/settings/additionalResourcesView")}
           >
             <Ionicons name="archive-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
@@ -146,8 +152,8 @@ const styles = StyleSheet.create({
     color: TEXT_COLOR,
     marginBottom: 24,
     marginTop: 8,
-    marginLeft: 14,
     letterSpacing: 0.5,
+    textAlign: "center",
   },
   menuSection: {
     marginBottom: 16,
@@ -208,5 +214,18 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 16,
     letterSpacing: 0.5,
+  },
+   headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 10,
+    marginBottom: 20,
+    width: "100%",
+  },
+  logo: {
+    width: 32,
+    height: 32,
+    resizeMode: "contain",
+    marginRight: 10,
   },
 });

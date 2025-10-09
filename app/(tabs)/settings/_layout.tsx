@@ -7,16 +7,17 @@ export default function SettingsLayout() {
         name="index"
         options={{
           title: "Settings",
-          headerShown: false, // header not shown
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="userSettings"
         options={{
           title: "User Settings",
-          // 👇 hide the tab bar on this screen
           presentation: "card",
           tabBarStyle: { display: "none" },
+          headerStyle: { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 },
+          headerTransparent: true,
         }}
       />
       <Stack.Screen
@@ -24,6 +25,15 @@ export default function SettingsLayout() {
         options={{
           title: "Database Settings",
           tabBarStyle: { display: "none" },
+        }}
+      />
+      <Stack.Screen
+        name="additionalResourcesView"
+        options={{
+          title: "Additional Resources",
+          tabBarStyle: { display: "none" },
+          headerStyle: { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 },
+          headerTransparent: true,
         }}
       />
     </Stack>
