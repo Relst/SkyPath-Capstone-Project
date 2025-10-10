@@ -152,10 +152,13 @@ export default function UserSettings() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.headerContainer}>
+        <Text style={styles.headerDesc}>
+          Customize the way how you want to update your satellites, check locations, and check other user information
+        </Text>
+      </View>
       <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.title}>User Settings</Text>
-
         {/* TIME_TO_UPDATE */}
         <View style={styles.card}>
           <Text style={styles.label}>How often satellite data updates</Text>
@@ -460,7 +463,7 @@ const styles = StyleSheet.create({
   },
   container: { padding: 16, paddingBottom: 40 },
   title: { fontSize: 28, fontWeight: "bold", marginBottom: 24, textAlign: "center" },
-  card: { backgroundColor: "#1E1F28", padding: 16, borderRadius: 12, marginBottom: 16 },
+  card: { backgroundColor: "#1B263B", padding: 16, borderRadius: 12, marginBottom: 16 },
   label: { fontSize: 16, fontWeight: "600", marginBottom: 8, color: "#EEE" },
   input: { borderWidth: 1, borderColor: "#444", borderRadius: 8, padding: 10, color: "#FFF", backgroundColor: "#2A2B38" },
   locationRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
@@ -517,5 +520,23 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 24,
     borderRadius: 8,
+  },
+  headerContainer: {
+    paddingTop: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+    backgroundColor: 'transparent', 
+  },
+  headerDesc: {
+    fontSize: 14,
+    color: '#bfc8e6',
+    textAlign: 'left',
+    marginBottom: 18,
+    marginTop: 0,
+
+  },
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#18213B",
   },
 });
