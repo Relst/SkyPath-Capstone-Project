@@ -72,10 +72,54 @@ export default function HomeScreen() {
   const { singularRemaining, bulkRemaining, isLoading } = useRefreshQuota();
   const [time, setTime] = useState(getTimeTillNextHour());
   const [satellites, setSatellites] = useState<{ name: string; noradId: string; }[]>([])
-
+  
   // Discover info
   const [modalVisible, setModalVisible] = useState(false);
   const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
+
+  // Sample saved passes (replace with real data when available)
+  const [savedPasses, setSavedPasses] = useState(
+    [
+      {
+        id: "1",
+        satelliteName: "ISS (ZARYA)",
+        passTime: new Date(Date.now() + 1000 * 60 * 15).toISOString(), // 15m from now
+        maxElevation: 42,
+      },
+      {
+        id: "2",
+        satelliteName: "Hubble",
+        passTime: new Date(Date.now() + 1000 * 60 * 60 * 2 + 1000 * 60 * 5).toISOString(), // 2h5m
+        maxElevation: 18,
+      },
+      {
+        id: "3",
+        satelliteName: "Starlink-1070",
+        passTime: new Date(Date.now() + 1000 * 60 * 60 * 24 + 1000 * 60 * 30).toISOString(), // 1d30m
+        maxElevation: 60,
+      },
+    ]
+  );
+
+  // Helper formatters for the saved passes list
+  const formatPassTime = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+    } catch {
+      return iso;
+    }
+  };
+
+  const formatTimeUntil = (iso: string) => {
+    const diff = new Date(iso).getTime() - Date.now();
+    if (diff <= 0) return "Passed";
+    const mins = Math.floor(diff / (1000 * 60)) % 60;
+    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `${days}d ${hrs}h`;
+    if (hrs > 0) return `${hrs}h ${mins}m`;
+    return `${mins}m`;
+  };
 
   const navigateToDetails = useCallback(
     (sat: { name : string, noradId : string }) => {
@@ -181,11 +225,38 @@ export default function HomeScreen() {
 
       <View style={styles.watchlistContainer}>
         <View style={styles.sectionRow}>
-        <Text style={styles.sectionTitle}>Track Satellites</Text>
-        <TouchableOpacity onPress={() => router.push("/TrackSatellitesTempPage")}>
-          <Text style={styles.seeAll}>See All</Text>
-        </TouchableOpacity>
+          <Text style={styles.sectionTitle}>Saved Passes</Text>
+          <TouchableOpacity onPress={() => router.push("/SavedPasses")}>
+            <Text style={styles.seeAll}>See All</Text>
+          </TouchableOpacity>
         </View>
+
+        {/* Horizontal scroll of saved passes (similar to Favourites) */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}
+          contentContainerStyle={styles.satelliteRowContent}>
+          {savedPasses.map((pass) => (
+            <TouchableOpacity
+              key={pass.id}
+              style={styles.savedPassBox}
+              onPress={() => {
+                /* placeholder: navigate to pass details or open tracker */
+              }}
+            >
+              <View style={styles.savedPassIcon}>
+                <Text style={styles.savedPassIconText}>{pass.satelliteName.charAt(0)}</Text>
+              </View>
+
+              <Text style={styles.savedPassTitle}>{pass.satelliteName}</Text>
+
+              <View style={styles.savedPassMetaRow}>
+                <Text style={styles.savedPassTime}>{formatPassTime(pass.passTime)}</Text>
+                <Text style={styles.savedPassCountdown}>{formatTimeUntil(pass.passTime)}</Text>
+              </View>
+
+              <Text style={styles.savedPassSubtitle}>Max elev {pass.maxElevation}°</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </View>
 
 
@@ -416,5 +487,51 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
   },
-
+  savedPassBox: {
+    width: 170,
+    height: 150, // increased from 115 to give more vertical space
+    borderRadius: 16,
+    backgroundColor: "#232C48",
+    marginRight: 16,
+    padding: 12,
+    justifyContent: "flex-start",
+  },
+  savedPassIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: "#8791a8ff",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  savedPassIconText: {
+    color: "#f0efec",
+    fontWeight: "bold",
+  },
+  savedPassTitle: {
+    color: "#f0efec",
+    fontSize: 14,
+    fontWeight: "700",
+    marginBottom: 4,
+  },
+  savedPassMetaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  savedPassTime: {
+    color: "#bfc8e6",
+    fontSize: 12,
+  },
+  savedPassCountdown: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  savedPassSubtitle: {
+    color: "#bfc8e6",
+    fontSize: 12,
+    marginTop: 10, // slightly increased spacing from meta row
+  },
 });
