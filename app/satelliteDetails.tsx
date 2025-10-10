@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
 import {isSatelliteInFavourites, toggleFavouriteSatellite} from "@/services/favouriteSatellites";
+import FavouriteButton from "@/components/FavouriteButton";
 
 export const navigationOptions = {
   headerShown: false,
@@ -43,7 +44,7 @@ export default function SatelliteDetails() {
   const noradId = parseInt(id);
   const { satelliteData, loading } = useSatelliteTracking(noradId);
   const db = useDrizzleDB();
-  const [isFavourite, setIsFavourite] = useState<boolean| null>(null);
+  const [isFavourite, setIsFavourite] = useState<boolean>(false);
 
 
   const [passes, setPasses] = useState<SatellitePass[]>([]);
@@ -230,8 +231,11 @@ export default function SatelliteDetails() {
                   >
                     <Ionicons name="settings-outline" size={24} color="#FFFFFF" />
                   </Pressable>
-                  <Pressable
-                    style={{
+                    <FavouriteButton
+                        noradCatId={noradId}
+                        isFavourite={isFavourite}
+                        onToggle={toggleFavourite}
+                        style={{
                       marginHorizontal: 2,
                       padding: 8,
                       borderRadius: 8,
@@ -239,15 +243,8 @@ export default function SatelliteDetails() {
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
-                    android_ripple={{ color: '#415A77' }}
-                    onPress={toggleFavourite}
-                  >
-                    <MaterialIcons
-                      name={isFavourite ? "star" : "star-outline"} // filled star if favourite
-                      size={24}
-                      color={isFavourite ? "#FCA311" : "#AAAAAA"} // gold if favourite, white otherwise
-                    />
-                  </Pressable>
+                    >
+                    </FavouriteButton>
                 </View>
               </View>
             </TouchableWithoutFeedback>
