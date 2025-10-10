@@ -1,25 +1,22 @@
 import { NUMBER_OF_SINGULAR_SATELLITE_REFRESHES } from "@/app/_layout"; // Adjust path if needed
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { SatelliteCatalogue } from "@/DB/schema";
 import { useRefreshQuota } from "@/services/ApiQuery";
-import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { like, or } from "drizzle-orm";
+import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { useRouter } from "expo-router";
-import {useCallback, useEffect, useState} from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
   ImageBackground,
   Modal,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View
 } from "react-native";
-import {SatelliteCatalogue, SatelliteCatalogueType} from "@/DB/schema";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
-import {inArray, like, or} from "drizzle-orm";
 
 const discoverItems = [
   {
@@ -140,7 +137,8 @@ export default function HomeScreen() {
       )} */}
 
       {/* Search Bar */}
-      <View style={styles.searchRow}>
+      {/*}
+      < View style={styles.searchRow} >
         <Ionicons
           name="search"
           size={20}
@@ -153,7 +151,7 @@ export default function HomeScreen() {
           placeholderTextColor="#AAA"
         />
         <Ionicons name="mic" size={20} color="#AAA" style={{ marginLeft: 8 }} />
-      </View>
+      < View > */}
 
       {/* Satellites section */}
       <View style={styles.satellitesList}>
@@ -249,26 +247,33 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#1B263B",
-    paddingHorizontal: 20,
-    paddingTop: 70,
+    backgroundColor: '#18213B',
+    paddingHorizontal: 10,
+    paddingTop: 50,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 18,
+    marginTop: 8,
+    paddingHorizontal: 10,
+    marginBottom: 10,
   },
   logo: {
-    width: 40,
-    height: 40,
+    width: 34,
+    height: 34,
     resizeMode: "contain",
+    marginTop: 2,
+    left: -4,
   },
   title: {
     color: "#f0efec",
-    fontSize: 37,
+    fontSize: 26,
     fontWeight: "bold",
-    marginLeft: 5,
-    marginBottom: -5,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+    zIndex: 1,
   },
   quotaRow: {
     marginBottom: 12,
@@ -311,7 +316,7 @@ const styles = StyleSheet.create({
 
   sectionTitle: {
     color: "#f0efec",
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "bold",
     marginBottom: 18,
   },

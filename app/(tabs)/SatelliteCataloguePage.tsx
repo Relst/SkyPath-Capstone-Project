@@ -5,7 +5,7 @@ import { SatelliteCatalogue } from '@/DB/schema';
 import { Ionicons } from "@expo/vector-icons";
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -316,63 +316,12 @@ export default function SatelliteList() {
 
   return (
     <View style={styles.container}>
-
-      {/* Drawer Modal */}
-      <Modal
-        visible={drawerVisible}
-        transparent={true}
-        animationType="none"
-        onRequestClose={closeDrawer}
-      >
-        <View style={styles.drawerOverlay}>
-          {/* Clicks outside to close */}
-          <TouchableOpacity style={{flex: 1}} activeOpacity={1} onPress={closeDrawer} />
-          {/* Animated Drawer */}
-          <Animated.View
-            style={[
-              styles.drawerBox,
-              { transform: [{ translateX: drawerTranslateX }] }
-            ]}
-          >
-            {/* Menubar drawer content */}
-            <View style={styles.drawerMenuSection}>
-              {/* Watchlist */}
-              <TouchableOpacity 
-                style={styles.drawerMenuItem} 
-                activeOpacity={0.7} 
-                onPress={() => {
-                  closeDrawer();
-                  router.push('/favourites');
-                }}>
-                <View style={styles.drawerMenuTextBlock}>
-                  <Text style={styles.drawerMenuTitle}>Favourites</Text>
-                  <Text style={styles.drawerMenuDesc}>
-                    Tracks the satellites you’ve added to your favourites, providing predicted passes and other relevant details.
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
-              </TouchableOpacity>
-              {/* Catalogue */}
-              <TouchableOpacity style={styles.drawerMenuItem} activeOpacity={0.7}>
-                <View style={styles.drawerMenuTextBlock}>
-                  <Text style={styles.drawerMenuTitle}>Catalogue</Text>
-                  <Text style={styles.drawerMenuDesc}>
-                    Catalogue allows you to browse and add satellites from the satellite database to your favourites.
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={28} color="#fff" style={styles.drawerMenuArrow} />
-              </TouchableOpacity>
-            </View>
-          </Animated.View>
-        </View>
-      </Modal>
-
-
-      {/* Top bar with hamburger, search, filter */}
+      {/* Logo, searchbar, filter button */}
       <View style={styles.parentContainer}>
-        <TouchableOpacity style={styles.hamburgerButton} onPress={openDrawer}>
-          <Image source={require('../../assets/images/hamburger-menu-icon.png')} style={styles.hamburgerIcon} />
-        </TouchableOpacity>
+        <Image
+          source={require('../../assets/images/skypath-logo-transparent.png')}
+          style={styles.logo}
+        />
         <View style={styles.searchContainer}>
           <Ionicons
             name="search"
@@ -553,7 +502,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#18213B',
-    paddingTop: 50
+    paddingTop: 50,
   },
   parentContainer: {
     flexDirection: "row",
@@ -561,20 +510,14 @@ const styles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 8,
   },
-  hamburgerButton: {
-    marginRight: 10,
-    marginLeft: 2,
-    padding: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 7,
-    borderRadius: 24,
-  },
-  hamburgerIcon: {
-    width: 26,
-    height: 26,
+  logo: {
+    width: 34,      
+    height: 34,
     resizeMode: "contain",
-  },
+    marginRight: 12, 
+    marginLeft: 8,
+    marginTop: -7,
+},
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",

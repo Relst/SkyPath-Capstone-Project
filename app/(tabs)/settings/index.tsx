@@ -1,37 +1,32 @@
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {useDrizzleDB, useDrizzleWithMigrations} from "@/DB/Drizzle-Provider";
+import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import {SatelliteCatalogue, Satellites} from "@/DB/schema";
-import {sql} from "drizzle-orm";
-import {migrate} from "drizzle-orm/expo-sqlite/migrator";
+import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
-import {useSQLiteContext} from "expo-sqlite";
+import { sql } from "drizzle-orm";
+import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 
-
-const BG_COLOUR = "#1B263B";
+const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
 
-
 async function resetAndShowTables(db) {
-    // Drop tables
+    //Drop tables
     await db.run(sql`DROP TABLE IF EXISTS Satellites`);
     await db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
     await db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
 
-    // Run migrations to recreate tables
+    //Run migrations to recreate tables
     await migrate(db, migrations);
     console.log('Migrations Finished');
 
-    // Now it's safe to query the tables
+    //Now its safe to query the tables
     const count = await db.$count(Satellites);
     console.log('Satellite table count:', count)
 }
-
-
 
 export default function ApplicationSettings() {
   const router = useRouter();
@@ -50,19 +45,23 @@ export default function ApplicationSettings() {
           .map(name => `- ${name}`)
           .join("\n")
     );
-
-};
-
-
-
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.innerContainer}>
-        <Text style={styles.title}>Settings</Text>
+        <View style={styles.headerRow}>
+          <Image
+            source={require("../../../assets/images/skypath-logo-transparent.png")}
+            style={styles.logo}
+          />
+          <View style={styles.titleContainer}>
+            <Text style={styles.title}>Settings</Text>
+          </View>
+        </View>
 
         <View style={styles.menuSection}>
-          {/* User specifications */}
+          {/*User specifications*/}
           <TouchableOpacity
             style={styles.menuItem}
             activeOpacity={0.7}
@@ -78,7 +77,7 @@ export default function ApplicationSettings() {
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
           </TouchableOpacity>
 
-          {/* Database */}
+          {/*Database*/}
           <TouchableOpacity
             style={styles.menuItem}
             activeOpacity={0.7}
@@ -94,17 +93,33 @@ export default function ApplicationSettings() {
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
           </TouchableOpacity>
 
-          {/* Additional Resources */}
+          {/*Additional Resources*/}
           <TouchableOpacity
-            style={[styles.menuItem, { marginBottom: 32 }]}
+            style={styles.menuItem}
             activeOpacity={0.7}
-            onPress={() => router.push("/settings/tempLink")}
+            onPress={() => router.push("/settings/additionalResourcesView")}
           >
             <Ionicons name="archive-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
               <Text style={styles.menuTitle}>Additional Resources</Text>
               <Text style={styles.menuDescription}>
-                Delve into the satellite database in more depth, delete satellites, or change the multiple query flags in your own bidding
+                Check out other places for helpful information to learn more about Skypath.
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
+          </TouchableOpacity>
+
+          {/*Help Centre*/}
+          <TouchableOpacity
+            style={[styles.menuItem, { marginBottom: 32 }]}
+            activeOpacity={0.7}
+            onPress={() => router.push("/settings/helpCenter")}
+          >
+            <Ionicons name="help-circle-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+            <View style={styles.menuTextBlock}>
+              <Text style={styles.menuTitle}>Help center</Text>
+              <Text style={styles.menuDescription}>
+                Need help? Browse FAQs or contact our support team.
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
@@ -136,19 +151,39 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   innerContainer: {
-    width: "92%", // keeps all content away from edges
+    width: "92%",
     alignSelf: "center",
     flex: 1,
     justifyContent: "flex-start",
   },
+  headerRow: {
+    position: "relative",
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 10,
+    marginBottom: 10,
+    width: "100%",
+    justifyContent: "center",
+    height: 40,
+  },
+  logo: {
+    width: 34,
+    height: 34,
+    resizeMode: "contain",
+    position: "absolute",
+    left: -1,
+  },
+  titleContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   title: {
-    fontSize: 32,
+    fontSize: 26,
     fontWeight: "bold",
     color: TEXT_COLOR,
-    marginBottom: 24,
-    marginTop: 8,
-    marginLeft: 14,
     letterSpacing: 0.5,
+    textAlign: "center",
   },
   menuSection: {
     marginBottom: 16,
@@ -156,7 +191,7 @@ const styles = StyleSheet.create({
   },
   menuItem: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     backgroundColor: "transparent",
     borderRadius: 18,
     paddingVertical: 13,
@@ -165,21 +200,21 @@ const styles = StyleSheet.create({
   },
   menuIcon: {
     marginRight: 16,
-    marginTop: 2,
+    marginTop: 4,
   },
   menuTextBlock: {
     flex: 1,
     marginRight: 8,
   },
   menuTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "bold",
     color: TEXT_COLOR,
     marginBottom: 2,
   },
   menuDescription: {
     color: SUBTEXT_COLOR,
-    fontSize: 13,
+    fontSize: 12,
     marginBottom: 0,
     marginTop: 2,
     lineHeight: 18,
