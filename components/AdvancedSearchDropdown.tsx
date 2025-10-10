@@ -29,16 +29,12 @@ export interface SearchFilters {
 }
 
 interface AdvancedSearchDropdownProps {
-  isOpen: boolean;
-  onToggle: () => void;
   filters: SearchFilters;
   onFiltersChange: (filters: SearchFilters) => void;
   onApplyFilters: () => void;
 }
 
 export default function AdvancedSearchDropdown({
-  isOpen,
-  onToggle,
   filters,
   onFiltersChange,
   onApplyFilters,
@@ -350,10 +346,9 @@ export default function AdvancedSearchDropdown({
         <View style={styles.actionButtonsContainer}>
           <TouchableOpacity
             style={[styles.actionButton, styles.clearActionButton]}
+            onPress={clearAllFilters}
           >
-            <Text style={styles.actionButtonLabel} onPress={clearAllFilters}>
-              Clear All Filters
-            </Text>
+            <Text style={styles.actionButtonLabel}>Clear All Filters</Text>
           </TouchableOpacity>
           {/* <TouchableOpacity
               style={[styles.actionButton, styles.applyActionButton]}
@@ -381,17 +376,12 @@ const styles = StyleSheet.create({
   toggleText: {
     fontSize: 16,
     fontWeight: "bold",
-    // color: "#fff",
   },
   toggleButton: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    // backgroundColor: "#007AFF",
-    // paddingVertical: 8,
-    // paddingHorizontal: 12,
-    // borderRadius: 8,
   },
   toggleButtonPressed: {
     opacity: 0.6,
@@ -411,12 +401,7 @@ const styles = StyleSheet.create({
     //maxHeight: "auto", // limit height when expanded
   },
   scrollContainer: {
-    //maxHeight: 400,
-    //borderColor: "#00f", // temp for testing bc inspector sucks ass
-    //borderWidth: 5,
     padding: 0,
-    //flexGrow: 0,
-    //flexShrink: 1,
   },
   dropdownContainer: {
     // borderColor: "#F00", // temp
@@ -431,7 +416,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: "#f0efec",
-    //marginHorizontal: 12,
   },
   dropdownStyles: {
     borderColor: "#415A77", //"#0f0", // temp
@@ -450,7 +434,6 @@ const styles = StyleSheet.create({
     //marginHorizontal: 12,
     //alignSelf: "center", // has a mind of its own, needs alignSelf to center as flex on container doesn't work
     // flexDirection: "row",
-    // alignItems: "center", // used padding on parent of parent instead
   },
   dropdownIconStyles: {
     top: "50%",
@@ -465,7 +448,6 @@ const styles = StyleSheet.create({
     width: "100%",
     maxHeight: 36, // roughly 2 lines at 18px line height
     lineHeight: 18,
-    //textAlign: "left",
     color: "#f0efec",
   },
   checkboxStyle: {
@@ -476,19 +458,12 @@ const styles = StyleSheet.create({
   modalStyles: {
     paddingHorizontal: 0,
     backgroundColor: "#232C48",
-    //flex: 1,
-    //flexDirection: "column",
-    //gap: 0,
-    //paddingVertical: 20,
   },
   placeholderStyle: {
     fontSize: 14,
     color: "#888",
   },
   searchContainer: {
-    //borderColor: "black",
-    //borderWidth: 1,
-    //backgroundColor: "black",
     backgroundColor: "#202a3c",
     shadowColor: "#000",
     shadowOpacity: 0.1,
@@ -500,7 +475,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     minHeight: 50, // source code default is 63
     color: "#ffffff",
-    //backgroundColor: "#f0efec",
     backgroundColor: "#202a3c",
     shadowColor: "#000",
     shadowOpacity: 0.1,
@@ -518,10 +492,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   actionButton: {
-    // padding: 12,
-    // backgroundColor: "#778DA9",
-    // borderRadius: 8,
-    // width: "45%",
     backgroundColor: "#3D4259",
     paddingVertical: 8,
     paddingHorizontal: 24,
