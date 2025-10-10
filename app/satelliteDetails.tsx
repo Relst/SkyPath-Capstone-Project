@@ -14,6 +14,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
+import {isSatelliteInFavourites, toggleFavouriteSatellite} from "@/services/favouriteSatellites";
 
 export const navigationOptions = {
   headerShown: false,
@@ -35,21 +36,30 @@ function isGeostationaryFromOrbitalData({
 }
 
 
+
 export default function SatelliteDetails() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const noradId = parseInt(id, 10);
+  const noradId = parseInt(id);
   const { satelliteData, loading } = useSatelliteTracking(noradId);
+  const db = useDrizzleDB();
+  const [isFavourite, setIsFavourite] = useState<boolean| null>(null);
+
 
   const [passes, setPasses] = useState<SatellitePass[]>([]);
   const [calculating, setCalculating] = useState(false);
   const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
   const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const [foundPassCount, setFoundPassCount] = useState(0);
-  const db = useDrizzleDB();
   const [geosynchronous, setGeosynchronous] = useState<
     string>("N/A")
   const [menuVisible, setMenuVisible] = useState(false); // Add this state
+
+  async function toggleFavourite(){
+      await toggleFavouriteSatellite(noradId, db);
+      setIsFavourite(isSatelliteInFavourites(noradId, db));
+  }
+
 
   useEffect(() => {
     const sat = db.select({
@@ -64,7 +74,7 @@ export default function SatelliteDetails() {
       ).get()
     const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
     setGeosynchronous(isGEO)
-
+    setIsFavourite(isSatelliteInFavourites(noradId, db))
     }, []);
   const changedRef = useRef(false);
 
@@ -230,8 +240,13 @@ export default function SatelliteDetails() {
                       justifyContent: 'center',
                     }}
                     android_ripple={{ color: '#415A77' }}
+                    onPress={toggleFavourite}
                   >
-                    <MaterialIcons name="star-outline" size={24} color="#FFFFFF" />
+                    <MaterialIcons
+                      name={isFavourite ? "star" : "star-outline"} // filled star if favourite
+                      size={24}
+                      color={isFavourite ? "#FCA311" : "#AAAAAA"} // gold if favourite, white otherwise
+                    />
                   </Pressable>
                 </View>
               </View>

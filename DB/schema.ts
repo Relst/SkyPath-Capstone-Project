@@ -15,7 +15,7 @@ export const SatelliteCatalogue = sqliteTable("SatelliteCatalogue", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   objectName: text("object_name").notNull(),       // Satellite Name(s), R/B(1), R/B(2), DEB, PLAT ...
   objectId: text("object_id").notNull(),           // International Designator (YYYY-NNNAAA)
-  noradCatId: text("norad_cat_id").unique().notNull(),   // NORAD Catalog Number
+  noradCatId: integer("norad_cat_id").unique().notNull(),   // NORAD Catalog Number
   objectType: text("object_type").notNull(),       // PAY, R/B, DEB, UNK
   opsStatusCode: text("ops_status_code"), // Operational Status Code
   owner: text("owner"),                 // Ownership
@@ -36,7 +36,8 @@ export type SatelliteCatalogueType = typeof SatelliteCatalogue.$inferSelect;
 export type SatelliteCatalogueInsert = typeof SatelliteCatalogue.$inferInsert;
 
 export const FavouriteSatellites = sqliteTable("Favourites", {
-  noradId : integer("norad_id").primaryKey(),
+  noradId : integer("norad_id").primaryKey()
+      .references(() => Satellites.noradId, { onDelete: "cascade" }),
 })
 
 export type FavouriteSatelliteInsert = typeof FavouriteSatellites.$inferInsert;

@@ -1,16 +1,63 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import React from "react";
+import {useFocusEffect, useRouter} from "expo-router";
+import React, {useCallback, useEffect, useState} from "react";
 import {
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    FlatList,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
+import {useDrizzleDB} from "@/DB/Drizzle-Provider";
+import {
+    getAllFavouriteSatelliteIds,
+    getAllFavouriteSatellites,
+    toggleFavouriteSatellite
+} from "@/services/favouriteSatellites";
+import {SatelliteCatalogueType} from "@/DB/schema";
+import FavouriteButton from "@/components/FavouriteButton";
+
+interface favouriteSatellite {
+  noradId: number;
+  name: string;
+}
+
 
 export default function FavouritesPage() {
   const router = useRouter();
+  const db = useDrizzleDB();
+  const [favouriteIds, setFavouriteIds] = useState<Set<number>>(new Set());
+  const [favouriteSatellites, setFavouriteSatellites] = useState<favouriteSatellite[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useFocusEffect(
+      useCallback(() => {
+          setLoading(true);
+          const sats = getAllFavouriteSatellites(db);
+          setFavouriteSatellites( sats );
+          setFavouriteIds(getAllFavouriteSatelliteIds(db));
+          setLoading(false)
+      },[])
+  );
+  useEffect(() => {
+      console.log(favouriteIds)
+  },[favouriteIds])
+
+  async function toggleFavourite(noradId: number){
+      await toggleFavouriteSatellite(noradId, db);
+      setFavouriteIds(getAllFavouriteSatelliteIds(db));
+
+  }
+
+  const navigateToDetails = useCallback(
+    (sat: favouriteSatellite) => {
+      const satId = sat.noradId;
+      if (!satId) return;
+      router.push({ pathname: '/satelliteDetails', params: { id: String(satId) } });
+    },
+    [router]
+  );
 
   const renderEmptyState = () => (
     <View style={styles.emptyContainer}>
@@ -21,6 +68,38 @@ export default function FavouritesPage() {
       </Text>
     </View>
   );
+
+  const renderItem = useCallback(({ item }: { item: favouriteSatellite }) => (
+    <TouchableOpacity
+      style={styles.item}
+      onPress={() => navigateToDetails(item)}
+      activeOpacity={0.7}
+    >
+      <View style={styles.itemHeader}>
+        <Text style={styles.name} numberOfLines={2}>
+          {item.name}
+        </Text>
+        <Text style={styles.noradId}>Norad ID: {item.noradId}</Text>
+      </View>
+      <View style={styles.itemBody}>
+        <FavouriteButton
+            noradCatId={item.noradId}
+            isFavourite={favouriteIds.has(item.noradId)}
+            onToggle={toggleFavourite}
+            style = {{ marginLeft: "auto" }}
+        >
+        </FavouriteButton>
+      </View>
+    </TouchableOpacity>
+  ), [navigateToDetails, favouriteIds]);
+
+const renderFooter = () => (
+  <View style={styles.footer}>
+    <Text style={styles.footerText}>
+      End of Favourites — you can add more from the Catalogue!
+    </Text>
+  </View>
+);
 
   //   if (loading) {
   //     return (
@@ -66,12 +145,17 @@ export default function FavouritesPage() {
       </View>
 
       <FlatList
-        data={[]}
-        keyExtractor={(item) => item}
-        renderItem={() => null}
-        ListEmptyComponent={renderEmptyState}
-        contentContainerStyle={styles.emptyContentContainer}
-        showsVerticalScrollIndicator={true}
+          data={favouriteSatellites}
+          keyExtractor={(item) => item.noradId.toString()}
+          renderItem={renderItem}
+          ListEmptyComponent={renderEmptyState}
+          ListFooterComponent={favouriteSatellites.length > 0 ? renderFooter : null}
+          contentContainerStyle={
+            favouriteSatellites.length === 0
+              ? styles.emptyContentContainer
+              : styles.contentContainer
+          }
+          showsVerticalScrollIndicator={false}
       />
     </View>
   );
@@ -80,9 +164,11 @@ export default function FavouritesPage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#1B263B",
+    backgroundColor: '#18213B',
     paddingTop: 50,
   },
+
+  // ===== Header =====
   header: {
     paddingTop: 50,
     paddingBottom: 12,
@@ -90,37 +176,109 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#f0efec",
+    fontWeight: 'bold',
+    color: '#f0efec',
     marginBottom: 4,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: "#666",
+    color: '#BFC5D6',
   },
+
+  // ===== Content =====
   contentContainer: {
     paddingBottom: 40,
   },
   emptyContentContainer: {
     flexGrow: 1,
   },
+
+  // ===== Empty State =====
   emptyContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 32,
   },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: "600",
-    color: "#f0efec",
+    fontWeight: '600',
+    color: '#f0efec',
     marginTop: 16,
     marginBottom: 8,
-    textAlign: "center",
+    textAlign: 'center',
   },
   emptySubtitle: {
     fontSize: 14,
-    color: "#999",
-    textAlign: "center",
+    color: '#999',
+    textAlign: 'center',
+  },
+
+  // ===== List Items =====
+  item: {
+    padding: 14,
+    backgroundColor: '#1B263B',
+    marginHorizontal: 16,
+    marginVertical: 6,
+    borderRadius: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  itemHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  itemBody: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: '600',
+    flex: 1,
+    marginRight: 8,
+    color: '#f0efec',
+  },
+  noradId: {
+    fontSize: 12,
+    color: '#aab6da',
+    fontWeight: '500',
+  },
+  favouriteButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingLeft: 15,
+    paddingVertical: 4,
+  },
+
+  itemDetails: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
+
+  // ===== Footer =====
+  footerLoader: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  footer: {
+    padding: 16,
+    alignItems: 'center',
+  },
+  footerText: {
+    fontSize: 14,
+    color: '#BFC5D6',
+    marginLeft: 8,
   },
 });
+

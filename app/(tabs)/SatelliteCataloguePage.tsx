@@ -19,6 +19,11 @@ import {
   TouchableOpacity, TouchableWithoutFeedback,
   View
 } from 'react-native';
+import {
+  getAllFavouriteSatelliteIds,
+  isSatelliteInFavourites,
+  toggleFavouriteSatellite
+} from "@/services/favouriteSatellites";
 // import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 
 interface CatalogueSatellites {
@@ -28,7 +33,7 @@ interface CatalogueSatellites {
   dataStatusCode?: string;
   launchSite?: string;
   id?: number;
-  noradCatId: string;
+  noradCatId: number;
   objectName: string;
   objectType: string;
   owner: string | null;
@@ -53,7 +58,7 @@ export default function SatelliteList() {
 
   // FAVOURITES STATES
   // const [favourites, setFavourites] = useState<CatalogueSatellites[]>([]); // stores full objects, but mightt be slower? idk
-  const [favourites, setFavourites] = useState<Set<string>>(new Set()); // stores only noradCatId for faster lookup
+  const [favourites, setFavourites] = useState<Set<number>>(new Set()); // stores only noradCatId for faster lookup
 
   // Drawer and filter modal state
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -82,6 +87,11 @@ export default function SatelliteList() {
     }, 100);
     return () => clearTimeout(debounceTimerRef.current);
   }, [searchQuery]);
+
+    async function toggleFavourite(noradId: number){
+      await toggleFavouriteSatellite(noradId, db);
+      setFavourites(getAllFavouriteSatelliteIds(db));
+  }
 
   // Load satellites function
   const loadSatellites = useCallback(
@@ -156,6 +166,7 @@ export default function SatelliteList() {
     useCallback(() => {
       isMountedRef.current = true;
       loadSatellites(0, false, debouncedQuery, searchFilters);
+      setFavourites(getAllFavouriteSatelliteIds(db));
       return () => {
         isMountedRef.current = false;
       };
@@ -193,20 +204,7 @@ export default function SatelliteList() {
     }
   }, [currentPage, loading, loadingMore, hasMore, debouncedQuery, searchFilters]);
 
-  
-  // FAVOURITES TOGGLE
-  // moved favourites toggle here bc typescript is crashing out
-  const toggleFavourite = useCallback((noradCatId: string) => {
-    setFavourites((prev) => {
-      const newFavourites = new Set(prev);
-      if (newFavourites.has(noradCatId)) {
-        newFavourites.delete(noradCatId);
-      } else {
-        newFavourites.add(noradCatId);
-      }
-      return newFavourites;
-    });
-  }, []);
+
 
   // DEBUG - log favourites to check
   // TODO: remove later

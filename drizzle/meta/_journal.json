@@ -43,6 +43,20 @@
       "when": 1758187199564,
       "tag": "0005_loving_iron_patriot",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1760074740099,
+      "tag": "0006_marvelous_william_stryker",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1760076838975,
+      "tag": "0007_brief_ben_parker",
+      "breakpoints": true
     }
   ]
 }

@@ -3,9 +3,9 @@ import React from "react";
 import { StyleSheet, TouchableOpacity, ViewStyle } from "react-native";
 
 interface FavouriteButtonProps {
-  noradCatId: string;
+  noradCatId: number;
   isFavourite: boolean;
-  onToggle: (noradCatId: string) => void;
+  onToggle: (noradCatId: number) => void;
   style?: ViewStyle;
 }
 

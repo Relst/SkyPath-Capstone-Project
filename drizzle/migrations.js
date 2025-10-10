@@ -7,6 +7,8 @@ import m0002 from './0002_outgoing_jetstream.sql';
 import m0003 from './0003_breezy_imperial_guard.sql';
 import m0004 from './0004_absent_venus.sql';
 import m0005 from './0005_loving_iron_patriot.sql';
+import m0006 from './0006_marvelous_william_stryker.sql';
+import m0007 from './0007_brief_ben_parker.sql';
 
   export default {
     journal,
@@ -16,7 +18,9 @@ m0001,
 m0002,
 m0003,
 m0004,
-m0005
+m0005,
+m0006,
+m0007
     }
   }
   

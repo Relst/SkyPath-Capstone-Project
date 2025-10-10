@@ -1,22 +1,12 @@
-import { NUMBER_OF_SINGULAR_SATELLITE_REFRESHES } from "@/app/_layout"; // Adjust path if needed
-import { useDrizzleDB } from "@/DB/Drizzle-Provider";
-import { SatelliteCatalogue } from "@/DB/schema";
-import { useRefreshQuota } from "@/services/ApiQuery";
+import {NUMBER_OF_SINGULAR_SATELLITE_REFRESHES} from "@/app/_layout"; // Adjust path if needed
+import {useDrizzleDB} from "@/DB/Drizzle-Provider";
+import {useRefreshQuota} from "@/services/ApiQuery";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { like, or } from "drizzle-orm";
-import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
-import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import {
-  Image,
-  ImageBackground,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View
-} from "react-native";
+import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
+import {useFocusEffect, useRouter} from "expo-router";
+import {useCallback, useEffect, useState} from "react";
+import {Image, ImageBackground, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {getAllFavouriteSatellites} from "@/services/favouriteSatellites";
 
 const discoverItems = [
   {
@@ -40,16 +30,9 @@ const discoverItems = [
   },
 ];
 
-function getBaseSatellites(db : ExpoSQLiteDatabase){
-  const names = ["CUBEL", "FOX-1A(A0-85)", "ISS (ZARYA)", "QUBE", "SL-16 DEB"];
+async function getBaseSatellites(db : ExpoSQLiteDatabase){
   console.log("reran")
-  return db.select({name: SatelliteCatalogue.objectName, noradId: SatelliteCatalogue.noradCatId})
-      .from(SatelliteCatalogue)
-      .where(
-          or(
-          ...names.map(p => like(SatelliteCatalogue.objectName, `%${p}%`))
-          )
-          ).all();
+  return await getAllFavouriteSatellites(db);
 }
 
 
@@ -71,7 +54,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const { singularRemaining, bulkRemaining, isLoading } = useRefreshQuota();
   const [time, setTime] = useState(getTimeTillNextHour());
-  const [satellites, setSatellites] = useState<{ name: string; noradId: string; }[]>([])
+  const [satellites, setSatellites] = useState<{ name: string; noradId: number; }[]>([])
   
   // Discover info
   const [modalVisible, setModalVisible] = useState(false);
@@ -122,8 +105,8 @@ export default function HomeScreen() {
   };
 
   const navigateToDetails = useCallback(
-    (sat: { name : string, noradId : string }) => {
-      const satId = parseInt(sat.noradId);
+    (sat: typeof satellites[0]) => {
+      const satId = sat.noradId;
       if (!satId) return;
       router.push({ pathname: '/satelliteDetails', params: { id: String(satId) } });
     },
@@ -134,27 +117,22 @@ export default function HomeScreen() {
 
 
 
-  useEffect(() => {
-    setSatellites(getBaseSatellites(db));
-    (async () => {
-      const json = await AsyncStorage.getItem("refresh_state");
-      if (json) {
-        const state = JSON.parse(json);
-        if ((state.singularCount || 0) < NUMBER_OF_SINGULAR_SATELLITE_REFRESHES) {
-          state.singularCount = (state.bulkCount || 0) + 1;
-          await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
-        }
-        await AsyncStorage.setItem("refresh_state", JSON.stringify(state));
-      }
-      console.log(json);
-    })();
+    useFocusEffect(
+      useCallback(() => {
+        const fetchSatellites = async () => {
+          const sats = await getBaseSatellites(db);
+          setSatellites(sats);
+          console.log("RAN");
+        };
 
-    const interval = setInterval(() => {
-      setTime(getTimeTillNextHour());
-    }, 1000);
+        fetchSatellites();
+        // optional cleanup
+        return () => {
+          console.log("HomeScreen lost focus");
+        };
+      }, [])
+    );
 
-    return () => clearInterval(interval);
-  }, []);
 
   return (
     <View style={styles.container}>
@@ -201,7 +179,7 @@ export default function HomeScreen() {
       <View style={styles.satellitesList}>
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>Favourites</Text>
-          <TouchableOpacity onPress={() => router.push("/FavouritesTempPage")}>
+          <TouchableOpacity onPress={() => router.push("/favourites")}>
             <Text style={styles.seeAll}>See All</Text>
           </TouchableOpacity>
         </View>
