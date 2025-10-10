@@ -1,4 +1,5 @@
 import AdvancedSearchDropdown, { SearchFilters } from '@/components/AdvancedSearchDropdown';
+import FavouriteButton from '@/components/FavouriteButton';
 import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
@@ -230,17 +231,12 @@ export default function SatelliteList() {
           <Text style={styles.payloadType}>Type: {item.objectType}</Text>
           <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
         </View>
-        <TouchableOpacity 
-          style={styles.favouriteButton} 
-          onPress={() => toggleFavourite(item.noradCatId)}
-          activeOpacity={0.5}
-        >
-          <Ionicons 
-            name={favourites.has(item.noradCatId) ? "star" : "star-outline"}
-            size={24} 
-            color={favourites.has(item.noradCatId) ? "#FCA311" : "#AAAAAA"}
-          />
-        </TouchableOpacity>
+        <FavouriteButton
+          noradCatId={item.noradCatId}
+          isFavourite={favourites.has(item.noradCatId)}
+          onToggle={toggleFavourite}
+          style={styles.favouriteButton}
+        />
       </View>
     </TouchableOpacity>
   ), [navigateToDetails, favourites, toggleFavourite]);
@@ -628,11 +624,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   favouriteButton: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
     paddingLeft: 15, // increased padding for better touch area, decrease if need to be tighter
-    paddingVertical: 4, // same as above, 4 is max to not change height of entire item
+    paddingVertical: 4, // 4 is max to not change height of entire item
   },
   noradId: {
     fontSize: 12,
