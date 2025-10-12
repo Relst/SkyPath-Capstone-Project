@@ -1,19 +1,19 @@
-import {Tabs, useRouter} from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
-import { Platform } from "react-native";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { HapticTab } from "@/components/HapticTab";
-import { IconSymbol } from "@/components/ui/IconSymbol";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue } from "@/DB/DatabaseMethods";
 import { useDrizzleDB, useDrizzleWithMigrations } from "@/DB/Drizzle-Provider";
-import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
-import {SatelliteCatalogue, Satellites} from "@/DB/schema";
-import {RunStartupLogic} from "@/services/initService";
+import { SatelliteCatalogue, Satellites } from "@/DB/schema";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { RunStartupLogic } from "@/services/initService";
+import { getSettings } from "@/services/settingServices";
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
-import {getSettings} from "@/services/settingServices";
-import {desc} from "drizzle-orm";
+import { desc } from "drizzle-orm";
+import { Tabs, useRouter } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
+import { Platform } from "react-native";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme(); // light/dark mode
@@ -116,21 +116,21 @@ export default function TabLayout() {
           name="index"
           options={{
             title: "Home",
-            tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+            tabBarIcon: ({ color }) => <Ionicons size={28} name="home" color={color} />,
           }}
         />
         <Tabs.Screen
           name="SatelliteCataloguePage"
           options={{
             title: "Catalogue Page",
-            tabBarIcon: ({ color }) => <IconSymbol size={28} name="laser.burst" color={color} />,
+            tabBarIcon: ({ color }) => <Ionicons size={28} name="file-tray-stacked" color={color} />,
           }}
         />
         <Tabs.Screen
           name="settings"
           options={{
             title: "Settings",
-            tabBarIcon: ({ color }) => <IconSymbol size={28} name="gearshape.fill" color={color} />,
+            tabBarIcon: ({ color }) => <Ionicons size={28} name="settings" color={color} />,
           }}
         />
       </Tabs>
