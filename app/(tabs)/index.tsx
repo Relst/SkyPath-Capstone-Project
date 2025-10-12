@@ -1,12 +1,10 @@
-import {NUMBER_OF_SINGULAR_SATELLITE_REFRESHES} from "@/app/_layout"; // Adjust path if needed
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {useRefreshQuota} from "@/services/ApiQuery";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
-import {useFocusEffect, useRouter} from "expo-router";
-import {useCallback, useEffect, useState} from "react";
-import {Image, ImageBackground, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {getAllFavouriteSatellites} from "@/services/favouriteSatellites";
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { useRefreshQuota } from "@/services/ApiQuery";
+import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
+import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const discoverItems = [
   {
@@ -236,57 +234,6 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
       </View>
-
-
-      {/* Divider line*/}
-      <View style={styles.divider} />
-
-      {/* Discover section */}
-      <Text style={styles.sectionTitle}>Getting Started</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}
-      contentContainerStyle={styles.satelliteRowContent}>
-        {discoverItems.map((item) => (
-          <TouchableOpacity
-            key={item.name}
-            style={styles.discoverBox}
-            onPress={() => {
-              setModalInfo({ title: item.text, body: item.info });
-              setModalVisible(true);
-            }}
-          >
-            <ImageBackground
-              source={item.image}
-              style={styles.discoverBox}
-              imageStyle={{ borderRadius: 24 }}
-            >
-              <Text style={styles.discoverText}>{item.text}</Text>
-            </ImageBackground>
-          </TouchableOpacity>
-
-        ))}
-      </ScrollView>
-
-
-      {/* Modal for Discover Info */}
-      <Modal
-        visible={modalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <Text style={styles.modalTitle}>{modalInfo.title}</Text>
-            <Text style={styles.modalBody}>{modalInfo.body}</Text>
-            <TouchableOpacity
-              style={styles.modalButton}
-              onPress={() => setModalVisible(false)}
-            >
-              <Text style={styles.modalButtonText}>Exit</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }

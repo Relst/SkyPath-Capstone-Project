@@ -39,6 +39,15 @@ export default function SettingsLayout() {
           headerTransparent: true,
         }}
       />
+      <Stack.Screen
+        name="helpCentreView"
+        options={{
+          title: "Help Centre",
+          tabBarStyle: { display: "none" },
+          headerStyle: { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 },
+          headerTransparent: true,
+        }}
+      />
     </Stack>
   );
 }

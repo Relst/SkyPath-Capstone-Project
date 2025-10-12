@@ -113,7 +113,7 @@ export default function ApplicationSettings() {
           <TouchableOpacity
             style={[styles.menuItem, { marginBottom: 32 }]}
             activeOpacity={0.7}
-            onPress={() => router.push("/settings/helpCenter")}
+            onPress={() => router.push("/settings/helpCentreView")}
           >
             <Ionicons name="help-circle-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
