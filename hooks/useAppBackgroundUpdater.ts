@@ -67,8 +67,10 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
 
       console.log("Updating Satellite Catalogue...");
       showModal(true);
-      await fetchAndStoreSatelliteCatalogue(db);
-      await AsyncStorage.setItem("SatCat_LastUpdated", now.toString());
+      const found = await fetchAndStoreSatelliteCatalogue(db);
+      if (found){
+        await AsyncStorage.setItem("SatCat_LastUpdated", now.toString());
+      }
       console.log("Catalogue update complete.");
     } catch (err) {
       console.error("Catalogue update failed:", err);

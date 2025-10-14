@@ -9,7 +9,7 @@ import {
 import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {inArray, sql} from "drizzle-orm";
-import {fetchAllSatellites} from "@/services/ApiQuery";
+import {canDownloadTLE, fetchAllSatellites} from "@/services/ApiQuery";
 import {SatellitePass} from "@/types/satellite";
 import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
@@ -197,6 +197,13 @@ export async function upsertSatelliteCatalogue(
  */
 export async function fetchSatelliteCatalogue(): Promise<SatelliteCatalogueInsert[]> {
   try {
+    console.log("Checking network conditions for TLE download...");
+    const canDownload = await canDownloadTLE();
+    if (!canDownload) {
+      console.log("Network conditions do not allow TLE download.");
+      return [];
+    }
+
     const response = await fetch("https://celestrak.org/satcat/records.php?GROUP=active&FORMAT=JSON");
     const satellites = await response.json();
 
@@ -237,8 +244,14 @@ export async function fetchSatelliteCatalogue(): Promise<SatelliteCatalogueInser
 export async function fetchAndStoreSatelliteCatalogue(db : ExpoSQLiteDrizzleDB) {
   console.log("Starting Satellite Catalogue Update")
   const satelliteData = await fetchSatelliteCatalogue();
+
+  if (satelliteData.length === 0) {
+    return false;
+  }
+
   await upsertSatelliteCatalogue(db, satelliteData, 1000);
   console.log("Satellite Catalogue Updated")
+  return true;
 }
 
 

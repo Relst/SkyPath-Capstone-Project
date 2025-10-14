@@ -31,9 +31,6 @@ export default function RootLayout() {
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
-  AsyncStorage.setItem("SatCat_LastUpdated", (Date.now() - 7 * 24 * 60 * 60 * 1000).toString()).then(
-      s => {}
-  );
 
   console.log("Document Directory Path:", FileSystem.documentDirectory);
   useEffect(() => {
