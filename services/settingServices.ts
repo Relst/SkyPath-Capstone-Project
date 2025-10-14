@@ -18,6 +18,7 @@ export async function getSettings(): Promise<USER_SETTINGS> {
     }
 }
 
+
 async function updateIfChangedLocationMode(OldMode: string, NewMode: string, db : ExpoSQLiteDrizzleDB) {
     console.log("OldMode: " + OldMode + " NewMode: " + NewMode);
     const result = OldMode !== NewMode;

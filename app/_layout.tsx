@@ -17,11 +17,13 @@ import { SQLiteDatabase, SQLiteProvider } from "expo-sqlite";
 
 import { ActivityIndicator } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {RunStartupLogic} from "@/services/initService";
 export const NUMBER_OF_SINGULAR_SATELLITE_REFRESHES = 5;
 export const NUMBER_OF_BULK_SATELLITE_REFRESHES = 5;
 
 export async function ProviderInitialisation(db: SQLiteDatabase) {
   initSQLiteDatabase(db).then((result) => VerifySuccess(result));
+  await RunStartupLogic();
 }
 
 SplashScreen.preventAutoHideAsync();
@@ -31,6 +33,13 @@ export default function RootLayout() {
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
+
+  useEffect(() => {
+    AsyncStorage.clear().then(
+        () => console.log("AsyncStorage cleared for development purposes.")
+    );
+
+  }, []);
 
   console.log("Document Directory Path:", FileSystem.documentDirectory);
   useEffect(() => {

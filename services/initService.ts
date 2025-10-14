@@ -14,7 +14,8 @@ export async function loadAsyncItems() {
   const lastUpdatedStr = await AsyncStorage.getItem("SatCat_LastUpdated");
 
   if (!lastUpdatedStr) {
-    const time = Date.now();
+    console.log("No previous Satellite Catalogue update time found, initializing...");
+    const time = Date.now() - 30 * 24 * 60 * 60 * 1000; // 30 days ago
     await AsyncStorage.setItem("SatCat_LastUpdated", String(time));
     console.log("Satellite Catalogue initialized at:", new Date(time).toLocaleString());
   } else {

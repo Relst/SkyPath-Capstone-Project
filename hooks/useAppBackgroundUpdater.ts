@@ -61,7 +61,20 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
       const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
 
       if (!needsUpdate) {
-        console.log("Last updated:", new Date(lastUpdated).toLocaleTimeString());
+        console.log(
+          "Last Catalogue updated:",
+          new Date(lastUpdated).toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          })
+        );
+
         console.log("Catalogue up-to-date.");
         return;
       }
@@ -99,7 +112,21 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
         .orderBy(asc(Satellites.lastRequested))
         .limit(1)
         .get();
-      console.log('Oldest satellite last requested at:', new Date(parseInt(oldest?.lastRequested)).toISOString());
+
+      console.log(
+          "Oldest satellite last requested at:",
+          new Date(parseInt(oldest?.lastRequested)).toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          })
+        );
+
       const threshold = settings.TIME_TO_UPDATE * ONE_HOUR;
       const needsUpdate = !oldest || now - parseInt(oldest.lastRequested) > threshold;
 
@@ -210,7 +237,20 @@ export async function checkAndUpdateCatalogue(db : ExpoSQLiteDrizzleDB, showModa
       const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
 
       if (!needsUpdate) {
-        console.log("Last updated:", new Date(lastUpdated).toLocaleDateString());
+        console.log(
+          "Last Catalogue updated:",
+          new Date(lastUpdated).toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          })
+        );
+
         console.log("Catalogue up-to-date.");
         return;
       }
@@ -259,6 +299,19 @@ export async function checkAndUpdateSatellites(db : ExpoSQLiteDrizzleDB, showMod
         console.log("Satellite update complete.");
       } else {
         console.log("Satellites up-to-date.");
+        console.log(
+          "Oldest satellite last requested at:",
+          new Date(parseInt(oldest?.lastRequested)).toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          })
+        );
       }
     } catch (err) {
       console.error("Satellite update failed:", err);

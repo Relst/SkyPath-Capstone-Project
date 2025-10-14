@@ -24,13 +24,10 @@ export default function TabLayout() {
   const [showModal, setShowModal] = useState(false);
   const backgroundUpdater = useAppBackgroundUpdater(setShowModal, success);
   const router = useRouter();
-
-
-
   // Control modal visibility
 
     useEffect(() => {
-        console.log(error)
+        console.log("Errors", error, "|| Undefined == GOOD")
     }, [error]);
 
 
