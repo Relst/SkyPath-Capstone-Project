@@ -61,16 +61,14 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
       const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
 
       if (!needsUpdate) {
+        console.log("Last updated:", new Date(lastUpdated).toLocaleTimeString());
         console.log("Catalogue up-to-date.");
         return;
       }
 
       console.log("Updating Satellite Catalogue...");
       showModal(true);
-      const found = await fetchAndStoreSatelliteCatalogue(db);
-      if (found){
-        await AsyncStorage.setItem("SatCat_LastUpdated", now.toString());
-      }
+      await fetchAndStoreSatelliteCatalogue(db);
       console.log("Catalogue update complete.");
     } catch (err) {
       console.error("Catalogue update failed:", err);
@@ -212,6 +210,7 @@ export async function checkAndUpdateCatalogue(db : ExpoSQLiteDrizzleDB, showModa
       const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
 
       if (!needsUpdate) {
+        console.log("Last updated:", new Date(lastUpdated).toLocaleDateString());
         console.log("Catalogue up-to-date.");
         return;
       }
@@ -219,7 +218,6 @@ export async function checkAndUpdateCatalogue(db : ExpoSQLiteDrizzleDB, showModa
       console.log("Updating Satellite Catalogue...");
       showModal(true);
       await fetchAndStoreSatelliteCatalogue(db);
-      await AsyncStorage.setItem("SatCat_LastUpdated", now.toString());
       console.log("Catalogue update complete.");
     } catch (err) {
       console.error("Catalogue update failed:", err);

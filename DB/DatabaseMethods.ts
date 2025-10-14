@@ -198,7 +198,7 @@ export async function upsertSatelliteCatalogue(
 export async function fetchSatelliteCatalogue(): Promise<SatelliteCatalogueInsert[]> {
   try {
     console.log("Checking network conditions for TLE download...");
-    const canDownload = await canDownloadTLE();
+    const canDownload = await canDownloadTLE("Satellite Catalogue Data");
     if (!canDownload) {
       console.log("Network conditions do not allow TLE download.");
       return [];
@@ -244,14 +244,8 @@ export async function fetchSatelliteCatalogue(): Promise<SatelliteCatalogueInser
 export async function fetchAndStoreSatelliteCatalogue(db : ExpoSQLiteDrizzleDB) {
   console.log("Starting Satellite Catalogue Update")
   const satelliteData = await fetchSatelliteCatalogue();
-
-  if (satelliteData.length === 0) {
-    return false;
-  }
-
   await upsertSatelliteCatalogue(db, satelliteData, 1000);
   console.log("Satellite Catalogue Updated")
-  return true;
 }
 
 
