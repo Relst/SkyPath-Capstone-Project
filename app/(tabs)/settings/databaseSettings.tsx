@@ -1,4 +1,4 @@
-import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
 import { Satellites } from "@/DB/schema";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { useRouter } from "expo-router";
@@ -9,7 +9,7 @@ const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
 
-async function deleteAllSatellites(db: ExpoSQLiteDatabase) {
+async function deleteAllSatellites(db: ExpoSQLiteDrizzleDB) {
   await db.delete(Satellites);
   db.$count(Satellites).then(s => console.log(s));
 }

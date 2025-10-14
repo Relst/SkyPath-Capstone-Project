@@ -1,4 +1,9 @@
 import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,30 +13,47 @@ import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { useRouter } from "expo-router";
 import { SQLiteDatabase } from "expo-sqlite";
 import React, { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {checkAndUpdateCatalogue, checkAndUpdateSatellites} from "@/hooks/useAppBackgroundUpdater";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
+import React, {useState} from "react";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
 
-async function resetAndShowTables(db: (ExpoSQLiteDatabase<typeof import("@/DB/schema")> & { $client: SQLiteDatabase; }) | ExpoSQLiteDatabase<Record<string, unknown>>) {
+async function resetAndShowTables(db : ExpoSQLiteDrizzleDB,
+                                  showModal: (b : boolean) => void,
+                                  setName : (s : string) => void
+) {
     //Drop tables
-    await db.run(sql`DROP TABLE IF EXISTS Satellites`);
-    await db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
-    await db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
+  db.run(sql`DROP TABLE IF EXISTS Satellites`);
+  db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
+  db.run(sql`DROP TABLE IF EXISTS Favourites`);
+  db.run(sql`DROP TABLE IF EXISTS FavouriteSatellitePasses`);
+  db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
 
-    //Run migrations to recreate tables
-    await migrate(db, migrations);
-    console.log('Migrations Finished');
+  //Run migrations to recreate tables
+  await migrate(db, migrations);
+  console.log('Migrations Finished');
 
-    //Now its safe to query the tables
-    const count = await db.$count(Satellites);
-    console.log('Satellite table count:', count)
+  //Now its safe to query the tables
+  const count = await db.$count(Satellites);
+  console.log('Satellite table count:', count)
+
+  setName("Fetching Satellite Catalogue");
+  await checkAndUpdateCatalogue(db, showModal)
+  setName("Fetching Satellites TLE Data");
+  await checkAndUpdateSatellites(db, showModal)
+
+
 }
 
 export default function ApplicationSettings() {
   const router = useRouter();
   const db = useDrizzleDB();
+  const [showModal, setShowModal] = useState(false);
+  const [name , setName] = useState("Fetching Data");
 
   const logTables = async () => {
     const result = await db.all(
@@ -48,6 +70,8 @@ export default function ApplicationSettings() {
     );
   };
 
+
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.innerContainer}>
@@ -60,6 +84,10 @@ export default function ApplicationSettings() {
             <Text style={styles.title}>Settings</Text>
           </View>
         </View>
+
+        {showModal && (
+            <RefreshApplicationModal visible={showModal} message={name} />
+        )}
 
         <View style={styles.menuSection}>
           {/*User specifications*/}
@@ -132,7 +160,7 @@ export default function ApplicationSettings() {
             style={styles.resetButton}
             activeOpacity={0.7}
             onPress={async () => {
-            await resetAndShowTables(db);
+            await resetAndShowTables(db, setShowModal, setName);
             await logTables();
             }}
           >

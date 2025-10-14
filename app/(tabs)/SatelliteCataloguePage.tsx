@@ -24,6 +24,7 @@ import {
   isSatelliteInFavourites,
   toggleFavouriteSatellite
 } from "@/services/favouriteSatellites";
+import {recomputeAllPasses, refreshFavouritePasses} from "@/hooks/useAppBackgroundUpdater";
 // import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 
 interface CatalogueSatellites {
@@ -52,12 +53,12 @@ export default function SatelliteList() {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+
   // ADVANCED SEARCH STATES
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
   const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
 
   // FAVOURITES STATES
-  // const [favourites, setFavourites] = useState<CatalogueSatellites[]>([]); // stores full objects, but mightt be slower? idk
   const [favourites, setFavourites] = useState<Set<number>>(new Set()); // stores only noradCatId for faster lookup
 
   // Drawer and filter modal state
@@ -68,7 +69,7 @@ export default function SatelliteList() {
   const drawerAnim = useRef(new Animated.Value(0)).current;
 
   // Refs
-  const debounceTimerRef = useRef<NodeJS.Timeout>();
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const isMountedRef = useRef(true);
   const isInitialLoadRef = useRef(true);
 
@@ -91,6 +92,8 @@ export default function SatelliteList() {
     async function toggleFavourite(noradId: number){
       await toggleFavouriteSatellite(noradId, db);
       setFavourites(getAllFavouriteSatelliteIds(db));
+      await refreshFavouritePasses(db);
+
   }
 
   // Load satellites function

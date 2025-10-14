@@ -22,7 +22,7 @@ export const LOCATION_MODES = [
 ] as const; // as const to get string literal types 
 
 export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"
-  TIME_TO_UPDATE: { min: 0, max: 72 } ,                   // 0..72 hours (3*24)
+  TIME_TO_UPDATE: { min: 1, max: 72 } ,                   // 0..72 hours (3*24)
   DAYS_TO_LOOK_AHEAD: { min: 1, max: 10 },                 // 1..10 days
   MIN_ELEVATION :{min : 0, max : 90},
   LOCATION: {                                          // latitude, longitude, altitude can be any number
@@ -39,7 +39,7 @@ export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"
 
 // Define default values
 export const DEFAULT_USER_SETTINGS: USER_SETTINGS = {
-  TIME_TO_UPDATE: 0,                 // a number within min/max
+  TIME_TO_UPDATE: 1,                 // a number within min/max
   DAYS_TO_LOOK_AHEAD: 1,              // a number within min/max
   LOCATION_MODE: "CustomLocation",     // LiveTracking | LiveTrackingCustomAltitude | CustomLocation
   MOBILE_DATA: "Ask",                 // Enabled | Disabled | Ask

@@ -14,90 +14,41 @@ import { desc } from "drizzle-orm";
 import { Tabs, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
+import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
+import {getSettings} from "@/services/settingServices";
+import {desc} from "drizzle-orm";
+import {useAppBackgroundUpdater} from "@/hooks/useAppBackgroundUpdater";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme(); // light/dark mode
   const db = useDrizzleDB();
   const { success , error} = useDrizzleWithMigrations();
   const hasInitialized = useRef(false);
+  const [showModal, setShowModal] = useState(false);
+  const backgroundUpdater = useAppBackgroundUpdater(setShowModal, success);
   const router = useRouter();
 
+
+
   // Control modal visibility
-  const [showModal, setShowModal] = useState(false);
 
     useEffect(() => {
         console.log(error)
-
     }, [error]);
 
 
   useEffect(() => {
-    if (!success || hasInitialized.current) return;
-      hasInitialized.current = true;
-
-      const initialize = async () => {
-        await RunStartupLogic();
-
-        const updateTimeStr = await AsyncStorage.getItem("SatCat_LastUpdated");
-        const updateTime = updateTimeStr ? parseInt(updateTimeStr) : 0;
-
-        const now = Date.now();
-        const oneWeek = 7 * 24 * 60 * 60 * 1000;
-        const numCatalogues = await db.$count(SatelliteCatalogue);
-        const settings = await getSettings();
-
-        if (now - updateTime > oneWeek ||  numCatalogues == 0) {
-          const completed = await fetchAndStoreSatelliteCatalogue(db);
-        }
-        const numSatellites = await db.$count(Satellites)
-        const oldestSatellite = db.select({ lastRequested: Satellites.lastRequested })
-            .from(Satellites)
-            .orderBy(desc(Satellites.lastRequested))
-            .limit(1).get();
-        console.log("stuff",oldestSatellite);
-        console.log(
-          `Now: ${new Date(now).toLocaleTimeString()}` +
-          `, Oldest Satellite: ${oldestSatellite ? new Date(parseInt(oldestSatellite.lastRequested)).toLocaleTimeString() : "N/A"}` +
-          `, Settings Time in hours: ${(settings.TIME_TO_UPDATE).toFixed(2)}`
-        );
-
-        if (
-          numSatellites === 0 ||
-          (oldestSatellite &&
-            now - parseInt(oldestSatellite.lastRequested) > settings.TIME_TO_UPDATE * 60 * 60 * 1000)
-        ) {
-          console.log("Fetching and storing all satellites...");
-          await fetchAndStoreAllSatellites(db);
-          console.log("Fetch and store completed.");
-        } else {
-          console.log("No need to fetch satellites right now.");
-        }
-    };
-
-      initialize();
+    if (!success) return;
   }, [success]);
 
 
 
-  const onFirstApplicationOpen = async () => {
-    try {
-      const count = await db.$count(Satellites);
-      console.log(count);
-      console.log((await db.select().from(Satellites)).length);
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   return (
     <>
       {/* RefreshApplicationModal handles all steps, validation, and batch progress internally */}
-      <RefreshApplicationModal
-        visible={showModal}
-        onClose={() => setShowModal(false)}
-        colorScheme={colorScheme}
-        router={router}
-      />
+      <RefreshApplicationModal visible={showModal} message="Fetching data..." />
+
 
       {/* Bottom Tabs */}
       <Tabs

@@ -1,9 +1,11 @@
+import FavouriteButton from "@/components/FavouriteButton";
 import { SatelliteInfo } from '@/components/SatelliteInfo';
 import { SatellitePasses } from '@/components/SatellitePasses';
 import { SatellitePassViewField } from '@/components/SatellitePassViewField';
 import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { SatelliteCatalogue } from "@/DB/schema";
 import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
+import { isSatelliteInFavourites, toggleFavouriteSatellite } from "@/services/favouriteSatellites";
 import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
 import { getSettings } from "@/services/settingServices";
 import { SatellitePass } from '@/types/satellite';
@@ -14,8 +16,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
-import {isSatelliteInFavourites, toggleFavouriteSatellite} from "@/services/favouriteSatellites";
-import FavouriteButton from "@/components/FavouriteButton";
 
 export const navigationOptions = {
   headerShown: false,
@@ -138,55 +138,63 @@ export default function SatelliteDetails() {
 
   return (
     <ScrollView style={{ flex: 1, padding: 0, backgroundColor: '#1B263B' }}>
-      {/* Back Button */}
-      <TouchableOpacity
-        onPress={() => router.back()}
+      {/* Top header containing back + options wrapped in a single clickable area */}
+      <Pressable
+        onPress={() => setMenuVisible(true)} // parent button action (child buttons still handle their own presses)
+        android_ripple={{ color: 'rgba(255,255,255,0.04)' }}
         style={{
           position: 'absolute',
-          top: 50,
-          left: 16,
+          top: 0,
+          left: 0,
+          right: 0,
           zIndex: 10,
-          backgroundColor: '#202a3c',
-          borderRadius: 8,
-          paddingVertical: 8,
-          paddingHorizontal: 14,
-          borderWidth: 1,
-          borderColor: '#8994b6ff',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: '#232d44',
+          borderRadius: 0,
+          paddingTop: 46,
+          paddingBottom: 6,
+          paddingHorizontal: 16,
           shadowColor: '#000',
-          shadowOpacity: 0.5,
-          shadowRadius: 12,
+          shadowOpacity: 0.25,
+          shadowRadius: 10,
           shadowOffset: { width: 0, height: 6 },
-          elevation: 8,
+          elevation: 10,
         }}
       >
-        <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{
+            // keep touch target but make button blend with section background
+            backgroundColor: 'transparent',
+            paddingVertical: 6,
+            paddingHorizontal: 12,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: '#bfc8e6',
+          }}
+        >
+          <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
+        </TouchableOpacity>
 
-      {/* Top Right Menu Button */}
-      <TouchableOpacity
-        onPress={() => setMenuVisible(true)}
-        style={{
-          position: 'absolute',
-          top: 50,
-          right: 16,
-          zIndex: 10,
-          backgroundColor: '#202a3c',
-          borderRadius: 8,
-          paddingVertical: 6,
-          paddingHorizontal: 14,
-          borderWidth: 1,
-          borderColor: '#8994b6ff',
-          shadowColor: '#000',
-          shadowOpacity: 0.5,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 8,
-        }}
-      >
-        <MaterialIcons name="more-vert" size={24} color="#bfc8e6" />
-      </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setMenuVisible(true)}
+          style={{
+            // blend button with section background as well
+            backgroundColor: 'transparent',
+            paddingVertical: 6,
+            paddingHorizontal: 12,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: '#bfc8e6',
+          }}
+        >
+          <MaterialIcons name="more-vert" size={22} color="#bfc8e6" />
+        </TouchableOpacity>
+      </Pressable>
 
-      {/* Pop-out Section Modal */}
+      {/* Pop-out Section Modal (sibling of header so taps outside will register correctly) */}
       <Modal
         transparent
         visible={menuVisible}
@@ -252,7 +260,7 @@ export default function SatelliteDetails() {
         </TouchableWithoutFeedback>
       </Modal>
 
-      <View style={{ paddingTop: 84, paddingBottom: 12 }}>
+      <View style={{ paddingTop: 94, paddingBottom: 12 }}>
         <Text
           style={{
             fontSize: 24,
