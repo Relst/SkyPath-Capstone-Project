@@ -8,7 +8,7 @@ import {
 } from "@/DB/schema";
 import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {inArray, sql} from "drizzle-orm";
+import {inArray, notInArray, sql} from "drizzle-orm";
 import {canDownloadTLE, fetchAllSatellites} from "@/services/ApiQuery";
 import {SatellitePass} from "@/types/satellite";
 import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
@@ -90,7 +90,8 @@ export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDrizzleDB): Prom
   }));
 
   await upsertSatellites(db, satellites, 1000);
-  console.log("All satellites stored successfully");
+  await cleanupCatalogueSatellites(db)
+console.log("All satellites stored successfully");
   return satellites.length;
 }
 
@@ -273,4 +274,20 @@ export async function storePasses(
   });
 
   console.log(`Stored ${passes.length} passes for satellite ${noradId}`);
+}
+
+
+export async function cleanupCatalogueSatellites(db: ExpoSQLiteDrizzleDB) {
+  console.log("Cleaning up CatalogueSatellites entries with missing Satellites...");
+  const allIds = db.select({noradId : Satellites.noradId})
+      .from(Satellites).all()
+      .flatMap(r => r.noradId);
+
+  const deleted = db
+    .delete(SatelliteCatalogue)
+    .where(
+        notInArray(SatelliteCatalogue.noradCatId, allIds)
+    )
+    .run();
+  console.log(`Deleted ${deleted.changes} stale CatalogueSatellites entries.`);
 }
