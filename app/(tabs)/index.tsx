@@ -3,7 +3,7 @@ import { useRefreshQuota } from "@/services/ApiQuery";
 import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
 import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const discoverItems = [
