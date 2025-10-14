@@ -154,6 +154,7 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
       if (favourites.length === 0) return;
 
       const now = new Date();
+      const settings = await getSettings();
 
       for (const { noradId } of favourites) {
         // Cleanup old passes
@@ -167,7 +168,7 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
           .where(eq(FavouriteSatellitePasses.noradId, noradId))
           .orderBy(FavouriteSatellitePasses.aos);
 
-        const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * ONE_HOUR * 24);
+        const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * ONE_HOUR * 24);
 
         if (passes.length === 0) {
           const newPasses = await computePassesInRange(db, noradId, now, endTime);
@@ -192,12 +193,24 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
   // Manual full recompute (for location change)
   // ──────────────────────────────────────────────
   async function recomputeAllPasses() {
-    console.log("Recomputing all passes due to location change...");
+    console.log("Recomputing all passes ");
     const favourites = await db.select().from(FavouriteSatellites);
-    db.delete(FavouriteSatellitePasses);
-    console.log("Left with ",db.$count(FavouriteSatellitePasses))
+    await db.delete(FavouriteSatellitePasses);
+    console.log("Left with ", await db.$count(FavouriteSatellitePasses))
+    const settings = await getSettings();
+    console.log("RECOMPUTE SETTINGS", settings)
     const now = new Date();
-    const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * 24 * ONE_HOUR);
+    const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * 24 * ONE_HOUR);
+    console.log("END TIME", endTime.toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          }))
 
     for (const { noradId } of favourites) {
       const newPasses = await computePassesInRange(db, noradId, now, endTime);
@@ -211,12 +224,24 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
 }
 
 export async function recomputeAllPasses(db : ExpoSQLiteDrizzleDB) {
-    console.log("Recomputing all passes due to location change...");
+    console.log("Recomputing all passes ");
     const favourites = await db.select().from(FavouriteSatellites);
-    db.delete(FavouriteSatellitePasses);
-    console.log("Left with ",db.$count(FavouriteSatellitePasses))
+    await db.delete(FavouriteSatellitePasses);
+    console.log("Left with ", await db.$count(FavouriteSatellitePasses))
+    const settings = await getSettings();
+    console.log("RECOMPUTE SETTINGS", settings)
     const now = new Date();
-    const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * 24 * ONE_HOUR);
+    const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * 24 * ONE_HOUR);
+    console.log("END TIME", endTime.toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          }))
 
     for (const { noradId } of favourites) {
       const newPasses = await computePassesInRange(db, noradId, now, endTime);
@@ -325,6 +350,7 @@ export async function refreshFavouritePasses(db : ExpoSQLiteDrizzleDB) {
     try {
       const favourites = await db.select().from(FavouriteSatellites);
       if (favourites.length === 0) return;
+      const settings = await getSettings();
 
       const now = new Date();
 
@@ -339,7 +365,7 @@ export async function refreshFavouritePasses(db : ExpoSQLiteDrizzleDB) {
           .where(eq(FavouriteSatellitePasses.noradId, noradId))
           .orderBy(FavouriteSatellitePasses.aos);
 
-        const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * ONE_HOUR * 24);
+        const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * ONE_HOUR * 24);
 
         if (passes.length === 0) {
           const newPasses = await computePassesInRange(db, noradId, now, endTime);
