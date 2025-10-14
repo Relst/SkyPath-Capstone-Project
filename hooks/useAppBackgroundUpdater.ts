@@ -10,7 +10,7 @@ import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
 
 // constants
 const ONE_HOUR = 60 * 60 * 1000;
-const FIFTEEN_MIN = 25 * 1000;
+const FIFTEEN_MIN = 15 * 60 * 1000;
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 const PASS_LOOK_AHEAD_DAYS = 3;
 const PASS_CLEANUP_INTERVAL = 3 * 60 * 1000; // 3 min
