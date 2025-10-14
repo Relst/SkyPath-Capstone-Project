@@ -52,7 +52,7 @@ const faqs = [
 ];
 
 //Website URL placeholder
-const CONTACT_URL= "https://google.com";
+const CONTACT_URL= "https://www.taiaho.nz/contact/";
 
 export default function HelpCentreView() {
   const router = useRouter();
