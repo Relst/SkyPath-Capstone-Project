@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Modal, View, Text, StyleSheet, Animated, ActivityIndicator } from "react-native";
+import {Modal, View, Text, StyleSheet, Animated, ActivityIndicator, Dimensions} from "react-native";
 
 interface RefreshApplicationModalProps {
   visible: boolean;
@@ -11,6 +11,7 @@ const RefreshApplicationModal: React.FC<RefreshApplicationModalProps> = ({
   message = "Loading...",
 }) => {
   const opacity = useRef(new Animated.Value(0)).current;
+  const { width } = Dimensions.get("window");
 
   useEffect(() => {
     if (visible) {
@@ -25,7 +26,7 @@ const RefreshApplicationModal: React.FC<RefreshApplicationModalProps> = ({
   return (
     <Modal transparent visible={visible} animationType="fade">
       <Animated.View style={[styles.overlay, { opacity }]}>
-        <View style={styles.modal}>
+        <View style={[styles.modal, { maxWidth: width * 0.7 }]}>
           <Text style={styles.message}>{message}</Text>
           <ActivityIndicator size="large" color="#fff" style={{ marginTop: 20 }} />
         </View>
@@ -52,6 +53,7 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+    textAlign: "center",
   },
 });
 

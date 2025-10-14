@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
 import {useDrizzleDB} from "@/DB/Drizzle-Provider";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 
 type IntegerInputProps = {
   value: number | '';
@@ -95,6 +96,8 @@ export default function UserSettings() {
   };
   const [initialSettings, setInitialSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const db = useDrizzleDB();
+  const [showModal, setShowModal] = useState(false);
+  const [name, setName] = useState("Recalculating...");
 
   useFocusEffect(
     React.useCallback(() => {
@@ -138,7 +141,7 @@ export default function UserSettings() {
       },
     };
     try {
-      await setSettings(coerced, db);
+      await setSettings(coerced, db, setShowModal, setName);
       Alert.alert("Success", "Settings saved!");
     } catch (err) {
       console.error(err);
@@ -155,6 +158,10 @@ export default function UserSettings() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      {showModal && (
+            <RefreshApplicationModal visible={showModal} message={name} />
+        )}
+
       <View style={styles.headerContainer}>
         <Text style={styles.headerDesc}>
           Customize the way how you want to update your satellites, check locations, and check other user information

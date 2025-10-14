@@ -34,12 +34,6 @@ export default function RootLayout() {
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
 
-  useEffect(() => {
-    AsyncStorage.clear().then(
-        () => console.log("AsyncStorage cleared for development purposes.")
-    );
-
-  }, []);
 
   console.log("Document Directory Path:", FileSystem.documentDirectory);
   useEffect(() => {

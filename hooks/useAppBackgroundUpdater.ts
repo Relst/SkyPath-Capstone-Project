@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {desc, lt, eq, asc} from "drizzle-orm";
+import {desc, lt, eq, asc, or, gt} from "drizzle-orm";
 import { SatelliteCatalogue, Satellites, FavouriteSatellitePasses, FavouriteSatellites } from "@/DB/schema";
 import { fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses } from "@/DB/DatabaseMethods";
 import { getSettings } from "@/services/settingServices";
@@ -152,15 +152,31 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
     try {
       const favourites = await db.select().from(FavouriteSatellites);
       if (favourites.length === 0) return;
+      const settings = await getSettings();
 
       const now = new Date();
-      const settings = await getSettings();
+      const newLookAhead = Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD);
+      const endTime = new Date(now.getTime() + newLookAhead * ONE_HOUR * 24);
+      console.log("Remove all satellites whose aos is after ", endTime.toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          }));
 
       for (const { noradId } of favourites) {
         // Cleanup old passes
-        const nowIso = new Date().toISOString();
-        await db.delete(FavouriteSatellitePasses).where(lt(FavouriteSatellitePasses.los, nowIso));
-
+        const nowIso = new Date(Date.now() - 30 * 60 * 1000).toISOString();// only remove passes that ended more than 30 min ago
+        await db.delete(FavouriteSatellitePasses).where(
+            or(
+                lt(FavouriteSatellitePasses.los, nowIso),
+                gt(FavouriteSatellitePasses.aos, endTime.toISOString())
+            )
+        );
         // Get current passes
         const passes = await db
           .select()
@@ -168,7 +184,6 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
           .where(eq(FavouriteSatellitePasses.noradId, noradId))
           .orderBy(FavouriteSatellitePasses.aos);
 
-        const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * ONE_HOUR * 24);
 
         if (passes.length === 0) {
           const newPasses = await computePassesInRange(db, noradId, now, endTime);
@@ -353,11 +368,28 @@ export async function refreshFavouritePasses(db : ExpoSQLiteDrizzleDB) {
       const settings = await getSettings();
 
       const now = new Date();
+      const newLookAhead = Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD);
+      const endTime = new Date(now.getTime() + newLookAhead * ONE_HOUR * 24);
+      console.log("Remove all satellites whose aos is after ", endTime.toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+          }));
 
       for (const { noradId } of favourites) {
         // Cleanup old passes
         const nowIso = new Date(Date.now() - 30 * 60 * 1000).toISOString();// only remove passes that ended more than 30 min ago
-        await db.delete(FavouriteSatellitePasses).where(lt(FavouriteSatellitePasses.los, nowIso));
+        await db.delete(FavouriteSatellitePasses).where(
+            or(
+                lt(FavouriteSatellitePasses.los, nowIso),
+                gt(FavouriteSatellitePasses.aos, endTime.toISOString())
+            )
+        );
         // Get current passes
         const passes = await db
           .select()
@@ -365,7 +397,6 @@ export async function refreshFavouritePasses(db : ExpoSQLiteDrizzleDB) {
           .where(eq(FavouriteSatellitePasses.noradId, noradId))
           .orderBy(FavouriteSatellitePasses.aos);
 
-        const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * ONE_HOUR * 24);
 
         if (passes.length === 0) {
           const newPasses = await computePassesInRange(db, noradId, now, endTime);
