@@ -1,19 +1,20 @@
 import { useDrizzleDB } from "@/DB/Drizzle-Provider";
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
+import { Ionicons } from "@expo/vector-icons";
 import { sql } from "drizzle-orm";
+import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
+import { useRouter } from "expo-router";
+import { SQLiteDatabase } from "expo-sqlite";
+import React, { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
 
-async function resetAndShowTables(db) {
+async function resetAndShowTables(db: (ExpoSQLiteDatabase<typeof import("@/DB/schema")> & { $client: SQLiteDatabase; }) | ExpoSQLiteDatabase<Record<string, unknown>>) {
     //Drop tables
     await db.run(sql`DROP TABLE IF EXISTS Satellites`);
     await db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
