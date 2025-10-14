@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { desc, lt, eq } from "drizzle-orm";
+import {desc, lt, eq, asc} from "drizzle-orm";
 import { SatelliteCatalogue, Satellites, FavouriteSatellitePasses, FavouriteSatellites } from "@/DB/schema";
 import { fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses } from "@/DB/DatabaseMethods";
 import { getSettings } from "@/services/settingServices";
@@ -10,7 +10,7 @@ import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
 
 // constants
 const ONE_HOUR = 60 * 60 * 1000;
-const FIFTEEN_MIN = 15 * 60 * 1000;
+const FIFTEEN_MIN = 25 * 1000;
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 const PASS_LOOK_AHEAD_DAYS = 3;
 const PASS_CLEANUP_INTERVAL = 3 * 60 * 1000; // 3 min
@@ -96,10 +96,10 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
       const oldest = db
         .select({ lastRequested: Satellites.lastRequested })
         .from(Satellites)
-        .orderBy(desc(Satellites.lastRequested))
+        .orderBy(asc(Satellites.lastRequested))
         .limit(1)
         .get();
-
+      console.log('Oldest satellite last requested at:', new Date(parseInt(oldest?.lastRequested)).toISOString());
       const threshold = settings.TIME_TO_UPDATE * ONE_HOUR;
       const needsUpdate = !oldest || now - parseInt(oldest.lastRequested) > threshold;
 
@@ -245,7 +245,7 @@ export async function checkAndUpdateSatellites(db : ExpoSQLiteDrizzleDB, showMod
       const oldest = db
         .select({ lastRequested: Satellites.lastRequested })
         .from(Satellites)
-        .orderBy(desc(Satellites.lastRequested))
+        .orderBy(asc(Satellites.lastRequested))
         .limit(1)
         .get();
 

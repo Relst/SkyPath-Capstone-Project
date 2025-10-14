@@ -44,10 +44,10 @@ export async function upsertSatellites(
       .onConflictDoUpdate({
         target: Satellites.noradId,
         set: {
-          name: Satellites.name,
-          tle1: Satellites.tle1,
-          tle2: Satellites.tle2,
-          lastRequested: Satellites.lastRequested,
+          name: sql`excluded.name`,
+          tle1: sql`excluded.tle1`,
+          tle2: sql`excluded.tle2`,
+          lastRequested: sql`excluded.lastRequested`,
         },
       })
       .prepare();
@@ -134,22 +134,22 @@ export async function upsertSatelliteCatalogue(
       .onConflictDoUpdate({
         target: SatelliteCatalogue.noradCatId,
         set: {
-          objectName: SatelliteCatalogue.objectName,
-          objectId: SatelliteCatalogue.objectId,
-          objectType: SatelliteCatalogue.objectType,
-          opsStatusCode: SatelliteCatalogue.opsStatusCode,
-          owner: SatelliteCatalogue.owner,
-          launchDate: SatelliteCatalogue.launchDate,
-          launchSite: SatelliteCatalogue.launchSite,
-          decayDate: SatelliteCatalogue.decayDate,
-          period: SatelliteCatalogue.period,
-          inclination: SatelliteCatalogue.inclination,
-          apogee: SatelliteCatalogue.apogee,
-          perigee: SatelliteCatalogue.perigee,
-          rcs: SatelliteCatalogue.rcs,
-          dataStatusCode: SatelliteCatalogue.dataStatusCode,
-          orbitCenter: SatelliteCatalogue.orbitCenter,
-          orbitType: SatelliteCatalogue.orbitType,
+          objectName: sql`excluded.${SatelliteCatalogue.objectName}`,
+          objectId: sql`excluded.${SatelliteCatalogue.objectId}`,
+          objectType: sql`excluded.${SatelliteCatalogue.objectType}`,
+          opsStatusCode: sql`excluded.${SatelliteCatalogue.opsStatusCode}`,
+          owner: sql`excluded.${SatelliteCatalogue.owner}`,
+          launchDate: sql`excluded.${SatelliteCatalogue.launchDate}`,
+          launchSite: sql`excluded.${SatelliteCatalogue.launchSite}`,
+          decayDate: sql`excluded.${SatelliteCatalogue.decayDate}`,
+          period: sql`excluded.${SatelliteCatalogue.period}`,
+          inclination: sql`excluded.${SatelliteCatalogue.inclination}`,
+          apogee: sql`excluded.${SatelliteCatalogue.apogee}`,
+          perigee: sql`excluded.${SatelliteCatalogue.perigee}`,
+          rcs: sql`excluded.${SatelliteCatalogue.rcs}`,
+          dataStatusCode: sql`excluded.${SatelliteCatalogue.dataStatusCode}`,
+          orbitCenter: sql`excluded.${SatelliteCatalogue.orbitCenter}`,
+          orbitType: sql`excluded.${SatelliteCatalogue.orbitType}`,
         },
       })
       .prepare();
