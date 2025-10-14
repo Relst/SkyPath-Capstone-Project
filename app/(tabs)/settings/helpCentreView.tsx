@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
   modalBox: {
     width: '100%',
-    height: '84%',
+    height: '85%',
     padding: 24,
     backgroundColor: '#232C48',
     borderRadius: 18,

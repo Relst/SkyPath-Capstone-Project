@@ -28,6 +28,19 @@ const discoverItems = [
   },
 ];
 
+const passData = [
+  {
+    name: "ISS (ZARYA)",
+    noradID: "25544",
+    time: "in 53 mins",
+  },
+  {
+    name: "GEOFF12",
+    noradId: "25544",
+    time: "in 53 mins",
+  }
+]
+
 async function getBaseSatellites(db : ExpoSQLiteDatabase){
   console.log("reran")
   return await getAllFavouriteSatellites(db);
@@ -131,13 +144,41 @@ export default function HomeScreen() {
       }, [])
     );
 
+    //Sattelite Pass Cards Section
+    const SatellitePassCards = () => (
+    <View style={styles.passCardsContainer}>
+      {passData.map((sat) => (
+        <View style={styles.cardContainer} key={sat.name}>
+          <View style={styles.cardHeader}>
+            <View style={styles.avatarCircle} />
+            <View style={styles.cardHeaderText}>
+              <Text style={styles.satTitle}>{sat.name}</Text>
+              <Text style={styles.noradText}>Norad ID: {sat.noradId}</Text>
+            </View>
+            <Text style={styles.timeText}>{sat.time}</Text>
+          </View>
+          {/* Radar placeholder box */}
+          <View style={styles.radarPlaceholder}>
+            <Text style={styles.radarPlaceholderText}>Placeholder</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+
 
   return (
     <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 20 }}
+        showsVerticalScrollIndicator={false}
+      >
       <View style={styles.header}>
         <Image source={require('../../assets/images/skypath-logo-transparent.png')} style={styles.logo} />
         <Text style={styles.title}>SkyPath</Text>
       </View>
+
+      
 
       {/* Quota Display */}
       {/* {isLoading ? (
@@ -234,6 +275,8 @@ export default function HomeScreen() {
           ))}
         </ScrollView>
       </View>
+      <SatellitePassCards />
+      </ScrollView>
     </View>
   );
 }
@@ -458,5 +501,72 @@ const styles = StyleSheet.create({
     color: "#bfc8e6",
     fontSize: 12,
     marginTop: 10, // slightly increased spacing from meta row
+  },
+   passCardsContainer: {
+    backgroundColor: "#18213B",
+    paddingTop: 16,
+    paddingBottom: 0,
+  },
+  cardContainer: {
+    backgroundColor: "#232C48",
+    borderRadius: 22,
+    marginHorizontal: 12,
+    marginBottom: 22,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 0,
+  },
+  avatarCircle: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#bfc8e6",
+    marginRight: 14,
+  },
+  cardHeaderText: {
+    flex: 1,
+  },
+  satTitle: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 16,
+    marginBottom: 2,
+  },
+  noradText: {
+    color: "#bfc8e6",
+    fontSize: 13,
+    fontWeight: "400",
+  },
+  timeText: {
+    color: "#bfc8e6",
+    fontSize: 13,
+    fontWeight: "400",
+    marginLeft: 10,
+  },
+  radarPlaceholder: {
+    width: "92%",
+    height: 180,
+    borderRadius: 18,
+    marginTop: 14,
+    marginBottom: 12,
+    alignSelf: "center",
+    backgroundColor: "#3D4259",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  radarPlaceholderText: {
+    color: "#bfc8e6",
+    fontSize: 16,
+    opacity: 0.5,
   },
 });
