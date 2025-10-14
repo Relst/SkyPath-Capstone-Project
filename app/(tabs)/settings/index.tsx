@@ -17,6 +17,8 @@ async function resetAndShowTables(db) {
     //Drop tables
     await db.run(sql`DROP TABLE IF EXISTS Satellites`);
     await db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
+    await db.run(sql`DROP TABLE IF EXISTS Favourites`);
+    await db.run(sql`DROP TABLE IF EXISTS FavouriteSatellitePasses`);
     await db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
 
     //Run migrations to recreate tables
