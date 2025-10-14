@@ -1,5 +1,7 @@
 import {DEFAULT_USER_SETTINGS, USER_SETTINGS, validateSettings} from "@/types/Settings";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
+import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
 export async function getSettings(): Promise<USER_SETTINGS> {
     let settingsString = await AsyncStorage.getItem('userSettings');
@@ -16,10 +18,20 @@ export async function getSettings(): Promise<USER_SETTINGS> {
     }
 }
 
-export async function setSettings(newSettings: USER_SETTINGS) {
+async function updateIfChangedLocationMode(OldMode: string, NewMode: string, db : ExpoSQLiteDrizzleDB) {
+    console.log("OldMode: " + OldMode + " NewMode: " + NewMode);
+    const result = OldMode !== NewMode;
+    if (result){
+        await recomputeAllPasses(db)
+    }
+}
+
+export async function setSettings(newSettings: USER_SETTINGS, db : ExpoSQLiteDrizzleDB) {
+    const OLD_SETTINGS = await getSettings();
     let valid = validateSettings(newSettings);
     console.log(newSettings);
     if (valid) {
+        await updateIfChangedLocationMode(OLD_SETTINGS.LOCATION_MODE, newSettings.LOCATION_MODE, db)
         await AsyncStorage.setItem('userSettings', JSON.stringify(newSettings));
         console.log("Settings saved.");
     }

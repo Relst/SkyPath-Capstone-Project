@@ -6,6 +6,7 @@ import { useFocusEffect } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
+import {useDrizzleDB} from "@/DB/Drizzle-Provider";
 
 type IntegerInputProps = {
   value: number | '';
@@ -93,6 +94,7 @@ export default function UserSettings() {
     Fast: '100 seconds',
   };
   const [initialSettings, setInitialSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
+  const db = useDrizzleDB();
 
   useFocusEffect(
     React.useCallback(() => {
@@ -136,7 +138,7 @@ export default function UserSettings() {
       },
     };
     try {
-      await setSettings(coerced);
+      await setSettings(coerced, db);
       Alert.alert("Success", "Settings saved!");
     } catch (err) {
       console.error(err);

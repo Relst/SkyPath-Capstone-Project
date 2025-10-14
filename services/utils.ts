@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {LOCATION, USER_SETTINGS, DEFAULT_USER_SETTINGS} from "@/types/Settings";
 import {getSettings, setSettings} from "@/services/settingServices";
 import * as LocationServices from 'expo-location';
+import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
 export async function loadSettings(): Promise<USER_SETTINGS> {
   const settings = await getSettings();
@@ -37,7 +38,7 @@ export function formatDuration(seconds: number): string {
   return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 }
 
-export async function getLocationFromSettings(): Promise<LOCATION> {
+export async function getLocationFromSettings(db : ExpoSQLiteDrizzleDB): Promise<LOCATION> {
   const settings = await getSettings();
   // console.log("Getting location from settings:", settings);
   if (settings.LOCATION_MODE === "LiveTracking" || settings.LOCATION_MODE === "LiveTrackingCustomAltitude") {
@@ -45,7 +46,7 @@ export async function getLocationFromSettings(): Promise<LOCATION> {
     if (status !== 'granted') {
       alert('Permission to access live location was denied, reverting to Custom Location');
       settings.LOCATION_MODE = "CustomLocation";
-      await setSettings(settings);
+      await setSettings(settings, db);
       return settings.LOCATION;
     }
     let currentLocation = await LocationServices.getLastKnownPositionAsync({});
@@ -53,7 +54,7 @@ export async function getLocationFromSettings(): Promise<LOCATION> {
     if (!currentLocation) {
       alert('Could not get current location, reverting to Custom Location');
       settings.LOCATION_MODE = "CustomLocation";
-      await setSettings(settings);
+      await setSettings(settings, db);
       return settings.LOCATION;
     }
     return {

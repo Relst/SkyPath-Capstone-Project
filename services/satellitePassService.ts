@@ -8,6 +8,7 @@ import { getSettings } from "@/services/settingServices";
 import {Satellites} from "@/DB/schema";
 import {eq} from "drizzle-orm";
 import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
+import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
 function getObserverGd(latitude: number, longitude: number, heightKm = 0) {
   return {
@@ -430,7 +431,7 @@ function filterPasses(passes : SatellitePass[]){
 }
 
 
-export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase, noradId : number, daysLookAhead : number, onProgress?: (passCount: SatellitePass[]) => void , signal? : {cancelled : boolean}){
+export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDrizzleDB, noradId : number, daysLookAhead : number, onProgress?: (passCount: SatellitePass[]) => void , signal? : {cancelled : boolean}){
   let satellite = db.select()
                               .from(Satellites)
                               .where(eq(Satellites.noradId, noradId)).get();
@@ -438,7 +439,7 @@ export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase
   if (!satellite) {
     return [];
   }
-  const location = await getLocationFromSettings();
+  const location = await getLocationFromSettings(db);
   const settings = await getSettings();
   const minElevation = settings.MIN_ELEVATION;
 
@@ -459,6 +460,7 @@ export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDatabase
  * resolution: number of points along the pass (minimum 3) i.e. Start 1-point End
  */
 export async function getPathAzmElev(
+  db: ExpoSQLiteDrizzleDB,
   start: Date,
   end: Date,
   tle1: string,
@@ -471,7 +473,7 @@ export async function getPathAzmElev(
   const pointsCount = Math.max(resolution, 3);
   //console.log("Using pointsCount:", pointsCount);
 
-  let location = await getLocationFromSettings();
+  let location = await getLocationFromSettings(db);
   //console.log("Observer location from settings:", location);
 
   const observerLat = location.LATITUDE;

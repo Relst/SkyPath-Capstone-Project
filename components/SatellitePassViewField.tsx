@@ -3,6 +3,7 @@ import { AzmElevPoint } from "@/types/satellite";
 import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
+import {useDrizzleDB} from "@/DB/Drizzle-Provider";
 
 interface Props {
   ViewingPassId: number;
@@ -22,12 +23,13 @@ export function SatellitePassViewField({
   resolution = 20,
 }: Props) {
   const [points, setPoints] = useState<AzmElevPoint[]>([]);
+  const db = useDrizzleDB();
 
   useEffect(() => {
     if (ViewingPassId === 0) return;
 
     (async () => {
-      const data = await getPathAzmElev(start, end, tle1, tle2, resolution);
+      const data = await getPathAzmElev(db, start, end, tle1, tle2, resolution);
       setPoints(data);
     })();
   }, [ViewingPassId, start, end, tle1, tle2, resolution]);

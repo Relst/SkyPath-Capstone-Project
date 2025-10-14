@@ -144,7 +144,7 @@ export async function computePassesInRange(
   }
 
   const satrec = satellite.twoline2satrec(sat.tle1, sat.tle2);
-  const location = await getLocationFromSettings();
+  const location = await getLocationFromSettings(db);
   const settings = await getSettings();
   const minElevation = settings.MIN_ELEVATION;
   const stepSizeSeconds = await getStepSizeFromSettings();
@@ -273,7 +273,7 @@ export interface AzmElevPoint {
  * Returns an array of azimuth/elevation points for a satellite pass.
  */
 export async function getPathAzmElev(
-  db: ExpoSQLiteDatabase,
+  db: ExpoSQLiteDrizzleDB,
   noradId: number,
   start: Date,
   end: Date,
@@ -294,7 +294,7 @@ export async function getPathAzmElev(
   // Ensure minimum 3 points
   const pointsCount = Math.max(resolution, 3);
 
-  const location = await getLocationFromSettings();
+  const location = await getLocationFromSettings(db);
 
   const observerGd = {
     latitude: satellite.degreesToRadians(location.LATITUDE),

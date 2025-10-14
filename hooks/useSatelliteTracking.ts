@@ -26,7 +26,7 @@ export function useSatelliteTracking(noradId: number) {
       }
 
       const satrec = satellite.twoline2satrec(sat.tle1, sat.tle2);
-      let location = await getLocationFromSettings();
+      let location = await getLocationFromSettings(db);
       const observerLat = location.LATITUDE;
       const observerLon = location.LONGITUDE;
       const observerHeightKm = location.ALTITUDE;

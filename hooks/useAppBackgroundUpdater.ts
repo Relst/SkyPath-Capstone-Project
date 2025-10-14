@@ -167,6 +167,8 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
   async function recomputeAllPasses() {
     console.log("Recomputing all passes due to location change...");
     const favourites = await db.select().from(FavouriteSatellites);
+    db.delete(FavouriteSatellitePasses);
+    console.log("Left with ",db.$count(FavouriteSatellitePasses))
     const now = new Date();
     const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * 24 * ONE_HOUR);
 
@@ -184,6 +186,8 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
 export async function recomputeAllPasses(db : ExpoSQLiteDrizzleDB) {
     console.log("Recomputing all passes due to location change...");
     const favourites = await db.select().from(FavouriteSatellites);
+    db.delete(FavouriteSatellitePasses);
+    console.log("Left with ",db.$count(FavouriteSatellitePasses))
     const now = new Date();
     const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * 24 * ONE_HOUR);
 
