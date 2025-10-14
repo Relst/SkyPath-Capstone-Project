@@ -16,6 +16,7 @@ import { useColorScheme } from "@/hooks/useColorScheme";
 import { SQLiteDatabase, SQLiteProvider } from "expo-sqlite";
 
 import { ActivityIndicator } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 export const NUMBER_OF_SINGULAR_SATELLITE_REFRESHES = 5;
 export const NUMBER_OF_BULK_SATELLITE_REFRESHES = 5;
 
@@ -30,6 +31,9 @@ export default function RootLayout() {
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
+  AsyncStorage.setItem("SatCat_LastUpdated", (Date.now() - 7 * 24 * 60 * 60 * 1000).toString()).then(
+      s => {}
+  );
 
   console.log("Document Directory Path:", FileSystem.documentDirectory);
   useEffect(() => {
