@@ -1,12 +1,14 @@
 import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
 import {FavouriteSatellites, SatelliteCatalogue, Satellites} from "@/DB/schema";
 import {eq, inArray} from "drizzle-orm";
+import * as schema from "@/DB/schema";
+import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
 
 class numbe {
 }
 
-export async function toggleFavouriteSatellite(noradID: number, db : ExpoSQLiteDatabase) {
+export async function toggleFavouriteSatellite(noradID: number, db : ExpoSQLiteDrizzleDB) {
   const existing = db
     .select()
     .from(FavouriteSatellites)
@@ -24,7 +26,7 @@ export async function toggleFavouriteSatellite(noradID: number, db : ExpoSQLiteD
 }
 
 
-export function getAllFavouriteSatellites(db : ExpoSQLiteDatabase) {
+export function getAllFavouriteSatellites(db : ExpoSQLiteDrizzleDB) {
   // Join favourites with Satellites table to get full satellite info
   const favourites = db
     .select({
@@ -40,7 +42,7 @@ export function getAllFavouriteSatellites(db : ExpoSQLiteDatabase) {
   return favourites ?? [];
 }
 
-export function getAllFavouriteSatelliteIds(db: ExpoSQLiteDatabase) {
+export function getAllFavouriteSatelliteIds(db: ExpoSQLiteDrizzleDB) {
   const favourites = db
     .select({ noradId: Satellites.noradId })
     .from(Satellites)

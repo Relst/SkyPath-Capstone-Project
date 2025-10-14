@@ -61,6 +61,7 @@ export default function RootLayout() {
             />
             {/* Added this line for the Favourites screen */}
             <Stack.Screen name="favourites" options={{ headerShown: false }} />
+            <Stack.Screen name="SavedPasses" options={{ headerShown: false }} />
             <Stack.Screen name="+not-found" />
           </Stack>
           <StatusBar style="auto" />

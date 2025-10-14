@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, primaryKey} from 'drizzle-orm/sqlite-core';
 
 export const Satellites = sqliteTable("Satellites", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -43,3 +43,18 @@ export const FavouriteSatellites = sqliteTable("Favourites", {
 export type FavouriteSatelliteInsert = typeof FavouriteSatellites.$inferInsert;
 export type FavouriteSatelliteSelect = typeof FavouriteSatellites.$inferSelect;
 
+export const FavouriteSatellitePasses = sqliteTable("FavouriteSatellitePasses", {
+  noradId: integer("norad_id")
+    .notNull()
+    .references(() => FavouriteSatellites.noradId, { onDelete: "cascade" }),
+  aos: text("aos").notNull(),
+  los: text("los").notNull(),
+  maxElevation: real("max_elevation").notNull(),
+  maxElevationTime: text("max_elevation_time").notNull(),
+  duration: real("duration").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.noradId, table.aos] }),
+]);
+
+export type FavouriteSatellitePass = typeof FavouriteSatellitePasses.$inferSelect;
+export type FavouriteSatellitePassInsert = typeof FavouriteSatellitePasses.$inferInsert;

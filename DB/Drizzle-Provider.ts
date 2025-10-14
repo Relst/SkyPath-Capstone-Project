@@ -18,7 +18,7 @@ export const useDrizzleDB = ()  => {
     if (!sqliteDB) {
         throw new Error("SQLite database context is not available. Ensure that you are using this hook within a SQLiteProvider or inside a React Component.");
     }
-    return drizzle(sqliteDB, {schema, logger : true})
+    return drizzle(sqliteDB, {schema, logger : false})
 }
 
 
@@ -50,3 +50,5 @@ export function useDrizzleWithMigrations() {
     }
     return {success, error};
 }
+
+export type ExpoSQLiteDrizzleDB = ReturnType<typeof useDrizzleDB>;

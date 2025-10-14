@@ -1,4 +1,5 @@
 import {
+  FavouriteSatellitePasses,
   SatelliteCatalogue,
   SatelliteCatalogueInsert,
   SatelliteCatalogueType, SatelliteInsert,
@@ -9,6 +10,8 @@ import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {inArray, sql} from "drizzle-orm";
 import {fetchAllSatellites} from "@/services/ApiQuery";
+import {SatellitePass} from "@/types/satellite";
+import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
 export const BLOCK_SIZE = 200;
 
@@ -17,7 +20,7 @@ export const BLOCK_SIZE = 200;
 */
 
 export async function upsertSatellites(
-  db: ExpoSQLiteDatabase,
+  db: ExpoSQLiteDrizzleDB,
   satellites: SatelliteInsert[],
   CHUNK_SIZE = BLOCK_SIZE,
 ): Promise<void> {
@@ -73,7 +76,7 @@ export async function upsertSatellites(
 /**
  * Fetch all satellites from Celestrak and store in DB
  */
-export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDatabase): Promise<number> {
+export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDrizzleDB): Promise<number> {
   console.log("Starting fetch and store of all satellites...");
   const raw = await fetchAllSatellites();
 
@@ -95,7 +98,7 @@ export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDatabase): Promi
 
 
 export async function upsertSatelliteCatalogue(
-  dbInstance: ExpoSQLiteDatabase,
+  dbInstance: ExpoSQLiteDrizzleDB,
   satelliteCatalogue: SatelliteCatalogueInsert[],
   CHUNK_SIZE = BLOCK_SIZE
 ): Promise<void> {
@@ -206,7 +209,7 @@ export async function fetchSatelliteCatalogue(): Promise<SatelliteCatalogueInser
     return satellites.map((sat: any) => ({
       objectName: sat.OBJECT_NAME ?? "",           // required
       objectId: sat.OBJECT_ID ?? "",               // required
-      noradCatId: String(sat.NORAD_CAT_ID ?? ""),  // required, ensure string
+      noradCatId: sat.NORAD_CAT_ID,  // required, ensure string
       objectType: sat.OBJECT_TYPE ?? "",           // required
       opsStatusCode: sat.OPS_STATUS_CODE || null,  // optional → null if missing
       owner: sat.OWNER || null,                    // optional → null
@@ -231,7 +234,7 @@ export async function fetchSatelliteCatalogue(): Promise<SatelliteCatalogueInser
 
 
 
-export async function fetchAndStoreSatelliteCatalogue(db : ExpoSQLiteDatabase) {
+export async function fetchAndStoreSatelliteCatalogue(db : ExpoSQLiteDrizzleDB) {
   console.log("Starting Satellite Catalogue Update")
   const satelliteData = await fetchSatelliteCatalogue();
   await upsertSatelliteCatalogue(db, satelliteData, 1000);
@@ -239,50 +242,28 @@ export async function fetchAndStoreSatelliteCatalogue(db : ExpoSQLiteDatabase) {
 }
 
 
-export function getSatellitesByNoradIdsO(db: ExpoSQLiteDatabase, selected : number[]) {
-  return db.select()
-      .from(Satellites)
-      .where(inArray(Satellites.noradId, selected))
-      .all()
-}
+export async function storePasses(
+    db: ExpoSQLiteDrizzleDB,
+    noradId: number,
+    passes: SatellitePass[]
+) {
+  if (passes.length === 0) return;
 
-export function getSatellitesByNoradIdsFromCatalogue(db : ExpoSQLiteDatabase, selected: string[]) {
-  return db.select()
-      .from(SatelliteCatalogue)
-      .where(inArray(SatelliteCatalogue.noradCatId, selected))
-      .all()
-}
+  await db.transaction(async (tx) => {
+    for (const pass of passes) {
+      await tx
+          .insert(FavouriteSatellitePasses)
+          .values({
+            noradId,
+            aos: pass.aos,
+            los: pass.los,
+            maxElevation: pass.maxElevation,
+            maxElevationTime: pass.maxElevationTime,
+            duration: pass.duration,
+          })
+          .onConflictDoNothing();
+    }
+  });
 
-// New method to get satellites by NORAD IDs with their details
-export async function getSatellitesDetailsByNoradIds(
-  db: ExpoSQLiteDatabase,
-  noradIds: string[]
-): Promise<SatelliteCatalogueType[]> {
-  if (noradIds.length === 0) return [];
-
-  return db
-    .select()
-    .from(SatelliteCatalogue)
-    .where(inArray(SatelliteCatalogue.noradCatId, noradIds));
-}
-
-// Method to check which satellites exist in TLE database
-export async function checkSatellitesInTleDatabase(
-  db: ExpoSQLiteDatabase,
-  noradIds: string[]
-): Promise<{ found: string[], missing: string[] }> {
-  if (noradIds.length === 0) return { found: [], missing: [] };
-
-  // Convert string noradIds to numbers for Satellites table
-  const numericNoradIds = noradIds.map(id => parseInt(id)).filter(id => !isNaN(id));
-
-  const foundSatellites = await db
-    .select({ noradId: Satellites.noradId })
-    .from(Satellites)
-    .where(inArray(Satellites.noradId, numericNoradIds));
-
-  const foundIds = foundSatellites.map(sat => sat.noradId.toString());
-  const missingIds = noradIds.filter(id => !foundIds.includes(id));
-
-  return { found: foundIds, missing: missingIds };
+  console.log(`Stored ${passes.length} passes for satellite ${noradId}`);
 }

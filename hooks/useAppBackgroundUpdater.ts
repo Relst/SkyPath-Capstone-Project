@@ -1,0 +1,304 @@
+import { useEffect, useRef } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { desc, lt, eq } from "drizzle-orm";
+import { SatelliteCatalogue, Satellites, FavouriteSatellitePasses, FavouriteSatellites } from "@/DB/schema";
+import { fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses } from "@/DB/DatabaseMethods";
+import { getSettings } from "@/services/settingServices";
+import { computePassesInRange } from "@/services/passComputationService";
+import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
+
+
+// constants
+const ONE_HOUR = 60 * 60 * 1000;
+const FIFTEEN_MIN = 15 * 60 * 1000;
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+const PASS_LOOK_AHEAD_DAYS = 3;
+const PASS_CLEANUP_INTERVAL = 3 * 60 * 1000; // 3 min
+
+export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initalized : boolean) {
+  const db = useDrizzleDB();
+  type intervalType = ReturnType<typeof setInterval>;
+  const timers = useRef<{ catalogue?: intervalType; satellites?: intervalType; passes?: intervalType }>({});
+
+  // ──────────────────────────────────────────────
+  // Startup logic
+  // ──────────────────────────────────────────────
+  useEffect(() => {
+    if (!initalized) return;
+    let isActive = true;
+
+    async function initialize() {
+      console.log("Initializing background updater...");
+
+      await checkAndUpdateCatalogue();
+      await checkAndUpdateSatellites();
+      await refreshFavouritePasses();
+
+      // start intervals
+      timers.current.catalogue = setInterval(checkAndUpdateCatalogue, ONE_HOUR);
+      timers.current.satellites = setInterval(checkAndUpdateSatellites, FIFTEEN_MIN);
+      timers.current.passes = setInterval(refreshFavouritePasses, PASS_CLEANUP_INTERVAL);
+    }
+
+    initialize();
+
+    return () => {
+      isActive = false;
+      Object.values(timers.current).forEach(clearInterval);
+    };
+  }, [initalized]);
+
+  // ──────────────────────────────────────────────
+  // Catalogue
+  // ──────────────────────────────────────────────
+  async function checkAndUpdateCatalogue() {
+    try {
+      const lastUpdatedStr = await AsyncStorage.getItem("SatCat_LastUpdated");
+      const lastUpdated = lastUpdatedStr ? parseInt(lastUpdatedStr) : 0;
+      const now = Date.now();
+
+      const count = await db.$count(SatelliteCatalogue);
+      const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
+
+      if (!needsUpdate) {
+        console.log("Catalogue up-to-date.");
+        return;
+      }
+
+      console.log("Updating Satellite Catalogue...");
+      showModal(true);
+      await fetchAndStoreSatelliteCatalogue(db);
+      await AsyncStorage.setItem("SatCat_LastUpdated", now.toString());
+      console.log("Catalogue update complete.");
+    } catch (err) {
+      console.error("Catalogue update failed:", err);
+    } finally {
+      showModal(false);
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // Satellites
+  // ──────────────────────────────────────────────
+  async function checkAndUpdateSatellites() {
+    try {
+      const settings = await getSettings();
+      const now = Date.now();
+
+      const count = await db.$count(Satellites);
+      if (count === 0) {
+        console.log("No satellites, fetching...");
+        showModal(true);
+        await fetchAndStoreAllSatellites(db);
+        return;
+      }
+
+      const oldest = db
+        .select({ lastRequested: Satellites.lastRequested })
+        .from(Satellites)
+        .orderBy(desc(Satellites.lastRequested))
+        .limit(1)
+        .get();
+
+      const threshold = settings.TIME_TO_UPDATE * ONE_HOUR;
+      const needsUpdate = !oldest || now - parseInt(oldest.lastRequested) > threshold;
+
+      if (needsUpdate) {
+        console.log("Updating all satellites...");
+        showModal(true);
+        await fetchAndStoreAllSatellites(db);
+        console.log("Satellite update complete.");
+      } else {
+        console.log("Satellites up-to-date.");
+      }
+    } catch (err) {
+      console.error("Satellite update failed:", err);
+    } finally {
+      showModal(false);
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // Favourite Passes (cleanup + extend)
+  // ──────────────────────────────────────────────
+  async function refreshFavouritePasses() {
+    try {
+      const favourites = await db.select().from(FavouriteSatellites);
+      if (favourites.length === 0) return;
+
+      const now = new Date();
+
+      for (const { noradId } of favourites) {
+        // Cleanup old passes
+        const nowIso = new Date().toISOString();
+        await db.delete(FavouriteSatellitePasses).where(lt(FavouriteSatellitePasses.los, nowIso));
+
+        // Get current passes
+        const passes = await db
+          .select()
+          .from(FavouriteSatellitePasses)
+          .where(eq(FavouriteSatellitePasses.noradId, noradId))
+          .orderBy(FavouriteSatellitePasses.aos);
+
+        const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * ONE_HOUR * 24);
+
+        if (passes.length === 0) {
+          const newPasses = await computePassesInRange(db, noradId, now, endTime);
+          await storePasses(db, noradId, newPasses);
+          continue;
+        }
+
+        const lastPass = new Date(passes[passes.length - 1].los);
+        if (lastPass < endTime) {
+          const newPasses = await computePassesInRange(db, noradId, lastPass, endTime);
+          await storePasses(db, noradId, newPasses);
+        }
+      }
+
+      console.log("Favourite passes refreshed.");
+    } catch (err) {
+      console.error("Failed to refresh passes:", err);
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // Manual full recompute (for location change)
+  // ──────────────────────────────────────────────
+  async function recomputeAllPasses() {
+    console.log("Recomputing all passes due to location change...");
+    const favourites = await db.select().from(FavouriteSatellites);
+    const now = new Date();
+    const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * 24 * ONE_HOUR);
+
+    for (const { noradId } of favourites) {
+      const newPasses = await computePassesInRange(db, noradId, now, endTime);
+      await storePasses(db, noradId, newPasses);
+    }
+
+    console.log("All passes recomputed.");
+  }
+
+  return { recomputeAllPasses, checkAndUpdateCatalogue, checkAndUpdateSatellites};
+}
+
+export async function recomputeAllPasses(db : ExpoSQLiteDrizzleDB) {
+    console.log("Recomputing all passes due to location change...");
+    const favourites = await db.select().from(FavouriteSatellites);
+    const now = new Date();
+    const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * 24 * ONE_HOUR);
+
+    for (const { noradId } of favourites) {
+      const newPasses = await computePassesInRange(db, noradId, now, endTime);
+      await storePasses(db, noradId, newPasses);
+    }
+
+    console.log("All passes recomputed.");
+}
+
+
+export async function checkAndUpdateCatalogue(db : ExpoSQLiteDrizzleDB, showModal: (v: boolean) => void) {
+    try {
+      const lastUpdatedStr = await AsyncStorage.getItem("SatCat_LastUpdated");
+      const lastUpdated = lastUpdatedStr ? parseInt(lastUpdatedStr) : 0;
+      const now = Date.now();
+
+      const count = await db.$count(SatelliteCatalogue);
+      const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
+
+      if (!needsUpdate) {
+        console.log("Catalogue up-to-date.");
+        return;
+      }
+
+      console.log("Updating Satellite Catalogue...");
+      showModal(true);
+      await fetchAndStoreSatelliteCatalogue(db);
+      await AsyncStorage.setItem("SatCat_LastUpdated", now.toString());
+      console.log("Catalogue update complete.");
+    } catch (err) {
+      console.error("Catalogue update failed:", err);
+    } finally {
+      showModal(false);
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // Satellites
+  // ──────────────────────────────────────────────
+export async function checkAndUpdateSatellites(db : ExpoSQLiteDrizzleDB, showModal: (v: boolean) => void) {
+    try {
+      const settings = await getSettings();
+      const now = Date.now();
+
+      const count = await db.$count(Satellites);
+      if (count === 0) {
+        console.log("No satellites, fetching...");
+        showModal(true);
+        await fetchAndStoreAllSatellites(db);
+        return;
+      }
+
+      const oldest = db
+        .select({ lastRequested: Satellites.lastRequested })
+        .from(Satellites)
+        .orderBy(desc(Satellites.lastRequested))
+        .limit(1)
+        .get();
+
+      const threshold = settings.TIME_TO_UPDATE * ONE_HOUR;
+      const needsUpdate = !oldest || now - parseInt(oldest.lastRequested) > threshold;
+
+      if (needsUpdate) {
+        console.log("Updating all satellites...");
+        showModal(true);
+        await fetchAndStoreAllSatellites(db);
+        console.log("Satellite update complete.");
+      } else {
+        console.log("Satellites up-to-date.");
+      }
+    } catch (err) {
+      console.error("Satellite update failed:", err);
+    } finally {
+      showModal(false);
+  }
+}
+
+
+export async function refreshFavouritePasses(db : ExpoSQLiteDrizzleDB) {
+    try {
+      const favourites = await db.select().from(FavouriteSatellites);
+      if (favourites.length === 0) return;
+
+      const now = new Date();
+
+      for (const { noradId } of favourites) {
+        // Cleanup old passes
+        const nowIso = new Date(Date.now() - 30 * 60 * 1000).toISOString();// only remove passes that ended more than 30 min ago
+        await db.delete(FavouriteSatellitePasses).where(lt(FavouriteSatellitePasses.los, nowIso));
+        // Get current passes
+        const passes = await db
+          .select()
+          .from(FavouriteSatellitePasses)
+          .where(eq(FavouriteSatellitePasses.noradId, noradId))
+          .orderBy(FavouriteSatellitePasses.aos);
+
+        const endTime = new Date(now.getTime() + PASS_LOOK_AHEAD_DAYS * ONE_HOUR * 24);
+
+        if (passes.length === 0) {
+          const newPasses = await computePassesInRange(db, noradId, now, endTime);
+          await storePasses(db, noradId, newPasses);
+          continue;
+        }
+
+        const lastPass = new Date(passes[passes.length - 1].los);
+        if (lastPass < endTime) {
+          const newPasses = await computePassesInRange(db, noradId, lastPass, endTime);
+          await storePasses(db, noradId, newPasses);
+        }
+      }
+
+      console.log("Favourite passes refreshed.");
+    } catch (err) {
+      console.error("Failed to refresh passes:", err);
+    }
+}
