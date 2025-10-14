@@ -138,8 +138,10 @@ export default function SatelliteDetails() {
 
   return (
     <ScrollView style={{ flex: 1, padding: 0, backgroundColor: '#1B263B' }}>
-      {/* Top header containing back + options in a distinct background */}
-      <View
+      {/* Top header containing back + options wrapped in a single clickable area */}
+      <Pressable
+        onPress={() => setMenuVisible(true)} // parent button action (child buttons still handle their own presses)
+        android_ripple={{ color: 'rgba(255,255,255,0.04)' }}
         style={{
           position: 'absolute',
           top: 0,
@@ -149,13 +151,11 @@ export default function SatelliteDetails() {
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
-
-          // distinct section background (different from ScrollView bg)
           backgroundColor: '#232d44',
-          borderRadius: 0, // flush with screen edges
-          paddingTop: 36,
+          borderRadius: 0,
+          paddingTop: 46,
           paddingBottom: 6,
-          paddingHorizontal: 16, // keep inner spacing for contents
+          paddingHorizontal: 16,
           shadowColor: '#000',
           shadowOpacity: 0.25,
           shadowRadius: 10,
@@ -171,6 +171,8 @@ export default function SatelliteDetails() {
             paddingVertical: 6,
             paddingHorizontal: 12,
             borderRadius: 8,
+            borderWidth: 1,
+            borderColor: '#bfc8e6',
           }}
         >
           <Text style={{ color: '#bfc8e6', fontWeight: '600', fontSize: 16 }}>← Back</Text>
@@ -184,11 +186,13 @@ export default function SatelliteDetails() {
             paddingVertical: 6,
             paddingHorizontal: 12,
             borderRadius: 8,
+            borderWidth: 1,
+            borderColor: '#bfc8e6',
           }}
         >
           <MaterialIcons name="more-vert" size={22} color="#bfc8e6" />
         </TouchableOpacity>
-      </View>
+      </Pressable>
 
       {/* Pop-out Section Modal (sibling of header so taps outside will register correctly) */}
       <Modal
