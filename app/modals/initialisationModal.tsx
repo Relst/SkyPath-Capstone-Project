@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
+import { ModalButton } from "@/components/ModalButton";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Modal,
-  View,
-  Text,
-  TextInput,
   ScrollView,
   StyleSheet,
-  ActivityIndicator,
-  TouchableWithoutFeedback
+  Text,
+  TextInput,
+  TouchableWithoutFeedback,
+  View
 } from "react-native";
-import { ModalButton } from "@/components/ModalButton";
 
 type QueryModalProps = {
   visible: boolean;

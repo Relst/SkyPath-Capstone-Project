@@ -1,22 +1,20 @@
-import { Ionicons } from "@expo/vector-icons";
-import {useFocusEffect, useRouter} from "expo-router";
-import React, {useCallback, useEffect, useState} from "react";
-import {
-    ActivityIndicator,
-    FlatList,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from "react-native";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {
-    getAllFavouriteSatelliteIds,
-    getAllFavouriteSatellites,
-    toggleFavouriteSatellite
-} from "@/services/favouriteSatellites";
-import {SatelliteCatalogueType} from "@/DB/schema";
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import FavouriteButton from "@/components/FavouriteButton";
+import {
+  getAllFavouriteSatelliteIds,
+  getAllFavouriteSatellites,
+  toggleFavouriteSatellite
+} from "@/services/favouriteSatellites";
+import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from "react-native";
 
 interface favouriteSatellite {
   noradId: number;

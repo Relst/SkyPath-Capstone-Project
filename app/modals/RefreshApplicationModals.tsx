@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Modal, View, Text, StyleSheet, Animated, ActivityIndicator } from "react-native";
+import { ActivityIndicator, Animated, Modal, StyleSheet, Text, View } from "react-native";
 
 interface RefreshApplicationModalProps {
   visible: boolean;

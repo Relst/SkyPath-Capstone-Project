@@ -1,21 +1,16 @@
-import { useDrizzleDB } from "@/DB/Drizzle-Provider";
-import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
+import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
-import { Ionicons } from "@expo/vector-icons";
+import { checkAndUpdateCatalogue, checkAndUpdateSatellites } from "@/hooks/useAppBackgroundUpdater";
 import { sql } from "drizzle-orm";
-import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
-import { useRouter } from "expo-router";
-import { SQLiteDatabase } from "expo-sqlite";
-import React, { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {checkAndUpdateCatalogue, checkAndUpdateSatellites} from "@/hooks/useAppBackgroundUpdater";
-import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
-import React, {useState} from "react";
+import React, { useState } from "react";
+import React from "react-native";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";

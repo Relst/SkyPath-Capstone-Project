@@ -2,22 +2,13 @@ import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { HapticTab } from "@/components/HapticTab";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 import { Colors } from "@/constants/Colors";
-import { fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue } from "@/DB/DatabaseMethods";
 import { useDrizzleDB, useDrizzleWithMigrations } from "@/DB/Drizzle-Provider";
-import { SatelliteCatalogue, Satellites } from "@/DB/schema";
+import { useAppBackgroundUpdater } from "@/hooks/useAppBackgroundUpdater";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { RunStartupLogic } from "@/services/initService";
-import { getSettings } from "@/services/settingServices";
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { desc } from "drizzle-orm";
 import { Tabs, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
-import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue} from "@/DB/DatabaseMethods";
-import {getSettings} from "@/services/settingServices";
-import {desc} from "drizzle-orm";
-import {useAppBackgroundUpdater} from "@/hooks/useAppBackgroundUpdater";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme(); // light/dark mode

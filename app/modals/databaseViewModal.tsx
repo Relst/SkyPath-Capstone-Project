@@ -1,6 +1,6 @@
 // components/SatelliteDetailModal.tsx
-import { Modal, View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Satellite } from "@/types/satellite";
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface Props {
   visible: boolean;
