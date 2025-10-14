@@ -37,7 +37,7 @@ export default function ApplicationSettings() {
     const result = await db.all(
         sql`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;`
     );
-    const tableNames = result.map(row => row.name).join(", ");
+    const tableNames = result.map(row => (row as { name: string }).name).join(", ");
     alert(
       `Application Reset and Migrations Complete!\n\n` +
       `Tables in Database:\n` +
