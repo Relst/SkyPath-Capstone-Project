@@ -445,7 +445,7 @@ export async function computeSatellitePassesForSatellite(db : ExpoSQLiteDrizzleD
 
   let lat = location.LATITUDE;
   let long = location.LONGITUDE;
-  let alt = location.ALTITUDE;
+  let alt = location.ALTITUDE / 1000; // convert m to km
 
   console.log("Location is :" , location);
   return computeSatellitePasses(satellite.tle1, satellite.tle2, minElevation, daysLookAhead, lat, long, alt, onProgress, signal);
@@ -478,7 +478,7 @@ export async function getPathAzmElev(
 
   const observerLat = location.LATITUDE;
   const observerLon = location.LONGITUDE;
-  const observerHeightKm = location.ALTITUDE;
+  const observerHeightKm = location.ALTITUDE / 1000; // convert m to km
 
   const satrec = satellite.twoline2satrec(tle1, tle2);
   //console.log("Created satrec:", satrec);
