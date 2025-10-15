@@ -28,7 +28,7 @@ export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"
   LOCATION: {                                          // latitude, longitude, altitude can be any number
     LONGITUDE: { min: -180, max: 180 },
     LATITUDE: { min: -90, max: 90 },
-    ALTITUDE: { min: -430, max: 100000 }
+    ALTITUDE: { min: -430, max: 5000000 } // -430 m to 5000 km
   },
   LOCATION_MODE: LOCATION_MODES, // available location modes
   MOBILE_DATA: MOBILE_DATA,
