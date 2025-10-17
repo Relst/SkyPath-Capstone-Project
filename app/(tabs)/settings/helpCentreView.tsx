@@ -10,7 +10,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 
 const discoverItems = [
@@ -18,20 +18,26 @@ const discoverItems = [
     name: "info1",
     text: "Homepage",
     info:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+      "The homepage is the main screen of the app. It shows the next passes of the satellites you have favourited, so you can quickly see which ones will appear soon.\n\n" +
+      "You will also find a favourites section, which lists all the satellites you have chosen to follow. This helps you check them easily without searching again.\n\n" +
+      "Another part of the homepage is the saved passes section. These are passes you have decided to keep for later, so you can look back at them whenever you want. The homepage brings everything together to help you keep track of your satellites in one place.\n\n",
     image: require("../../../assets/images/homepage-modal-bg.png"),
   },
   {
     name: "info2",
     text: "Catalogue",
     info:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+      "The catalogue is where you can browse and search for satellites. You can look up satellites by name or use filters to narrow your search and find specific ones faster.\n\n" +
+      "When you find a satellite you are interested in, you can add it to your favourites. Once you do, it will appear on your homepage so you can easily follow its passes.\n\n" +
+      "The catalogue is the best place to discover new satellites and build your own list of favourites to watch.\n\n",
   },
   {
     name: "info3",
     text: "Favourites",
     info:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+      "The favourites page shows all the satellites you have marked as favourites. It works like a watchlist, helping you focus on the satellites that matter most to you.\n\n" +
+      "Here, you can view, remove, or manage your favourite satellites whenever you want. This makes it easy to update your list and keep it organised.\n\n" +
+      "The favourites section gives you quick access to the satellites you care about and helps you keep track of them in one simple view."
   },
 ];
 
@@ -154,14 +160,16 @@ export default function HelpCentreView() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
+            {/*X Button*/}
+            <TouchableOpacity
+              style={styles.modalCloseButton}
+              onPress={()=> setModalVisible(false)}
+              hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+              >
+                <Ionicons name="close" size={26} color="#f0efec" />
+              </TouchableOpacity>
             <Text style={styles.modalTitle}>{modalInfo.title}</Text>
             <Text style={styles.modalBody}>{modalInfo.body}</Text>
-            <TouchableOpacity
-              style={styles.modalButton}
-              onPress={() => setModalVisible(false)}
-            >
-              <Text style={styles.modalButtonText}>Exit</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -273,37 +281,34 @@ const styles = StyleSheet.create({
     padding: 24,
     backgroundColor: '#232C48',
     borderRadius: 18,
-    alignItems: 'center',
+    alignItems: 'flex-start',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
+    position: 'relative',
+  },
+  modalCloseButton: {
+    position: 'absolute',
+    top: 24,
+    right: 24,
+    zIndex: 10,
   },
   modalTitle: {
     color: '#f0efec',
     fontWeight: 'bold',
-    fontSize: 20,
+    fontSize: 26,
     marginBottom: 12,
-    textAlign: 'center',
+    textAlign: 'left',
+    paddingRight: 40,
   },
   modalBody: {
     color: '#fff',
     fontSize: 16,
     marginBottom: 16,
-    textAlign: 'center',
-  },
-  modalButton: {
-    backgroundColor: '#3D4259',
-    paddingVertical: 8,
-    paddingHorizontal: 24,
-    borderRadius: 12,
     marginTop: 10,
-  },
-  modalButtonText: {
-    color: '#f0efec',
-    fontWeight: 'bold',
-    fontSize: 16,
+    textAlign: 'left',
   },
   contactSection: {
     paddingHorizontal: 10,
