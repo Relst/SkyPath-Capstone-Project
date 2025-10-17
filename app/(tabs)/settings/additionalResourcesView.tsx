@@ -1,4 +1,18 @@
-import React, { Image, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import React, { Image, Linking, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+const ABOUT_TAIAHO_URL= "https://taiaho.nz/#";
+const Dashboard_URL= "https://dashboard.taiaho.nz/";
+const HOW_WE_OPERATE_URL= "https://taiaho.nz/news/how-we-operate/";
+
+//Defining the handler
+  const handleContactPress = () => {
+    Linking.openURL(ABOUT_TAIAHO_URL);
+  };
+
+const handleLinkPress = (url: string) => {
+  Linking.openURL(url);
+};
 
 export default function AdditionalResources() {
   return (
@@ -22,6 +36,21 @@ export default function AdditionalResources() {
         </View>
       </View>
       <View style={styles.divider} />
+
+      <View style={styles.contactSection}>
+        <TouchableOpacity style = {styles.contactRow} activeOpacity={0.7} onPress={() => handleLinkPress(ABOUT_TAIAHO_URL)}>
+          <Text style = {styles.conceptText}>About Taiaho Observatory</Text>
+          <Ionicons name="arrow-redo-outline" size={18} color="#fff" style={styles.contactIcon} />
+        </TouchableOpacity>
+        <TouchableOpacity style = {styles.contactRow} activeOpacity={0.7} onPress={() => handleLinkPress(Dashboard_URL)}>
+          <Text style = {styles.conceptText}>Dashboard</Text>
+          <Ionicons name="arrow-redo-outline" size={18} color="#fff" style={styles.contactIcon} />
+        </TouchableOpacity>
+        <TouchableOpacity style = {styles.contactRow} activeOpacity={0.7} onPress={() => handleLinkPress(HOW_WE_OPERATE_URL)}>
+          <Text style = {styles.conceptText}>How we operate</Text>
+          <Ionicons name="arrow-redo-outline" size={18} color="#fff" style={styles.contactIcon} />
+        </TouchableOpacity>
+      </View>
 
       {/* Spacer to push logo to bottom */}
       <View style={{ flex: 1 }} />
@@ -101,5 +130,26 @@ const styles = StyleSheet.create({
     color: "#FFF",
     fontSize: 12,
     marginTop: 2,
+  },
+  contactSection: {
+    paddingHorizontal: 10,
+  },
+  contactRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 0,
+    paddingVertical: 5,
+    marginTop: 0,
+    marginBottom: 0,
+    justifyContent: "space-between",
+  },
+  contactText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "500",
+    letterSpacing: 0.2,
+  },
+  contactIcon: {
+    marginLeft: 8,
   },
 });
