@@ -1,11 +1,11 @@
-import { SafeAreaView, View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { useState, useCallback } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
-import { DatabaseChangeNotifier, getAllSatellites, updateSatellites } from "@/services/dbService";
-import SearchBar from "@/components/SearchBar";
-import SatelliteTable from "@/components/SatelliteQueryTable";
 import BulkActionModal from "@/app/modals/queryModal";
+import SatelliteTable from "@/components/SatelliteQueryTable";
+import SearchBar from "@/components/SearchBar";
+import { DatabaseChangeNotifier, getAllSatellites, updateSatellites } from "@/services/dbService";
 import { Satellite } from "@/types/satellite";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import React, { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function QuerySatellites() {
   const router = useRouter();

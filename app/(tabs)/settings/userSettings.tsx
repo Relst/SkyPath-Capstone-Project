@@ -1,3 +1,5 @@
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { getSettings, setSettings } from "@/services/settingServices";
 import { DEFAULT_USER_SETTINGS, SETTINGS_OPTIONS, USER_SETTINGS } from "@/types/Settings";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -6,8 +8,6 @@ import { useFocusEffect } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
-import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 
 type IntegerInputProps = {
   value: number | '';

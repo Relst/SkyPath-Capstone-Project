@@ -1,8 +1,7 @@
-import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
+import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Satellites } from "@/DB/schema";
-import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { useRouter } from "expo-router";
-import { Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";

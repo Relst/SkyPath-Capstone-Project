@@ -1,4 +1,4 @@
-import { Image, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import React, { Image, SafeAreaView, StyleSheet, Text, View } from "react-native";
 
 export default function AdditionalResources() {
   return (

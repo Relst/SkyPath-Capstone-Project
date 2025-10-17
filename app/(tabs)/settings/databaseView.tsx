@@ -1,13 +1,12 @@
-import { SafeAreaView, TouchableOpacity, Text, StyleSheet } from "react-native";
-import { useState, useCallback } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
-import { DatabaseChangeNotifier, getAllSatellites } from "@/services/dbService";
-import { Satellite } from "@/types/satellite";
-import SearchBar from "@/components/SearchBar";
-import SatelliteViewTable from "@/components/SatelliteViewTable";
 import SatelliteDetailModal from "@/app/modals/databaseViewModal";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {Satellites, SatelliteType} from "@/DB/schema";
+import SatelliteViewTable from "@/components/SatelliteViewTable";
+import SearchBar from "@/components/SearchBar";
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { Satellites, SatelliteType } from "@/DB/schema";
+import { DatabaseChangeNotifier } from "@/services/dbService";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import React, { SafeAreaView, StyleSheet, Text, TouchableOpacity } from "react-native";
 
 export default function ViewSatellites() {
   const router = useRouter();
