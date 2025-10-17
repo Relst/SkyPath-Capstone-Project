@@ -3,13 +3,14 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ImageBackground,
+  Linking,
   Modal,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 
 const discoverItems = [
@@ -42,14 +43,27 @@ const faqs = [
   {
     q: "Where do we get our satellite data from?",
     a: "Satellite data is sourced from publicly available space-tracking databases and APIs, updated regularly."
+  },
+  {
+    q: "How do you calculate the trajectory of the satellite?",
+    a: "Placeholder text - to be updated with actual information."
   }
+
 ];
+
+//Website URL placeholder
+const CONTACT_URL= "https://www.taiaho.nz/contact/";
 
 export default function HelpCentreView() {
   const router = useRouter();
   const [modalVisible, setModalVisible] = useState(false);
   const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  //Defining the handler
+  const handleContactPress = () => {
+    Linking.openURL(CONTACT_URL);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -120,6 +134,15 @@ export default function HelpCentreView() {
             </View>
           ))}
         </View>
+      </View>
+
+      {/*Contact Us*/}
+       <View style={styles.contactSection}>
+        <View style={styles.divider} />
+        <TouchableOpacity style={styles.contactRow} activeOpacity={0.7} onPress={handleContactPress}>
+          <Text style={styles.contactText}>Contact us</Text>
+          <Ionicons name="arrow-redo-outline" size={18} color="#fff" style={styles.contactIcon} />
+        </TouchableOpacity>
       </View>
 
       {/* Modal for Getting Started Info */}
@@ -223,9 +246,7 @@ const styles = StyleSheet.create({
   faqRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 15,
-    borderBottomColor: "rgba(191,200,230,0.1)",
-    borderBottomWidth: 1,
+    paddingVertical: 10,
   },
   faqQ: {
     color: "#fff",
@@ -248,7 +269,7 @@ const styles = StyleSheet.create({
   },
   modalBox: {
     width: '100%',
-    height: '84%',
+    height: '85%',
     padding: 24,
     backgroundColor: '#232C48',
     borderRadius: 18,
@@ -283,5 +304,26 @@ const styles = StyleSheet.create({
     color: '#f0efec',
     fontWeight: 'bold',
     fontSize: 16,
+  },
+  contactSection: {
+    paddingHorizontal: 10,
+  },
+  contactRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 0,
+    paddingVertical: 14,
+    marginTop: 0,
+    marginBottom: 0,
+    justifyContent: "space-between",
+  },
+  contactText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "500",
+    letterSpacing: 0.2,
+  },
+  contactIcon: {
+    marginLeft: 8,
   },
 });
