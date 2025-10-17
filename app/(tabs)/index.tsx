@@ -1,32 +1,39 @@
-import { useDrizzleDB } from "@/DB/Drizzle-Provider";
-import { useRefreshQuota } from "@/services/ApiQuery";
+import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
 import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
-import { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
+import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const discoverItems = [
-  {
-    name: "info1",
-    text: "Homepage",
-    info:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    image: require("../../assets/images/homepage-modal-bg.png"),
-  },
-  {
-    name: "info2",
-    text: "Catalogue",
-    info:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  },
-  {
-    name: "info3",
-    text: "Favourites",
-    info:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  },
-];
+
+async function getBaseSatellites(db : ExpoSQLiteDrizzleDB){
+  console.log("reran")
+  return await getAllFavouriteSatellites(db);
+}
+
+async function getSavedPasses(db: any) {
+  return db.select({
+      id: FavouriteSatellitePasses.noradId,
+      satelliteName: Satellites.name,
+      passTime: FavouriteSatellitePasses.aos,
+      passEndTime: FavouriteSatellitePasses.los,
+      maxElevation: FavouriteSatellitePasses.maxElevation,
+  })
+  .from(FavouriteSatellitePasses)
+  .innerJoin(Satellites, eq(FavouriteSatellitePasses.noradId, Satellites.noradId))
+  .orderBy(asc(FavouriteSatellitePasses.aos))
+  .all() ?? [];
+}
+
+
+function getTimeTillNextHour() {
+  const now = new Date();
+  const nextHour = new Date(now);
+  nextHour.setMinutes(0, 0, 0); // reset to start of current hour
+  nextHour.setHours(nextHour.getHours() + 1); // go to next hour
+  return toString(nextHour.getTime() - now.getTime()); // milliseconds left
+}
 
 const passData = [
   {
@@ -41,56 +48,30 @@ const passData = [
   }
 ]
 
-async function getBaseSatellites(db : ExpoSQLiteDatabase){
-  console.log("reran")
-  return await getAllFavouriteSatellites(db);
-}
-
-
-
-function getTimeTillNextHour() {
-  const now = new Date();
-  const nextHour = new Date(now);
-  nextHour.setMinutes(0, 0, 0); // reset to start of current hour
-  nextHour.setHours(nextHour.getHours() + 1); // go to next hour
-  return toString(nextHour.getTime() - now.getTime()); // milliseconds left
-}
-
 const toString = (date: number) => {
   const currentTime = new Date(date);
   return { minutes: currentTime.getMinutes(), seconds: currentTime.getSeconds() };
 };
 
+interface SavedPassType {
+  id: number;
+  satelliteName: string;
+  passTime: string; // ISO string AOS
+  passEndTime: string; // ISO string LOS
+  maxElevation: number;
+}
+
 export default function HomeScreen() {
   const router = useRouter();
-  const { singularRemaining, bulkRemaining, isLoading } = useRefreshQuota();
-  const [time, setTime] = useState(getTimeTillNextHour());
   const [satellites, setSatellites] = useState<{ name: string; noradId: number; }[]>([])
   
+  // Discover info
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
 
   // Sample saved passes (replace with real data when available)
-  const [savedPasses, setSavedPasses] = useState(
-    [
-      {
-        id: "1",
-        satelliteName: "ISS (ZARYA)",
-        passTime: new Date(Date.now() + 1000 * 60 * 15).toISOString(), // 15m from now
-        maxElevation: 42,
-      },
-      {
-        id: "2",
-        satelliteName: "Hubble",
-        passTime: new Date(Date.now() + 1000 * 60 * 60 * 2 + 1000 * 60 * 5).toISOString(), // 2h5m
-        maxElevation: 18,
-      },
-      {
-        id: "3",
-        satelliteName: "Starlink-1070",
-        passTime: new Date(Date.now() + 1000 * 60 * 60 * 24 + 1000 * 60 * 30).toISOString(), // 1d30m
-        maxElevation: 60,
-      },
-    ]
-  );
+  const [savedPasses, setSavedPasses] = useState<SavedPassType[]>([]);
+
 
   // Helper formatters for the saved passes list
   const formatPassTime = (iso: string) => {
@@ -101,16 +82,42 @@ export default function HomeScreen() {
     }
   };
 
-  const formatTimeUntil = (iso: string) => {
-    const diff = new Date(iso).getTime() - Date.now();
-    if (diff <= 0) return "Passed";
-    const mins = Math.floor(diff / (1000 * 60)) % 60;
-    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days > 0) return `${days}d ${hrs}h`;
-    if (hrs > 0) return `${hrs}h ${mins}m`;
-    return `${mins}m`;
+  const formatTimeUntil = (aosIso: string, losIso: string) => {
+    const now = Date.now();
+    const aos = new Date(aosIso).getTime();
+    const los = new Date(losIso).getTime();
+
+    if (now < aos) {
+      // Pass hasn't started yet
+      let diff = aos - now;
+      const mins = Math.floor(diff / (1000 * 60)) % 60;
+      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      if (days > 0) return `Passing in ${days}d ${hrs}h`;
+      if (hrs > 0) return `Passing in ${hrs}h ${mins}m`;
+      return `Passing in ${mins}m`;
+    } else if (now > los) {
+      // Pass has ended
+      let diff = now - los;
+      const mins = Math.floor(diff / (1000 * 60)) % 60;
+      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      if (days > 0) return `Passed ${days}d ${hrs}h ago`;
+      if (hrs > 0) return `Passed ${hrs}h ${mins}m ago`;
+      return `Passed ${mins}m ago`;
+    } else {
+      // Currently passing
+      let diff = los - now;
+      const mins = Math.floor(diff / (1000 * 60)) % 60;
+      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      if (days > 0) return `Passing now ${days}d ${hrs}h left`;
+      if (hrs > 0) return `Passing now ${hrs}h ${mins}m left`;
+      return `Passing now ${mins}m left`;
+    }
   };
+
+
 
   const navigateToDetails = useCallback(
     (sat: typeof satellites[0]) => {
@@ -122,26 +129,33 @@ export default function HomeScreen() {
   );
 
   const db = useDrizzleDB();
+  useFocusEffect(useCallback(() => {
+    const fetchSatellites = async () => {
+      const sats = await getBaseSatellites(db);
+      setSatellites(sats);
+      console.log("RAN");
+    }
 
+    const fetchPasses = async () => {
+      console.log("Fetching Passes")
+      const passes = await getSavedPasses(db);
+      setSavedPasses(passes);
+    }
 
+    fetchSatellites();
+    fetchPasses();
+    const interval = setInterval(fetchPasses, 30 * 1000)
 
-    useFocusEffect(
-      useCallback(() => {
-        const fetchSatellites = async () => {
-          const sats = await getBaseSatellites(db);
-          setSatellites(sats);
-          console.log("RAN");
-        };
+    // optional cleanup
+    return () => {
+      clearInterval(interval);
+      console.log("HomeScreen lost focus")
 
-        fetchSatellites();
-        // optional cleanup
-        return () => {
-          console.log("HomeScreen lost focus");
-        };
-      }, [])
-    );
+    };
+    }, [])
+  );
 
-     //Sattelite Pass Cards Section
+  //Sattelite Pass Cards Section
     const SatellitePassCards = () => (
     <View style={styles.passCardsContainer}>
       {passData.map((sat) => (
@@ -162,7 +176,6 @@ export default function HomeScreen() {
       ))}
     </View>
   );
-
 
   return (
     <View style={styles.container}>
@@ -222,11 +235,19 @@ export default function HomeScreen() {
           {satellites.map((sat, idx) => (
           <TouchableOpacity
             key={idx}
-            style={styles.satelliteBox}
+            style={styles.savedPassBox}
             onPress={() => navigateToDetails(sat)}
           >
-            <View style={styles.satelliteIcon} />
-            <Text style={styles.satelliteName}>{sat.name}</Text>
+            <View style={styles.savedPassIcon}>
+              <Text style={styles.savedPassIconText}>{sat.name.charAt(0)}</Text>
+            </View>
+
+            <Text style={styles.savedPassTitle}>{sat.name}</Text>
+
+            <View style={styles.savedPassMetaRow}>
+              <Text style={styles.savedPassTime}>Norad ID: {sat.noradId}</Text>
+            </View>
+            <Text style={styles.savedPassSubtitle}>Tap for details</Text>
           </TouchableOpacity>
         ))}
         </ScrollView>
@@ -237,7 +258,7 @@ export default function HomeScreen() {
 
       <View style={styles.watchlistContainer}>
         <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>Saved Passes</Text>
+          <Text style={styles.sectionTitle}>Upcoming Passes</Text>
           <TouchableOpacity onPress={() => router.push("/SavedPasses")}>
             <Text style={styles.seeAll}>See All</Text>
           </TouchableOpacity>
@@ -248,10 +269,10 @@ export default function HomeScreen() {
           contentContainerStyle={styles.satelliteRowContent}>
           {savedPasses.map((pass) => (
             <TouchableOpacity
-              key={pass.id}
+              key={pass.id + "-" + pass.passTime}
               style={styles.savedPassBox}
               onPress={() => {
-                /* placeholder: navigate to pass details or open tracker */
+                navigateToDetails({ name: pass.satelliteName, noradId: pass.id});
               }}
             >
               <View style={styles.savedPassIcon}>
@@ -261,18 +282,20 @@ export default function HomeScreen() {
               <Text style={styles.savedPassTitle}>{pass.satelliteName}</Text>
 
               <View style={styles.savedPassMetaRow}>
-                <Text style={styles.savedPassTime}>{formatPassTime(pass.passTime)}</Text>
-                <Text style={styles.savedPassCountdown}>{formatTimeUntil(pass.passTime)}</Text>
+                <Text style={styles.savedPassTime}>AOS {formatPassTime(pass.passTime)}</Text>
+                <Text style={styles.savedPassTime}>LOS {formatPassTime(pass.passEndTime)}</Text>
+                <Text style={styles.savedPassCountdown}>{formatTimeUntil(pass.passTime, pass.passEndTime)}</Text>
               </View>
 
-              <Text style={styles.savedPassSubtitle}>Max elev {pass.maxElevation}°</Text>
+              <Text style={styles.savedPassSubtitle}>Max elev {pass.maxElevation.toFixed(2)}°</Text>
             </TouchableOpacity>
           ))}
+          </ScrollView>
+        </View>
+        <SatellitePassCards />
         </ScrollView>
       </View>
-      <SatellitePassCards />
-      </ScrollView>
-    </View>
+        
   );
 }
 
@@ -391,6 +414,65 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     borderRadius: 18,
   },
+
+  discoverBox: {
+    width: 150,
+    height: 85,
+    borderRadius: 24,
+    backgroundColor: "#8791a8ff",
+    marginRight: 16,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  discoverText: {
+    color: "#f0efec",
+    fontSize: 14,
+    textAlign: "center",
+  },
+
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  modalBox: {
+    width: '100%',
+    height: '85%',
+    padding: 24,
+    backgroundColor: '#232C48',
+    borderRadius: 18,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalTitle: {
+    color: '#f0efec',
+    fontWeight: 'bold',
+    fontSize: 20,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  modalBody: {
+    color: '#fff',
+    fontSize: 16,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  modalButton: {
+    backgroundColor: '#3D4259',
+    paddingVertical: 8,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+  },
+  modalButtonText: {
+    color: '#f0efec',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
   savedPassBox: {
     width: 170,
     height: 150, // increased from 115 to give more vertical space
@@ -420,9 +502,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   savedPassMetaRow: {
-    flexDirection: "row",
+    flexDirection: "column",
     justifyContent: "space-between",
-    alignItems: "center",
   },
   savedPassTime: {
     color: "#bfc8e6",
@@ -438,7 +519,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 10, // slightly increased spacing from meta row
   },
-   passCardsContainer: {
+  passCardsContainer: {
     backgroundColor: "#18213B",
     paddingTop: 16,
     paddingBottom: 0,
