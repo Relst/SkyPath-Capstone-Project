@@ -1,14 +1,10 @@
-import {NUMBER_OF_SINGULAR_SATELLITE_REFRESHES} from "@/app/_layout"; // Adjust path if needed
-import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {useRefreshQuota} from "@/services/ApiQuery";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
-import {useFocusEffect, useRouter} from "expo-router";
-import {useCallback, useEffect, useState} from "react";
-import {Image, ImageBackground, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {getAllFavouriteSatellites} from "@/services/favouriteSatellites";
-import {FavouriteSatellitePasses, Satellites} from "@/DB/schema";
-import {asc, eq} from "drizzle-orm";
+import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
+import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
+import { asc, eq } from "drizzle-orm";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Image, ImageBackground, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const discoverItems = [
   {
@@ -222,11 +218,19 @@ export default function HomeScreen() {
           {satellites.map((sat, idx) => (
           <TouchableOpacity
             key={idx}
-            style={styles.satelliteBox}
+            style={styles.savedPassBox}
             onPress={() => navigateToDetails(sat)}
           >
-            <View style={styles.satelliteIcon} />
-            <Text style={styles.satelliteName}>{sat.name}</Text>
+            <View style={styles.savedPassIcon}>
+              <Text style={styles.savedPassIconText}>{sat.name.charAt(0)}</Text>
+            </View>
+
+            <Text style={styles.savedPassTitle}>{sat.name}</Text>
+
+            <View style={styles.savedPassMetaRow}>
+              <Text style={styles.savedPassTime}>Norad ID: {sat.noradId}</Text>
+            </View>
+            <Text style={styles.savedPassSubtitle}>Tap for details</Text>
           </TouchableOpacity>
         ))}
         </ScrollView>
