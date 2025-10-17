@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import React from "react";
 
 export default function SettingsLayout() {
   return (
@@ -15,7 +16,6 @@ export default function SettingsLayout() {
         options={{
           title: "User Settings",
           presentation: "card",
-          tabBarStyle: { display: "none" },
           headerStyle: { backgroundColor: 'transparent' },
           headerTransparent: true,
 
@@ -25,7 +25,6 @@ export default function SettingsLayout() {
         name="databaseSettings"
         options={{
           title: "Database Settings",
-          tabBarStyle: { display: "none" },
           headerStyle: { backgroundColor: 'transparent' },
           headerTransparent: true,
         }}
@@ -34,7 +33,6 @@ export default function SettingsLayout() {
         name="additionalResourcesView"
         options={{
           title: "Additional Resources",
-          tabBarStyle: { display: "none" },
           headerStyle: { backgroundColor: 'transparent'},
           headerTransparent: true,
         }}
@@ -43,7 +41,6 @@ export default function SettingsLayout() {
         name="helpCentreView"
         options={{
           title: "Help Centre",
-          tabBarStyle: { display: "none" },
           headerStyle: { backgroundColor: 'transparent'},
           headerTransparent: true,
         }}
