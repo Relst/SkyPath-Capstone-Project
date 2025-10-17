@@ -1,15 +1,15 @@
-import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
+import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
+import { checkAndUpdateCatalogue, checkAndUpdateSatellites } from "@/hooks/useAppBackgroundUpdater";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
-import {checkAndUpdateCatalogue, checkAndUpdateSatellites} from "@/hooks/useAppBackgroundUpdater";
-import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
-import React, {useState} from "react";
+import React, { useState } from "react";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
@@ -136,7 +136,7 @@ export default function ApplicationSettings() {
           <TouchableOpacity
             style={[styles.menuItem, { marginBottom: 32 }]}
             activeOpacity={0.7}
-            onPress={() => router.push("/settings/helpCenter")}
+            onPress={() => router.push("/settings/helpCentreView")}
           >
             <Ionicons name="help-circle-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
