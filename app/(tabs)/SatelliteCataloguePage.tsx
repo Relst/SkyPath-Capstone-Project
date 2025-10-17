@@ -3,6 +3,11 @@ import FavouriteButton from '@/components/FavouriteButton';
 import { lazyLoadFromDatabase } from "@/DB/DatabaseQuery";
 import { useDrizzleDB } from '@/DB/Drizzle-Provider';
 import { SatelliteCatalogue } from '@/DB/schema';
+import { refreshFavouritePasses } from "@/hooks/useAppBackgroundUpdater";
+import {
+  getAllFavouriteSatelliteIds,
+  toggleFavouriteSatellite
+} from "@/services/favouriteSatellites";
 import { Ionicons } from "@expo/vector-icons";
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -19,12 +24,6 @@ import {
   TouchableOpacity, TouchableWithoutFeedback,
   View
 } from 'react-native';
-import {
-  getAllFavouriteSatelliteIds,
-  isSatelliteInFavourites,
-  toggleFavouriteSatellite
-} from "@/services/favouriteSatellites";
-import {recomputeAllPasses, refreshFavouritePasses} from "@/hooks/useAppBackgroundUpdater";
 // import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 
 interface CatalogueSatellites {

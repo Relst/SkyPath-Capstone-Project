@@ -16,7 +16,7 @@ export default function SettingsLayout() {
           title: "User Settings",
           presentation: "card",
           tabBarStyle: { display: "none" },
-          headerStyle: { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 },
+          headerStyle: { backgroundColor: 'transparent' },
           headerTransparent: true,
 
         }}
@@ -26,7 +26,7 @@ export default function SettingsLayout() {
         options={{
           title: "Database Settings",
           tabBarStyle: { display: "none" },
-          headerStyle: { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 },
+          headerStyle: { backgroundColor: 'transparent' },
           headerTransparent: true,
         }}
       />
@@ -35,7 +35,16 @@ export default function SettingsLayout() {
         options={{
           title: "Additional Resources",
           tabBarStyle: { display: "none" },
-          headerStyle: { backgroundColor: 'transparent', elevation: 0, shadowOpacity: 0 },
+          headerStyle: { backgroundColor: 'transparent'},
+          headerTransparent: true,
+        }}
+      />
+      <Stack.Screen
+        name="helpCentreView"
+        options={{
+          title: "Help Centre",
+          tabBarStyle: { display: "none" },
+          headerStyle: { backgroundColor: 'transparent'},
           headerTransparent: true,
         }}
       />
