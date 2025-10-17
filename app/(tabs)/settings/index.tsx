@@ -50,7 +50,7 @@ export default function ApplicationSettings() {
   const [name , setName] = useState("Fetching Data");
 
   const logTables = async () => {
-    const result = await db.all(
+    const result = await db.all<{ name: string }>(
         sql`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;`
     );
     const tableNames = result.map(row => row.name).join(", ");
