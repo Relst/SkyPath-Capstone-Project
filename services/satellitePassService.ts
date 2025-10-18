@@ -260,17 +260,38 @@ export async function computeSatellitePasses(
   const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
 
   const now = new Date();
-  const startTime = new Date(now.getTime() - 30 * 60 * 1000); // Start 30 mins before now
+  const startTime = new Date(now.getTime()); // Start 30 mins before now
   const endTime = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
 
   const stepS = await getStepSizeFromSettings();
 
   console.log(`Computing passes - Step: ${stepS}s, Days: ${daysLookAhead}`);
+  // Check if currently in a pass
+  const currentElevation = getElevationAtTime(satrec, observerGd, now);
+  let searchStartTime = new Date(now);
+
+  // If currently above horizon, backtrack to find AOS0
+  if (currentElevation > 0) {
+    console.log(`Currently in pass (${currentElevation.toFixed(2)}°), backtracking...`);
+
+    let backtrack = new Date(now.getTime() - stepS * 1000);
+    let prevBackElev = getElevationAtTime(satrec, observerGd, backtrack);
+
+    // Backtrack max 6 hours to find when we crossed the horizon
+    const maxBacktrack = new Date(now.getTime() - 6 * 60 * 60 * 1000);
+    while (backtrack > maxBacktrack && prevBackElev > 0) {
+      backtrack = new Date(backtrack.getTime() - stepS * 1000);
+      prevBackElev = getElevationAtTime(satrec, observerGd, backtrack);
+    }
+
+    searchStartTime = backtrack;
+  }
+
 
   const { passes } = await detectPassesInRange(
     satrec,
     observerGd,
-    startTime,
+    searchStartTime,
     endTime,
     minElevation,
     stepS,
