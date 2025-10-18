@@ -1,5 +1,5 @@
 import {
-  FavouriteSatellitePasses,
+  FavouriteSatellitePasses, FavouriteSatellites,
   SatelliteCatalogue,
   SatelliteCatalogueInsert,
   SatelliteCatalogueType, SatelliteInsert,
@@ -12,6 +12,7 @@ import {inArray, notInArray, sql} from "drizzle-orm";
 import {canDownloadTLE, fetchAllSatellites} from "@/services/ApiQuery";
 import {SatellitePass} from "@/types/satellite";
 import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
+import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
 
 export const BLOCK_SIZE = 200;
 
@@ -88,10 +89,19 @@ export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDrizzleDB): Prom
     tle2: r.tle2,
     lastRequested: Date.now().toString(),
   }));
+  const favourites = db
+  .select()
+  .from(FavouriteSatellites)
+  .all()
+  .flatMap(row => row.noradId);
+
   await db.delete(Satellites);
   console.log("The current number of Satellites is : ", await db.$count(Satellites))
   await upsertSatellites(db, satellites, 1000);
   await cleanupCatalogueSatellites(db)
+  if (favourites.length > 0) {
+    await addBackFavouriteSatellites(favourites, db);
+  }
 console.log("All satellites stored successfully");
   return satellites.length;
 }
@@ -294,3 +304,5 @@ export async function cleanupCatalogueSatellites(db: ExpoSQLiteDrizzleDB) {
     .run();
   console.log(`Deleted ${deleted.changes} stale CatalogueSatellites entries.`);
 }
+
+
