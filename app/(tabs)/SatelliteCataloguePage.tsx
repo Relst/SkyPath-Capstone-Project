@@ -27,7 +27,7 @@ import {
 // import NoradIDsInputModal from '../modals/NoradIDsInputModal';
 
 interface CatalogueSatellites {
-  opsStatus?: string;
+  opsStatusCode?: string;
   orbitType? : string
   orbitCenter?: string;
   dataStatusCode?: string;
@@ -117,7 +117,7 @@ export default function SatelliteList() {
           noradCatId: SatelliteCatalogue.noradCatId,
           objectName: SatelliteCatalogue.objectName,
           objectType: SatelliteCatalogue.objectType,
-          owner: SatelliteCatalogue.owner,
+          owner: SatelliteCatalogue.owner
         };
 
         // Dynamically add columns from active filters
@@ -141,6 +141,7 @@ export default function SatelliteList() {
           searchObj,
           filters || undefined,
         );
+        console.log(result.data[0]);
 
 
         if (!isMountedRef.current) return;
@@ -230,6 +231,21 @@ export default function SatelliteList() {
         <View style={styles.itemDetails}>
           <Text style={styles.payloadType}>Type: {item.objectType}</Text>
           <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
+          {item.launchSite && (
+            <Text style={styles.owner}>Object Type: {item.launchSite ?? 'Unknown'}</Text>
+          )}
+          {item.opsStatusCode && (
+            <Text style={styles.owner}>Ops Status: {item.opsStatusCode ?? 'Unknown'}</Text>
+          )}
+          {item.orbitType && (
+            <Text style={styles.owner}>Orbit Type: {item.orbitType ?? 'Unknown'}</Text>
+          )}
+          {item.orbitCenter && (
+            <Text style={styles.owner}>Orbit Center: {item.orbitCenter ?? 'Unknown'}</Text>
+          )}
+          {item.dataStatusCode && (
+            <Text style={styles.owner}>Data Status: {item.dataStatusCode ?? 'Unknown'}</Text>
+          )}
         </View>
         <FavouriteButton
           noradCatId={item.noradCatId}
