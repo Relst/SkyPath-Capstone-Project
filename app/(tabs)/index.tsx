@@ -164,7 +164,8 @@ export default function HomeScreen() {
     const timerInterval = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
-
+    setTimeout(fetchPasses, 2000);
+    setTimeout(fetchPasses, 5000);
     // optional cleanup
     return () => {
       clearInterval(interval);

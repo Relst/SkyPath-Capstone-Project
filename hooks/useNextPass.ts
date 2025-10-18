@@ -70,7 +70,7 @@ export function useNextPasses({ satellites, db , currentSettings}: UseNextPasses
           tle1: result.tle1,
           tle2: result.tle2,
         };
-        console.log(result)
+
 
 
         // Clear any existing timeout for this satellite
