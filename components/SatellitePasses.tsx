@@ -1,8 +1,10 @@
 //Pass Table
 import { formatLocalUTCStyle } from "@/services/satelliteServices";
 import { SatellitePass } from '@/types/satellite';
+import React from "react";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {formatTimeUntilForDetails} from "@/services/utils";
 
 export function SatellitePasses({ passes, minElevation, calculating, viewingPassId, passesFound }: { passes: SatellitePass[], minElevation: number, calculating: boolean, viewingPassId: number , passesFound : number}) {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -28,6 +30,20 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
   }*/
 
   if (!passes || passes.length === 0) return <Text style={styles.noPasses}>No passes found</Text>;
+
+  const DetailRow = ({
+    label,
+    value,
+  }: {
+    label: string;
+    value: string;
+  }) => (
+    <View style={styles.detailRow}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+    </View>
+  );
+
 
 
   // Only show the selected pass
@@ -115,46 +131,15 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
               </Text>
             </View>
             {/* Time Till This Pass */}
-            {(() => {
-              const now = currentTime;
-              const aos = new Date(selectedPass.aos);
-              const los = new Date(selectedPass.los);
+            <DetailRow
+              label="Status (0°)"
+              value={formatTimeUntilForDetails(selectedPass.aos0, selectedPass.los0)}
+            />
 
-              let status = '';
-
-              if (now < aos) {
-                // Upcoming pass – show time till pass
-                const timeDiff = Math.floor((aos.getTime() - now.getTime()) / 1000);
-                const days = Math.floor(timeDiff / (60 * 60 * 24));
-                const hours = Math.floor((timeDiff % (60 * 60 * 24)) / (60 * 60));
-                const minutes = Math.floor((timeDiff % (60 * 60)) / 60);
-
-                let timeString = '';
-                if (days > 0) timeString += `${days}d `;
-                if (hours > 0 || days > 0) timeString += `${hours}h `;
-                if (minutes > 0) timeString += `${minutes}m`;
-                if (minutes < 60 ) {
-                  const seconds = Math.floor((timeDiff % (60)));
-                  timeString += `${minutes > 0 ? ' ' : ''}${seconds}s`;
-                };
-
-
-                status = `Time till pass: ${timeString.trim()}`;
-              } else if (now >= aos && now <= los) {
-                // Currently passing
-                status = 'Passing';
-              } else {
-                // Already passed
-                status = 'Pass Completed';
-              }
-
-              return (
-                <View style={styles.detailRow}>
-                  <Text style={styles.label}>Status:</Text>
-                  <Text style={styles.value}>{status}</Text>
-                </View>
-              );
-            })()}
+            <DetailRow
+              label={`Status (${selectedPass.maxElevation.toFixed(0)}°)`}
+              value={formatTimeUntilForDetails(selectedPass.aos, selectedPass.los)}
+            />
           </View>
         </View>
         {/* White line at the bottom border */}

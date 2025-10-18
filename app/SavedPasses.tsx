@@ -25,6 +25,24 @@ export default function SavedPassesPage() {
   const db = useDrizzleDB();
   const [passes, setPasses] = useState<SavedPass[]>([]);
 
+  const navigateToDetailsToSpecificPass = useCallback(
+    (pass: SavedPass) => {
+      const satId = pass.id;
+      const aos = pass.passTime;
+      const los = pass.passEndTime;
+      if (!satId || !aos || !los) return;
+      router.push({
+        pathname: '/satelliteDetails',
+        params: {
+          id: satId,
+          passAos: aos,
+          passLos: los
+        }
+      });
+    },
+    [router]
+  );
+
   // Fetch passes from DB on focus
   useFocusEffect(
     useCallback(() => {
@@ -140,6 +158,8 @@ export default function SavedPassesPage() {
     </View>
   );
 }
+
+
 
 const styles = StyleSheet.create({
   container: {

@@ -417,7 +417,7 @@ export async function computePassesInRange(
 export async function computeNextPass(
   db: ExpoSQLiteDrizzleDB,
   noradId: number
-): Promise<SatellitePass | null> {
+): Promise<{pass: SatellitePass, tle1: string, tle2 : string} | null> {
   // Get satellite TLE
   const sat = db
     .select()
@@ -534,7 +534,7 @@ export async function computeNextPass(
           pass.duration >= 0
         ) {
           console.log(`Next pass found - AOS: ${pass.aos}, Max Elevation: ${pass.maxElevation.toFixed(2)}°`);
-          return pass;
+          return {pass: pass, tle1: sat.tle1, tle2: sat.tle2};
         }
       }
     }

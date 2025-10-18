@@ -4,7 +4,12 @@ import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
 import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import {SatellitePassViewField} from "@/components/SatellitePassViewField";
+import { computeNextPass } from "@/services/satellitePassService";
+import {formatTimeUntil} from "@/services/utils";
+import {useNextPasses} from "@/hooks/useNextPass";
+import {CountdownTimer} from "@/components/CountdownTimer";
 
 
 async function getBaseSatellites(db : ExpoSQLiteDrizzleDB){
@@ -16,8 +21,10 @@ async function getSavedPasses(db: any) {
   return db.select({
       id: FavouriteSatellitePasses.noradId,
       satelliteName: Satellites.name,
-      passTime: FavouriteSatellitePasses.aos,
-      passEndTime: FavouriteSatellitePasses.los,
+      aos: FavouriteSatellitePasses.aos,
+      los: FavouriteSatellitePasses.los,
+      aos0 : FavouriteSatellitePasses.aos0,
+      los0 : FavouriteSatellitePasses.los0,
       maxElevation: FavouriteSatellitePasses.maxElevation,
   })
   .from(FavouriteSatellitePasses)
@@ -56,21 +63,33 @@ const toString = (date: number) => {
 interface SavedPassType {
   id: number;
   satelliteName: string;
-  passTime: string; // ISO string AOS
-  passEndTime: string; // ISO string LOS
+  aos: string; // ISO string AOS
+  los: string; // ISO string LOS
+  aos0: string;
+  los0: string;
   maxElevation: number;
 }
+
+
+
 
 export default function HomeScreen() {
   const router = useRouter();
   const [satellites, setSatellites] = useState<{ name: string; noradId: number; }[]>([])
-  
+  const db = useDrizzleDB();
   // Discover info
   const [modalVisible, setModalVisible] = useState(false);
   const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
 
   // Sample saved passes (replace with real data when available)
   const [savedPasses, setSavedPasses] = useState<SavedPassType[]>([]);
+
+  const { nextPasses, isLoading, hasAnyPasses, loadingCount, totalCount } = useNextPasses({
+    satellites,
+    db,
+  });
+
+
 
 
   // Helper formatters for the saved passes list
@@ -82,40 +101,6 @@ export default function HomeScreen() {
     }
   };
 
-  const formatTimeUntil = (aosIso: string, losIso: string) => {
-    const now = Date.now();
-    const aos = new Date(aosIso).getTime();
-    const los = new Date(losIso).getTime();
-
-    if (now < aos) {
-      // Pass hasn't started yet
-      let diff = aos - now;
-      const mins = Math.floor(diff / (1000 * 60)) % 60;
-      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      if (days > 0) return `Passing in ${days}d ${hrs}h`;
-      if (hrs > 0) return `Passing in ${hrs}h ${mins}m`;
-      return `Passing in ${mins}m`;
-    } else if (now > los) {
-      // Pass has ended
-      let diff = now - los;
-      const mins = Math.floor(diff / (1000 * 60)) % 60;
-      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      if (days > 0) return `Passed ${days}d ${hrs}h ago`;
-      if (hrs > 0) return `Passed ${hrs}h ${mins}m ago`;
-      return `Passed ${mins}m ago`;
-    } else {
-      // Currently passing
-      let diff = los - now;
-      const mins = Math.floor(diff / (1000 * 60)) % 60;
-      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      if (days > 0) return `Passing now ${days}d ${hrs}h left`;
-      if (hrs > 0) return `Passing now ${hrs}h ${mins}m left`;
-      return `Passing now ${mins}m left`;
-    }
-  };
 
 
 
@@ -128,7 +113,25 @@ export default function HomeScreen() {
     [router]
   );
 
-  const db = useDrizzleDB();
+   const navigateToDetailsToSpecificPass = useCallback(
+    (pass: typeof nextPasses[0] | typeof savedPasses[0]) => {
+      const satId = pass.id;
+      const aos = pass.aos0;
+      const los = pass.los0;
+      if (!satId || !aos || !los) return;
+      router.push({
+        pathname: '/satelliteDetails',
+        params: {
+          id: satId,
+          passAos: aos,
+          passLos: los
+        }
+      });
+    },
+    [router]
+  );
+
+
   useFocusEffect(useCallback(() => {
     const fetchSatellites = async () => {
       const sats = await getBaseSatellites(db);
@@ -155,25 +158,73 @@ export default function HomeScreen() {
     }, [])
   );
 
-  //Sattelite Pass Cards Section
-    const SatellitePassCards = () => (
+  // Satellite Pass Cards Section with memoized passes
+  const SatellitePassCards = () => (
     <View style={styles.passCardsContainer}>
-      {passData.map((sat) => (
-        <View style={styles.cardContainer} key={sat.name}>
-          <View style={styles.cardHeader}>
-            <View style={styles.avatarCircle} />
-            <View style={styles.cardHeaderText}>
-              <Text style={styles.satTitle}>{sat.name}</Text>
-              <Text style={styles.noradText}>Norad ID: {sat.noradId}</Text>
-            </View>
-            <Text style={styles.timeText}>{sat.time}</Text>
-          </View>
-          {/* Radar placeholder box */}
-          <View style={styles.radarPlaceholder}>
-            <Text style={styles.radarPlaceholderText}>Placeholder</Text>
-          </View>
+      {isLoading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#bfc8e6" />
+          <Text style={styles.loadingText}>
+            Computing passes... ({totalCount - loadingCount}/{totalCount})
+          </Text>
         </View>
-      ))}
+      ) : !hasAnyPasses ? (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>
+            {satellites.length === 0
+              ? "No favourite satellites yet"
+              : "No upcoming passes found"}
+          </Text>
+        </View>
+      ) : (
+        nextPasses.map((pass) => (
+          <Pressable
+            key={`${pass.id}-${pass.aos0}`}
+            style={({ pressed }) => [
+              styles.cardContainer,
+              pressed && { opacity: 0.8, transform: [{ scale: 0.99 }] },
+            ]}
+            onPress={() => navigateToDetailsToSpecificPass(pass)}
+          >
+          <View style={styles.cardContainer} key={`${pass.id}-${pass.aos0}`}>
+            <View style={styles.cardHeader}>
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarText}>{pass.satelliteName.charAt(0)}</Text>
+              </View>
+              <View style={styles.cardHeaderText}>
+                <Text style={styles.satTitle}>{pass.satelliteName}</Text>
+                <Text style={styles.noradText}>NORAD ID: {pass.id}</Text>
+              </View>
+              <Text style={styles.timeText}>
+                <CountdownTimer aos={pass.aos0} los={pass.los0} />
+              </Text>
+            </View>
+
+            {/* Radar visualization */}
+            <View style={styles.radarContainer}>
+              <SatellitePassViewField
+                ViewingPassId={pass.id}
+                start={new Date(pass.aos0)}
+                end={new Date(pass.los0)}
+                tle1={pass.tle1}
+                tle2={pass.tle2}
+                resolution={20}
+              />
+            </View>
+
+            {/* Pass details */}
+            <View style={styles.passDetails}>
+              <Text style={styles.passDetailText}>
+                AOS: {formatPassTime(pass.aos0)}
+              </Text>
+              <Text style={styles.passDetailText}>
+                LOS: {formatPassTime(pass.los0)}
+              </Text>
+            </View>
+          </View>
+          </Pressable>
+        ))
+      )}
     </View>
   );
 
@@ -267,12 +318,12 @@ export default function HomeScreen() {
         {/* Horizontal scroll of saved passes (similar to Favourites) */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}
           contentContainerStyle={styles.satelliteRowContent}>
-          {savedPasses.map((pass) => (
+          {savedPasses.slice(0,10).map((pass) => (
             <TouchableOpacity
-              key={pass.id + "-" + pass.passTime}
+              key={pass.id + "-" + pass.aos0}
               style={styles.savedPassBox}
               onPress={() => {
-                navigateToDetails({ name: pass.satelliteName, noradId: pass.id});
+                navigateToDetailsToSpecificPass(pass);
               }}
             >
               <View style={styles.savedPassIcon}>
@@ -282,15 +333,26 @@ export default function HomeScreen() {
               <Text style={styles.savedPassTitle}>{pass.satelliteName}</Text>
 
               <View style={styles.savedPassMetaRow}>
-                <Text style={styles.savedPassTime}>AOS {formatPassTime(pass.passTime)}</Text>
-                <Text style={styles.savedPassTime}>LOS {formatPassTime(pass.passEndTime)}</Text>
-                <Text style={styles.savedPassCountdown}>{formatTimeUntil(pass.passTime, pass.passEndTime)}</Text>
+                <Text style={styles.savedPassTime}>AOS {formatPassTime(pass.aos0)}</Text>
+                <Text style={styles.savedPassTime}>LOS {formatPassTime(pass.los0)}</Text>
+                <Text style={styles.savedPassCountdown}>
+                  <CountdownTimer aos={pass.aos0} los={pass.los0} />
+                </Text>
               </View>
 
               <Text style={styles.savedPassSubtitle}>Max elev {pass.maxElevation.toFixed(2)}°</Text>
             </TouchableOpacity>
           ))}
+          {savedPasses.length > 10 && (
+            <TouchableOpacity
+              onPress={() => router.push("/SavedPasses")}
+              style={[styles.savedPassBox, { justifyContent: "center", alignItems: "center" }]}
+            >
+              <Text style={{ textAlign: "center" , color: "#fff"}}>{`See ALL ${savedPasses.length} Passes`}</Text>
+            </TouchableOpacity>
+          )}
           </ScrollView>
+
         </View>
         <SatellitePassCards />
         </ScrollView>
@@ -585,5 +647,49 @@ const styles = StyleSheet.create({
     color: "#bfc8e6",
     fontSize: 16,
     opacity: 0.5,
+  },
+  // TO FIX
+  avatarText: {
+  color: "#f0efec",
+  fontWeight: "bold",
+  fontSize: 14,
+  },
+  radarContainer: {
+    paddingHorizontal: 12,
+  },
+  passDetails: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 18,
+    paddingBottom: 12,
+  },
+  passDetailText: {
+    color: "#bfc8e6",
+    fontSize: 12,
+  },
+  loadingContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 40,
+    backgroundColor: "#232C48",
+    borderRadius: 22,
+    marginHorizontal: 12,
+  },
+  loadingText: {
+    color: "#bfc8e6",
+    fontSize: 16,
+    marginTop: 12,
+  },
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 40,
+    backgroundColor: "#232C48",
+    borderRadius: 22,
+    marginHorizontal: 12,
+  },
+  emptyText: {
+    color: "#bfc8e6",
+    fontSize: 16,
   },
 });

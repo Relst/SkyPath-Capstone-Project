@@ -14,7 +14,7 @@ import { Ionicons, MaterialIcons } from '@expo/vector-icons'; // Add this import
 import { eq } from "drizzle-orm";
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import React, {ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View} from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
 
 export const navigationOptions = {
@@ -37,12 +37,28 @@ function isGeostationaryFromOrbitalData({
   const isPeriodOk = Math.abs(period - 1436) < 10;
   return isPeriodOk;
 }
+// Assumes we are given the aos0 and los0
+function isTargetPass(pass: SatellitePass, targetAos: string, targetLos: string) {
+    const TIME_TOLERANCE_MS = 5000; // 5 second tolerance
+    const passAosTime = new Date(pass.aos0).getTime();
+    const passLosTime = new Date(pass.los0).getTime();
+    const targetAosTime = new Date(targetAos).getTime();
+    const targetLosTime = new Date(targetLos).getTime();
+
+    return (
+      Math.abs(passAosTime - targetAosTime) <= TIME_TOLERANCE_MS &&
+      Math.abs(passLosTime - targetLosTime) <= TIME_TOLERANCE_MS
+    );
+  };
 
 
 
 export default function SatelliteDetails() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id , passAos, passLos} = useLocalSearchParams<{
+      id: string,
+      passAos?: string;
+      passLos?: string; }>();
   const noradId = parseInt(id);
   const { satelliteData, loading } = useSatelliteTracking(noradId);
   const db = useDrizzleDB();
@@ -57,6 +73,8 @@ export default function SatelliteDetails() {
   const [geosynchronous, setGeosynchronous] = useState<
     string>("N/A")
   const [menuVisible, setMenuVisible] = useState(false); // Add this state
+  const [passFound, setPassFound] = useState(false); // Track if target pass was found
+  const changedRef = useRef(false);
 
   async function toggleFavourite(){
       await toggleFavouriteSatellite(noradId, db);
@@ -86,7 +104,7 @@ export default function SatelliteDetails() {
 
     setIsFavourite(isSatelliteInFavourites(noradId, db))
     }, []);
-  const changedRef = useRef(false);
+
 
   const immediatePassIndex = (pass: SatellitePass, now: Date) => {
       const aos = new Date(pass.aos);
@@ -94,6 +112,9 @@ export default function SatelliteDetails() {
       return (aos <= now && now <= los) || aos > now;
     };
 
+  const findTargetPassIndex = (passes: SatellitePass[], targetAos: string, targetLos: string) => {
+    return passes.findIndex(pass => isTargetPass(pass, targetAos, targetLos));
+  };
 
   // Load satellite passes
   useEffect(() => {
@@ -109,14 +130,26 @@ export default function SatelliteDetails() {
           daysLookAhead,
           (pass) => {
               if ((pass.length) % 5 == 0|| pass.length == 3){
-                const now = new Date();
-                setPasses(pass);
-                const firstUpcomingIndex = pass.findIndex(p => immediatePassIndex(p, now));
-                if (!changedRef.current) {
-                setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : prev);
+                  setPasses(pass);
+                  if (!changedRef.current) {
+                  // If target pass is provided, try to find it
+                  if (passAos && passLos && !passFound) {
+                    const targetIndex = findTargetPassIndex(pass, passAos, passLos);
+                    if (targetIndex !== -1) {
+                      setViewingPassId(targetIndex + 1); // 1-indexed
+                      setPassFound(true);
+                      changedRef.current = true;
+                      console.log(`Found target pass at index ${targetIndex + 1}`);
+                    }
+                  } else if (!passAos && !passLos) {
+                    // No target pass provided, use default behavior
+                    const now = new Date();
+                    const firstUpcomingIndex = pass.findIndex(p => immediatePassIndex(p, now));
+                    setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : prev);
+                  }
                 }
+                setFoundPassCount(pass.length);
               }
-              setFoundPassCount(pass.length);
           },  // Progress callback
           signal, // STOPS computation to make resources available
       );
@@ -124,12 +157,12 @@ export default function SatelliteDetails() {
 
       setPasses(computed);
       if (computed.length > 0) {
-          const now = new Date();
-          const firstUpcomingIndex = computed.findIndex(pass => immediatePassIndex(pass, now));
           // If all passes are in the past, fallback to the first pass
-            if (!changedRef.current) {
+          if (!changedRef.current) {
+                const now = new Date();
+                const firstUpcomingIndex = computed.findIndex(pass => immediatePassIndex(pass, now));
                 setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : prev);
-            }
+          }
       }
       setCalculating(false);
     }
@@ -139,8 +172,9 @@ export default function SatelliteDetails() {
     return () => {signal.cancelled = true;}; // cancels calcs if exit screen
   }, [noradId, loading]);
 
-
-  if (loading || (calculating && passes.length < 3)) return <ActivityIndicator style={{ flex: 1, backgroundColor: '#1B263B'}} size="large"/>;
+  if (loading ||
+      (calculating && passes.length < 3) ||
+      (passAos && passLos && !passFound && calculating)) return <ActivityIndicator style={{ flex: 1, backgroundColor: '#1B263B'}} size="large"/>;
   if (!satelliteData?.name && !loading) return <Text style={{ flex: 1 }}>Satellite not found</Text>;
 
   const currentPass = passes[viewingPassId - 1]; // 1-indexed

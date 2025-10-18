@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { RefObject, useEffect, useRef} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {desc, lt, eq, asc, or, gt} from "drizzle-orm";
-import { SatelliteCatalogue, Satellites, FavouriteSatellitePasses, FavouriteSatellites } from "@/DB/schema";
-import { fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses } from "@/DB/DatabaseMethods";
-import { getSettings } from "@/services/settingServices";
-import { computePassesInRange } from "@/services/satellitePassService";
+import {SatelliteCatalogue, Satellites, FavouriteSatellitePasses, FavouriteSatellites} from "@/DB/schema";
+import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses} from "@/DB/DatabaseMethods";
+import {getSettings} from "@/services/settingServices";
+import {computePassesInRange} from "@/services/satellitePassService";
 import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
 
 
@@ -15,7 +15,7 @@ const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 const PASS_LOOK_AHEAD_DAYS = 3;
 const PASS_CLEANUP_INTERVAL = 3 * 60 * 1000; // 3 min
 
-export async function recomputeAllPasses(db : ExpoSQLiteDrizzleDB) {
+export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
     console.log("Recomputing all passes ");
     const favourites = await db.select().from(FavouriteSatellites);
     await db.delete(FavouriteSatellitePasses);
@@ -25,199 +25,199 @@ export async function recomputeAllPasses(db : ExpoSQLiteDrizzleDB) {
     const now = new Date();
     const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * 24 * ONE_HOUR);
     console.log("END TIME", endTime.toLocaleString("en-GB", {
-            weekday: "short",   // e.g. Wed
-            day: "2-digit",     // 15
-            month: "short",     // Oct
-            year: "numeric",    // 2025
-            hour: "2-digit",    // 04
-            minute: "2-digit",  // 23
-            second: "2-digit",  // 10
-            hour12: false,      // use 24-hour format
-          }))
+        weekday: "short",   // e.g. Wed
+        day: "2-digit",     // 15
+        month: "short",     // Oct
+        year: "numeric",    // 2025
+        hour: "2-digit",    // 04
+        minute: "2-digit",  // 23
+        second: "2-digit",  // 10
+        hour12: false,      // use 24-hour format
+    }))
 
-    for (const { noradId } of favourites) {
-      const newPasses = await computePassesInRange(db, noradId, now, endTime);
-      await storePasses(db, noradId, newPasses);
+    for (const {noradId} of favourites) {
+        const newPasses = await computePassesInRange(db, noradId, now, endTime);
+        await storePasses(db, noradId, newPasses);
     }
 
     console.log("All passes recomputed.");
 }
 
 
-export async function checkAndUpdateCatalogue(db : ExpoSQLiteDrizzleDB,
+export async function checkAndUpdateCatalogue(db: ExpoSQLiteDrizzleDB,
                                               showModal: (v: boolean) => void,
                                               setName?: (v: string) => void,
                                               interactableName: string = "Updating") {
     try {
-      const lastUpdatedStr = await AsyncStorage.getItem("SatCat_LastUpdated");
-      const lastUpdated = lastUpdatedStr ? parseInt(lastUpdatedStr) : 0;
-      const now = Date.now();
-      const count = await db.$count(SatelliteCatalogue);
-      const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
+        const lastUpdatedStr = await AsyncStorage.getItem("SatCat_LastUpdated");
+        const lastUpdated = lastUpdatedStr ? parseInt(lastUpdatedStr) : 0;
+        const now = Date.now();
+        const count = await db.$count(SatelliteCatalogue);
+        const needsUpdate = count === 0 || now - lastUpdated > SEVEN_DAYS;
 
-      if (!needsUpdate) {
-        console.log(
-          "Last Catalogue updated:",
-          new Date(lastUpdated).toLocaleString("en-GB", {
-            weekday: "short",   // e.g. Wed
-            day: "2-digit",     // 15
-            month: "short",     // Oct
-            year: "numeric",    // 2025
-            hour: "2-digit",    // 04
-            minute: "2-digit",  // 23
-            second: "2-digit",  // 10
-            hour12: false,      // use 24-hour format
-          })
-        );
+        if (!needsUpdate) {
+            console.log(
+                "Last Catalogue updated:",
+                new Date(lastUpdated).toLocaleString("en-GB", {
+                    weekday: "short",   // e.g. Wed
+                    day: "2-digit",     // 15
+                    month: "short",     // Oct
+                    year: "numeric",    // 2025
+                    hour: "2-digit",    // 04
+                    minute: "2-digit",  // 23
+                    second: "2-digit",  // 10
+                    hour12: false,      // use 24-hour format
+                })
+            );
 
-        console.log("Catalogue up-to-date.");
-        return false ;
-      }
+            console.log("Catalogue up-to-date.");
+            return false;
+        }
 
-      console.log("Updating Satellite Catalogue...");
-      showModal(true);
-      if (setName) setName(`${interactableName} Satellite Catalogue`);
-      await fetchAndStoreSatelliteCatalogue(db);
-      if (setName) setName(`${interactableName} Satellite TLE Data`);
-      await fetchAndStoreAllSatellites(db);
-      console.log("Catalogue update complete.");
-
-      return true;
-    } catch (err) {
-      console.error("Catalogue update failed:", err);
-      return false;
-    } finally {
-      showModal(false);
-    }
-  }
-
-  // ──────────────────────────────────────────────
-  // Satellites
-  // ──────────────────────────────────────────────
-export async function checkAndUpdateSatellites(db : ExpoSQLiteDrizzleDB,
-                                               showModal: (v: boolean) => void,
-                                               setName? : (v: string) => void,) {
-    try {
-      const settings = await getSettings();
-      const now = Date.now();
-
-      const count = await db.$count(Satellites);
-      if (count === 0) {
-        console.log("No satellites, fetching...");
+        console.log("Updating Satellite Catalogue...");
         showModal(true);
-        await fetchAndStoreAllSatellites(db);
-        return;
-      }
-
-      const oldest = db
-        .select({ lastRequested: Satellites.lastRequested })
-        .from(Satellites)
-        .orderBy(asc(Satellites.lastRequested))
-        .limit(1)
-        .get();
-
-      const threshold = settings.TIME_TO_UPDATE * ONE_HOUR;
-      const needsUpdate = !oldest || now - parseInt(oldest.lastRequested) > threshold;
-
-      if (needsUpdate) {
-        console.log("Updating all satellites...");
-        showModal(true);
-        if (setName) setName("Updating Satellite Catalogue");
+        if (setName) setName(`${interactableName} Satellite Catalogue`);
         await fetchAndStoreSatelliteCatalogue(db);
-        if (setName) setName("Updating Satellite TLE Data");
+        if (setName) setName(`${interactableName} Satellite TLE Data`);
         await fetchAndStoreAllSatellites(db);
-        console.log("Satellite update complete.");
-      } else {
-        console.log("Satellites up-to-date.");
-        console.log(
-          "Oldest satellite last requested at:",
-          new Date(parseInt(oldest?.lastRequested)).toLocaleString("en-GB", {
-            weekday: "short",   // e.g. Wed
-            day: "2-digit",     // 15
-            month: "short",     // Oct
-            year: "numeric",    // 2025
-            hour: "2-digit",    // 04
-            minute: "2-digit",  // 23
-            second: "2-digit",  // 10
-            hour12: false,      // use 24-hour format
-          })
-        );
-      }
+        console.log("Catalogue update complete.");
+
+        return true;
     } catch (err) {
-      console.error("Satellite update failed:", err);
+        console.error("Catalogue update failed:", err);
+        return false;
     } finally {
-      showModal(false);
-  }
-}
-
-
-export async function refreshFavouritePasses(db : ExpoSQLiteDrizzleDB) {
-    try {
-      const favourites = await db.select().from(FavouriteSatellites);
-      if (favourites.length === 0) return;
-      const settings = await getSettings();
-
-      const now = new Date();
-      const newLookAhead = Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD);
-      const toIso = new Date(Date.now() - 30 * 60 * 1000);// only remove passes that ended more than 30 min ago
-      const endTime = new Date(now.getTime() + newLookAhead * ONE_HOUR * 24);
-      console.log("Remove all satellites whose aos is before ", toIso.toLocaleString("en-GB", {
-            weekday: "short",   // e.g. Wed
-            day: "2-digit",     // 15
-            month: "short",     // Oct
-            year: "numeric",    // 2025
-            hour: "2-digit",    // 04
-            minute: "2-digit",  // 23
-            second: "2-digit",  // 10
-            hour12: false,      // use 24-hour format
-          }));
-      console.log("Remove all satellites whose aos is after ", endTime.toLocaleString("en-GB", {
-            weekday: "short",   // e.g. Wed
-            day: "2-digit",     // 15
-            month: "short",     // Oct
-            year: "numeric",    // 2025
-            hour: "2-digit",    // 04
-            minute: "2-digit",  // 23
-            second: "2-digit",  // 10
-            hour12: false,      // use 24-hour format
-          }));
-      const nowIso = toIso.toISOString();
-      for (const { noradId } of favourites) {
-        // Cleanup old passes
-        await db.delete(FavouriteSatellitePasses).where(
-            or(
-                lt(FavouriteSatellitePasses.los, nowIso),
-                gt(FavouriteSatellitePasses.aos, endTime.toISOString())
-            )
-        );
-        // Get current passes
-        const passes = await db
-          .select()
-          .from(FavouriteSatellitePasses)
-          .where(eq(FavouriteSatellitePasses.noradId, noradId))
-          .orderBy(FavouriteSatellitePasses.los);
-
-
-        if (passes.length === 0) {
-          const newPasses = await computePassesInRange(db, noradId, now, endTime);
-          await storePasses(db, noradId, newPasses);
-          continue;
-        }
-
-        const lastPass = new Date(passes[passes.length - 1].los);
-        if (lastPass < endTime) {
-          const newPasses = await computePassesInRange(db, noradId, lastPass, endTime);
-          await storePasses(db, noradId, newPasses);
-        }
-      }
-
-      console.log("Favourite passes refreshed.");
-    } catch (err) {
-      console.error("Failed to refresh passes:", err);
+        showModal(false);
     }
 }
 
-export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initalized : boolean, setName: (v : string) => void) {
+// ──────────────────────────────────────────────
+// Satellites
+// ──────────────────────────────────────────────
+export async function checkAndUpdateSatellites(db: ExpoSQLiteDrizzleDB,
+                                               showModal: (v: boolean) => void,
+                                               setName?: (v: string) => void,) {
+    try {
+        const settings = await getSettings();
+        const now = Date.now();
+
+        const count = await db.$count(Satellites);
+        if (count === 0) {
+            console.log("No satellites, fetching...");
+            showModal(true);
+            await fetchAndStoreAllSatellites(db);
+            return;
+        }
+
+        const oldest = db
+            .select({lastRequested: Satellites.lastRequested})
+            .from(Satellites)
+            .orderBy(asc(Satellites.lastRequested))
+            .limit(1)
+            .get();
+
+        const threshold = settings.TIME_TO_UPDATE * ONE_HOUR;
+        const needsUpdate = !oldest || now - parseInt(oldest.lastRequested) > threshold;
+
+        if (needsUpdate) {
+            console.log("Updating all satellites...");
+            showModal(true);
+            if (setName) setName("Updating Satellite Catalogue");
+            await fetchAndStoreSatelliteCatalogue(db);
+            if (setName) setName("Updating Satellite TLE Data");
+            await fetchAndStoreAllSatellites(db);
+            console.log("Satellite update complete.");
+        } else {
+            console.log("Satellites up-to-date.");
+            console.log(
+                "Oldest satellite last requested at:",
+                new Date(parseInt(oldest?.lastRequested)).toLocaleString("en-GB", {
+                    weekday: "short",   // e.g. Wed
+                    day: "2-digit",     // 15
+                    month: "short",     // Oct
+                    year: "numeric",    // 2025
+                    hour: "2-digit",    // 04
+                    minute: "2-digit",  // 23
+                    second: "2-digit",  // 10
+                    hour12: false,      // use 24-hour format
+                })
+            );
+        }
+    } catch (err) {
+        console.error("Satellite update failed:", err);
+    } finally {
+        showModal(false);
+    }
+}
+
+
+export async function refreshFavouritePasses(db: ExpoSQLiteDrizzleDB) {
+    try {
+        const favourites = await db.select().from(FavouriteSatellites);
+        if (favourites.length === 0) return;
+        const settings = await getSettings();
+
+        const now = new Date();
+        const newLookAhead = Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD);
+        const toIso = new Date(Date.now() - 30 * 60 * 1000);// only remove passes that ended more than 30 min ago
+        const endTime = new Date(now.getTime() + newLookAhead * ONE_HOUR * 24);
+        console.log("Remove all satellites whose aos is before ", toIso.toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+        }));
+        console.log("Remove all satellites whose aos is after ", endTime.toLocaleString("en-GB", {
+            weekday: "short",   // e.g. Wed
+            day: "2-digit",     // 15
+            month: "short",     // Oct
+            year: "numeric",    // 2025
+            hour: "2-digit",    // 04
+            minute: "2-digit",  // 23
+            second: "2-digit",  // 10
+            hour12: false,      // use 24-hour format
+        }));
+        const nowIso = toIso.toISOString();
+        for (const {noradId} of favourites) {
+            // Cleanup old passes
+            await db.delete(FavouriteSatellitePasses).where(
+                or(
+                    lt(FavouriteSatellitePasses.los, nowIso),
+                    gt(FavouriteSatellitePasses.aos, endTime.toISOString())
+                )
+            );
+            // Get current passes
+            const passes = await db
+                .select()
+                .from(FavouriteSatellitePasses)
+                .where(eq(FavouriteSatellitePasses.noradId, noradId))
+                .orderBy(FavouriteSatellitePasses.los);
+
+
+            if (passes.length === 0) {
+                const newPasses = await computePassesInRange(db, noradId, now, endTime);
+                await storePasses(db, noradId, newPasses);
+                continue;
+            }
+
+            const lastPass = new Date(passes[passes.length - 1].los);
+            if (lastPass < endTime) {
+                const newPasses = await computePassesInRange(db, noradId, lastPass, endTime);
+                await storePasses(db, noradId, newPasses);
+            }
+        }
+
+        console.log("Favourite passes refreshed.");
+    } catch (err) {
+        console.error("Failed to refresh passes:", err);
+    }
+}
+
+export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initalized: boolean, setName: (v: string) => void) {
   const db = useDrizzleDB();
   type intervalType = ReturnType<typeof setInterval>;
   const timers = useRef<{ catalogue?: intervalType; satellites?: intervalType; passes?: intervalType }>({});
@@ -251,6 +251,6 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
   return {
     recomputeAllPasses: () => recomputeAllPasses(db),
     checkAndUpdateCatalogue: () => checkAndUpdateCatalogue(db, showModal),
-    checkAndUpdateSatellites: () => checkAndUpdateSatellites(db, showModal),
+    checkAndUpdateSatellites: () => checkAndUpdateSatellites(db, showModal)
   };
 }
