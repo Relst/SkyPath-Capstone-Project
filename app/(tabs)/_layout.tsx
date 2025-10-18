@@ -27,11 +27,9 @@ export default function TabLayout() {
         console.log("Errors", error, "|| Undefined == GOOD")
     }, [error]);
 
-
-  useEffect(() => {
-    if (!success) return;
-  }, [success]);
-
+  if (!success) {
+  return;
+  }
 
 
 
