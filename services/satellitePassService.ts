@@ -173,7 +173,7 @@ export async function computeSatellitePasses(
   }
 
   // To show satellite passes up to 30 mins into the future
-  t = new Date(t.getTime() - 30 * 60 * 1000)
+  t = new Date(t.getTime() - 180 * 60 * 1000)
 
   let prevElev = getElevationAtTime(satrec, observerGd, t);
   while (t < end && t < absoluteCutoff) {
@@ -281,51 +281,55 @@ export async function computeSatellitePasses(
   return filteredPasses;
 }
 
-export async function computeSatellitePassesALT(
-  tle1: string,
-  tle2: string,
-  minElevation: number,
-  daysLookAhead: number,
-  observerLat = -37.0308,
-  observerLon = 174.9613422,
-  observerHeightKm = 0,
-  onProgress?: (passCount: SatellitePass[]) => void
+/**
+ * Compute satellite passes within a specific time range
+ * More flexible than computeSatellitePasses as it works with any start/end time
+ */
+export async function computePassesInRange(
+  db: ExpoSQLiteDrizzleDB,
+  noradId: number,
+  startTime: Date,
+  endTime: Date,
+  onProgress?: (passes: SatellitePass[]) => void,
+  signal?: { cancelled: boolean }
 ): Promise<SatellitePass[]> {
-  const satrec = satellite.twoline2satrec(tle1, tle2);
-  const observerGd = getObserverGd(observerLat, observerLon, observerHeightKm);
+  // Get satellite TLE
+  const sat = db
+    .select()
+    .from(Satellites)
+    .where(eq(Satellites.noradId, noradId))
+    .get();
 
-  const passes: SatellitePass[] = [];
-  const now = new Date();
-  const end = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
-
-  const maxExtensionMs = 6 * 60 * 60 * 1000;
-  const absoluteCutoff = new Date(end.getTime() + maxExtensionMs);
-
-  let t = new Date(now);
-  const stepS = 20;
-
-  // Check if we're already in a pass at start
-  const initialElevation = getElevationAtTime(satrec, observerGd, t);
-  if (initialElevation > 0) {
-    t = backtrackTillXDeg(satrec, observerGd, t, 300000, 0);
+  if (!sat) {
+    console.warn(`Satellite ${noradId} not found`);
+    return [];
   }
 
-  t = new Date(t.getTime() - 24 * 60 * 60 * 1000);
+  const satrec = satellite.twoline2satrec(sat.tle1, sat.tle2);
+  const location = await getLocationFromSettings(db);
+  const settings = await getSettings();
+  const minElevation = settings.MIN_ELEVATION;
+  const stepSizeSeconds = await getStepSizeFromSettings();
 
-  // Progress tracking with batching
-  let passCount = 0;
+  const observerGd = getObserverGd(
+    location.LATITUDE,
+    location.LONGITUDE,
+    location.ALTITUDE / 1000 // Convert to km
+  );
 
-  // Cache previous elevation to avoid recalculation
+  const passes: SatellitePass[] = [];
+  let t = new Date(startTime);
   let prevElev = getElevationAtTime(satrec, observerGd, t);
 
-  while (t < end && t < absoluteCutoff) {
-    const tNext = new Date(t.getTime() + stepS * 1000);
+  while (t < endTime) {
+    if (signal?.cancelled) {
+      console.log('Pass computation cancelled');
+      break;
+    }
 
-    // Reuse previous calculation as current
+    const tNext = new Date(t.getTime() + stepSizeSeconds * 1000);
     const elev1 = prevElev;
     const elev2 = getElevationAtTime(satrec, observerGd, tNext);
-
-    // Cache for next iteration
     prevElev = elev2;
 
     if (!isFinite(elev1) || !isFinite(elev2)) {
@@ -333,29 +337,26 @@ export async function computeSatellitePassesALT(
       continue;
     }
 
-    // Detect crossing minElevation threshold (rising edge only)
-    if (elev1 < minElevation && elev2 >= minElevation) {
-      // Rising pass detected
+    // Detect rising pass (crossing minElevation threshold)
+    if ((elev1 - minElevation) * (elev2 - minElevation) < 0 && elev1 < elev2) {
       const aosMinElev = refineXDegCrossing(satrec, observerGd, t, tNext, minElevation);
 
-      // Backtrack to find 0-degree crossing (AOS0)
+      // Find AOS0 (0-degree crossing) - backtrack from aosMinElev
       const searchStart = new Date(t.getTime() - 300000);
       const aos0Time = refineXDegCrossing(satrec, observerGd, searchStart, aosMinElev, 0);
 
-      // Continue forward from AOS to find LOS crossing
-      let searchTime = new Date(aosMinElev.getTime() + stepS * 1000);
+      // Find LOS
+      let searchTime = new Date(aosMinElev.getTime() + stepSizeSeconds * 1000);
       let losMinElev: Date | null = null;
+      let prevElevSearch = getElevationAtTime(satrec, observerGd, searchTime);
 
-      // Cache elevation for inner loop
-      let innerPrevElev = getElevationAtTime(satrec, observerGd, searchTime);
+      while (searchTime < endTime) {
+        if (signal?.cancelled) break;
 
-      while (searchTime < absoluteCutoff) {
-        const tSearchNext = new Date(searchTime.getTime() + stepS * 1000);
-
-        const elevSearch1 = innerPrevElev;
+        const tSearchNext = new Date(searchTime.getTime() + stepSizeSeconds * 1000);
+        const elevSearch1 = prevElevSearch;
         const elevSearch2 = getElevationAtTime(satrec, observerGd, tSearchNext);
-
-        innerPrevElev = elevSearch2;
+        prevElevSearch = elevSearch2;
 
         if (!isFinite(elevSearch1) || !isFinite(elevSearch2)) {
           searchTime = tSearchNext;
@@ -363,7 +364,7 @@ export async function computeSatellitePassesALT(
         }
 
         // Found falling crossing
-        if (elevSearch1 >= minElevation && elevSearch2 < minElevation) {
+        if ((elevSearch1 - minElevation) * (elevSearch2 - minElevation) < 0 && elevSearch1 > elevSearch2) {
           losMinElev = refineXDegCrossing(satrec, observerGd, searchTime, tSearchNext, minElevation);
           break;
         }
@@ -372,14 +373,13 @@ export async function computeSatellitePassesALT(
       }
 
       if (losMinElev) {
-        // Find 0-degree crossing after LOS (LOS0)
+        // Find LOS0 (0-degree crossing) - backtrack then search forward
         const searchEnd = backtrackTillXDeg(satrec, observerGd, losMinElev, -300000, 0);
         const los0Time = refineXDegCrossing(satrec, observerGd, losMinElev, searchEnd, 0);
 
-        // Calculate max elevation between AOS and LOS
+        // Calculate max elevation
         const { maxElevation, maxTime } = refineMaxElevation(satrec, observerGd, aosMinElev, losMinElev);
 
-        // Create complete pass
         passes.push({
           aos: aosMinElev.toISOString(),
           los: losMinElev.toISOString(),
@@ -390,10 +390,13 @@ export async function computeSatellitePassesALT(
           duration: (losMinElev.getTime() - aosMinElev.getTime()) / 1000,
         });
 
-        passCount++;
-        if (onProgress) onProgress(filterPasses(passes));
-        // Jump to end of pass to continue searching
-        t = new Date(losMinElev.getTime() + stepS * 1000);
+        // Report progress
+        if (onProgress) {
+          onProgress(filterPasses(passes));
+        }
+
+        // Jump to end of pass
+        t = new Date(losMinElev.getTime() + stepSizeSeconds * 1000);
         prevElev = getElevationAtTime(satrec, observerGd, t);
         continue;
       }
@@ -402,17 +405,145 @@ export async function computeSatellitePassesALT(
     t = tNext;
   }
 
-  // Final progress update
-  const filteredPasses = filterPasses(passes);
-  if (onProgress) onProgress(filteredPasses.length);
+  return filterPasses(passes);
+}
 
-  if (filteredPasses.length < passes.length) {
-    console.warn(
-      'Incomplete pass calculation detected. The prediction window may be too short. Consider increasing the lookahead period.'
-    );
+/**
+ * Compute only the next upcoming pass
+ * If currently in a pass, returns the current pass
+ * Otherwise returns the next future pass
+ * OPTIMIZED: Stops as soon as first valid pass is found
+ */
+export async function computeNextPass(
+  db: ExpoSQLiteDrizzleDB,
+  noradId: number
+): Promise<SatellitePass | null> {
+  // Get satellite TLE
+  const sat = db
+    .select()
+    .from(Satellites)
+    .where(eq(Satellites.noradId, noradId))
+    .get();
+
+  if (!sat) {
+    console.warn(`Satellite ${noradId} not found`);
+    return null;
   }
 
-  return filteredPasses;
+  const satrec = satellite.twoline2satrec(sat.tle1, sat.tle2);
+  const location = await getLocationFromSettings(db);
+  const settings = await getSettings();
+  const minElevation = settings.MIN_ELEVATION;
+  const stepSizeSeconds = await getStepSizeFromSettings();
+  const daysLookAhead = settings.DAYS_TO_LOOK_AHEAD;
+
+  const observerGd = getObserverGd(
+    location.LATITUDE,
+    location.LONGITUDE,
+    location.ALTITUDE / 1000
+  );
+
+  const now = new Date();
+  const endTime = new Date(now.getTime() + daysLookAhead * 24 * 60 * 60 * 1000);
+
+  // Check if we're currently in a pass (above 0 degrees)
+  const currentElevation = getElevationAtTime(satrec, observerGd, now);
+
+  let t = new Date(now);
+
+  // If currently above 0 degrees, backtrack to find the start of this pass
+  if (currentElevation > 0) {
+    console.log(`Currently in a pass (elevation: ${currentElevation.toFixed(2)}°), backtracking to AOS0...`);
+    t = backtrackTillXDeg(satrec, observerGd, now, 300000, 0);
+    console.log(`Backtracked to: ${t.toISOString()}`);
+  }
+
+  // Search for the first pass only
+  let prevElev = getElevationAtTime(satrec, observerGd, t);
+
+  while (t < endTime) {
+    const tNext = new Date(t.getTime() + stepSizeSeconds * 1000);
+    const elev1 = prevElev;
+    const elev2 = getElevationAtTime(satrec, observerGd, tNext);
+    prevElev = elev2;
+
+    if (!isFinite(elev1) || !isFinite(elev2)) {
+      t = tNext;
+      continue;
+    }
+
+    // Detect rising pass (crossing minElevation threshold)
+    if ((elev1 - minElevation) * (elev2 - minElevation) < 0 && elev1 < elev2) {
+      const aosMinElev = refineXDegCrossing(satrec, observerGd, t, tNext, minElevation);
+
+      // Find AOS0 (0-degree crossing)
+      const searchStart = new Date(t.getTime() - 300000);
+      const aos0Time = refineXDegCrossing(satrec, observerGd, searchStart, aosMinElev, 0);
+
+      // Find LOS
+      let searchTime = new Date(aosMinElev.getTime() + stepSizeSeconds * 1000);
+      let losMinElev: Date | null = null;
+      let prevElevSearch = getElevationAtTime(satrec, observerGd, searchTime);
+
+      while (searchTime < endTime) {
+        const tSearchNext = new Date(searchTime.getTime() + stepSizeSeconds * 1000);
+        const elevSearch1 = prevElevSearch;
+        const elevSearch2 = getElevationAtTime(satrec, observerGd, tSearchNext);
+        prevElevSearch = elevSearch2;
+
+        if (!isFinite(elevSearch1) || !isFinite(elevSearch2)) {
+          searchTime = tSearchNext;
+          continue;
+        }
+
+        // Found falling crossing
+        if ((elevSearch1 - minElevation) * (elevSearch2 - minElevation) < 0 && elevSearch1 > elevSearch2) {
+          losMinElev = refineXDegCrossing(satrec, observerGd, searchTime, tSearchNext, minElevation);
+          break;
+        }
+
+        searchTime = tSearchNext;
+      }
+
+      if (losMinElev) {
+        // Find LOS0 (0-degree crossing)
+        const searchEnd = backtrackTillXDeg(satrec, observerGd, losMinElev, -300000, 0);
+        const los0Time = refineXDegCrossing(satrec, observerGd, losMinElev, searchEnd, 0);
+
+        // Calculate max elevation
+        const { maxElevation, maxTime } = refineMaxElevation(satrec, observerGd, aosMinElev, losMinElev);
+
+        const pass: SatellitePass = {
+          aos: aosMinElev.toISOString(),
+          los: losMinElev.toISOString(),
+          aos0: aos0Time.toISOString(),
+          los0: los0Time.toISOString(),
+          maxElevation: maxElevation,
+          maxElevationTime: maxTime.toISOString(),
+          duration: (losMinElev.getTime() - aosMinElev.getTime()) / 1000,
+        };
+
+
+        if (
+          pass.aos &&
+          pass.los &&
+          pass.aos0 &&
+          pass.los0 &&
+          pass.maxElevationTime &&
+          isFinite(pass.maxElevation) &&
+          pass.duration >= 0
+        ) {
+          console.log(`Next pass found - AOS: ${pass.aos}, Max Elevation: ${pass.maxElevation.toFixed(2)}°`);
+          return pass;
+        }
+      }
+    }
+
+    t = tNext;
+  }
+
+  console.log('No passes found in the search window');
+  return null;
 }
 
 

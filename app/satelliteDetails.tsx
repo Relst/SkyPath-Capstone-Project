@@ -27,11 +27,13 @@ function isGeostationaryFromOrbitalData({
   apogee,
   perigee,
 }: {
-  period: number;
-  inclination: number;
-  apogee: number;
-  perigee: number;
+  period: number | null;
+  inclination: number | null;
+  apogee: number | null;
+  perigee: number | null;
 }): boolean {
+  if (period == null) return false;
+
   const isPeriodOk = Math.abs(period - 1436) < 10;
   return isPeriodOk;
 }
@@ -71,10 +73,17 @@ export default function SatelliteDetails() {
     }
     ).from(SatelliteCatalogue)
       .where(
-        eq(SatelliteCatalogue.noradCatId, id)
+        eq(SatelliteCatalogue.noradCatId, noradId)
       ).get()
-    const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
-    setGeosynchronous(isGEO)
+
+    if (sat) {
+      const isGEO = isGeostationaryFromOrbitalData(sat) ? "Yes" : "No";
+      setGeosynchronous(isGEO);
+    } else {
+      setGeosynchronous("Unknown");
+    }
+
+
     setIsFavourite(isSatelliteInFavourites(noradId, db))
     }, []);
   const changedRef = useRef(false);
