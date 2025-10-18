@@ -10,11 +10,14 @@ import { checkAndUpdateCatalogue, checkAndUpdateSatellites } from "@/hooks/useAp
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import React, { useState } from "react";
+import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
+
+export const baseNoradIds = [25544]
 
 export async function remakeTables(db : ExpoSQLiteDrizzleDB) {
   db.run(sql`DROP TABLE IF EXISTS Satellites`);
@@ -49,6 +52,7 @@ async function resetAndShowTables(db : ExpoSQLiteDrizzleDB,
   setName("Fetching Satellite Catalogue");
   await checkAndUpdateCatalogue(db, showModal, setName, "Fetching");
   await checkAndUpdateSatellites(db, showModal, setName);
+  await addBackFavouriteSatellites(baseNoradIds, db);
 
 
 }
