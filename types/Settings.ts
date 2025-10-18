@@ -24,7 +24,7 @@ export const LOCATION_MODES = [
 export const SETTINGS_OPTIONS = {   // can only be "ALL" or "Specific"
   TIME_TO_UPDATE: { min: 1, max: 72 } ,                   // 0..72 hours (3*24)
   DAYS_TO_LOOK_AHEAD: { min: 1, max: 10 },                 // 1..10 days
-  MIN_ELEVATION :{min : 0, max : 90},
+  MIN_ELEVATION :{min : 6, max : 90},
   LOCATION: {                                          // latitude, longitude, altitude can be any number
     LONGITUDE: { min: -180, max: 180 },
     LATITUDE: { min: -90, max: 90 },

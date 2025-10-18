@@ -142,7 +142,6 @@ export default function UserSettings() {
     };
     try {
       await setSettings(coerced, db, setShowModal, setName);
-      Alert.alert("Success", "Settings saved!");
     } catch (err) {
       console.error(err);
       Alert.alert("Error", err instanceof Error ? err.message : "Failed to save settings");
