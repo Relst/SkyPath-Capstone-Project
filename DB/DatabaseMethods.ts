@@ -88,7 +88,8 @@ export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDrizzleDB): Prom
     tle2: r.tle2,
     lastRequested: Date.now().toString(),
   }));
-
+  await db.delete(Satellites);
+  console.log("The current number of Satellites is : ", await db.$count(Satellites))
   await upsertSatellites(db, satellites, 1000);
   await cleanupCatalogueSatellites(db)
 console.log("All satellites stored successfully");

@@ -36,9 +36,8 @@ async function resetAndShowTables(db : ExpoSQLiteDrizzleDB,
   console.log('Satellite table count:', count)
 
   setName("Fetching Satellite Catalogue");
-  await checkAndUpdateCatalogue(db, showModal)
-  setName("Fetching Satellites TLE Data");
-  await checkAndUpdateSatellites(db, showModal)
+  await checkAndUpdateCatalogue(db, showModal, setName, "Fetching");
+  await checkAndUpdateSatellites(db, showModal, setName);
 
 
 }

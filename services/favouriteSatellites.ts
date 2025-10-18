@@ -58,7 +58,7 @@ export function getAllFavouriteSatelliteIds(db: ExpoSQLiteDrizzleDB) {
 
 
 
-export function isSatelliteInFavourites(noradId: number, db: ExpoSQLiteDatabase) {
+export function isSatelliteInFavourites(noradId: number, db: ExpoSQLiteDrizzleDB) {
   const satellite = db
     .select()
     .from(FavouriteSatellites)
