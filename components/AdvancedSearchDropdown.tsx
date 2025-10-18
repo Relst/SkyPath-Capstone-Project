@@ -21,7 +21,7 @@ import { DropdownSelect } from "react-native-input-select";
 export interface SearchFilters {
   owner?: string;
   launchSite?: string;
-  opsStatus?: string;
+  opsStatusCode?: string;
   objectType?: string;
   orbitCenter?: string;
   orbitType?: string;
@@ -161,9 +161,9 @@ export default function AdvancedSearchDropdown({
             <Text style={styles.label}>Ops Status</Text>
             <DropdownSelect
               options={OPS_STATUS} // list of options to choose from
-              selectedValue={filters.opsStatus || ""} // currently selected value
+              selectedValue={filters.opsStatusCode || ""} // currently selected value
               onValueChange={(value: any) =>
-                handleFilterChange("opsStatus", value)
+                handleFilterChange("opsStatusCode", value)
               } // callback when selection changes
               primaryColor="#007AFF" // controls the color of the checkbox when selected | takes a ColorValue (refer to source code)
               dropdownStyle={styles.dropdownStyles} // controls the pressable box dropdown
