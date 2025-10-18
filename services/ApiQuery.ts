@@ -117,6 +117,7 @@ export function canDownloadTLE(name : string = "satellite data"): Promise<boolea
     console.log(`Network type: ${networkType}, Mobile Data Setting: ${settings.MOBILE_DATA}`);
     if (networkType === "NONE") {
       Alert.alert(`Cannot update ${name}: No network connection`);
+      resolve(false);
     } else if (networkType === "WIFI") {
       resolve(true);
     } else if (networkType === "CELLULAR") {
