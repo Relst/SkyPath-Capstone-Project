@@ -4,9 +4,29 @@ import {eq, inArray} from "drizzle-orm";
 import * as schema from "@/DB/schema";
 import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
+export async function addBackFavouriteSatellites(
+  noradIds: number[],
+  db: ExpoSQLiteDrizzleDB
+) {
+  // Get existing NORAD IDs from parent Satellites table
+  const existing = db
+    .select({ noradId: Satellites.noradId })
+    .from(Satellites)
+    .where(inArray(Satellites.noradId,noradIds))
+    .all()
+    .map(row => row.noradId);
 
-class numbe {
+  console.log("Existing Favourites: ",existing);
+  for (const noradId of existing) {
+    db
+      .insert(FavouriteSatellites)
+      .values({ noradId })
+      .onConflictDoNothing()
+      .run();
+  }
 }
+
+
 
 export async function toggleFavouriteSatellite(noradID: number, db : ExpoSQLiteDrizzleDB) {
   const existing = db
