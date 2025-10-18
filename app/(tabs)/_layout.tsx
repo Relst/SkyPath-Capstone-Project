@@ -18,7 +18,8 @@ export default function TabLayout() {
   const { success , error} = useDrizzleWithMigrations();
   const hasInitialized = useRef(false);
   const [showModal, setShowModal] = useState(false);
-  const backgroundUpdater = useAppBackgroundUpdater(setShowModal, success);
+  const [name, setName] = useState("");
+  const backgroundUpdater = useAppBackgroundUpdater(setShowModal, success, setName);
   const router = useRouter();
   // Control modal visibility
 
@@ -37,7 +38,7 @@ export default function TabLayout() {
   return (
     <>
       {/* RefreshApplicationModal handles all steps, validation, and batch progress internally */}
-      <RefreshApplicationModal visible={showModal} message="Fetching data..." />
+      <RefreshApplicationModal visible={showModal} message={name} />
 
 
       {/* Bottom Tabs */}
