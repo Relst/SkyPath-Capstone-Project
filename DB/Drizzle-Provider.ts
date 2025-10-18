@@ -41,17 +41,12 @@ export async function initSQLiteDatabase(db: SQLiteDatabase) {
 }
 
 
-let internalReset = false;
 export function useDrizzleWithMigrations() {
     const db = useDrizzleDB();
     const { success, error } = useMigrations(db, migrations);
     if (error) {
         console.error("Failed to run migrations:", error);
-        if (!internalReset) {
-            remakeTables(db,
-            ).then(s => console.log("Reset Once")); // deletes all tables and remakes with drizzle
-            internalReset = true;
-        }
+        return {success: true, error}; // allow us to return a true success just to reset application
     }
     return {success, error};
 }
