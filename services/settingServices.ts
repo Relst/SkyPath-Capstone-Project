@@ -19,58 +19,76 @@ export async function getSettings(): Promise<USER_SETTINGS> {
 }
 
 
-async function updateIfChangedLocation(
+async function updateIfSettingsChanged(
   OldSettings: USER_SETTINGS,
-  NewSetting: USER_SETTINGS,
+  NewSettings: USER_SETTINGS,
   db: ExpoSQLiteDrizzleDB,
-  setModal? : ((visible: boolean) => void),
-  setName? : (name: string) => void
+  setModal?: ((visible: boolean) => void),
+  setName?: (name: string) => void
 ) {
   console.log("Old settings:", OldSettings);
-  console.log("New settings:", NewSetting);
+  console.log("New settings:", NewSettings);
 
   // Case 1: Both are LiveTrackingCustomAltitude
   if (
     OldSettings.LOCATION_MODE === "LiveTrackingCustomAltitude" &&
-    NewSetting.LOCATION_MODE === "LiveTrackingCustomAltitude"
+    NewSettings.LOCATION_MODE === "LiveTrackingCustomAltitude"
   ) {
-    if (OldSettings.CUSTOM_ALTITUDE !== NewSetting.CUSTOM_ALTITUDE) {
+    if (OldSettings.CUSTOM_ALTITUDE !== NewSettings.CUSTOM_ALTITUDE) {
       console.log("Recomputing Live Tracking Custom Altitude change");
-      if (setModal) setModal(true)
-      if (setName) setName("Recomputing Passes for Altitude Change")
+      if (setName) setName("Recomputing Passes for Altitude Change");
+      if (setModal) setModal(true);
       await recomputeAllPasses(db);
-      if (setModal) setModal(false)
+      if (setModal) setModal(false);
       return;
     }
   }
   // Case 2: Both are CustomLocation
   else if (
     OldSettings.LOCATION_MODE === "CustomLocation" &&
-    NewSetting.LOCATION_MODE === "CustomLocation"
+    NewSettings.LOCATION_MODE === "CustomLocation"
   ) {
-    // Deep compare location (latitude, longitude, altitude, etc.)
     const sameLocation =
-      OldSettings.LOCATION.LATITUDE === NewSetting.LOCATION.LATITUDE &&
-      OldSettings.LOCATION.LONGITUDE === NewSetting.LOCATION.LONGITUDE &&
-      OldSettings.LOCATION.ALTITUDE === NewSetting.LOCATION.ALTITUDE;
+      OldSettings.LOCATION.LATITUDE === NewSettings.LOCATION.LATITUDE &&
+      OldSettings.LOCATION.LONGITUDE === NewSettings.LOCATION.LONGITUDE &&
+      OldSettings.LOCATION.ALTITUDE === NewSettings.LOCATION.ALTITUDE;
 
     if (!sameLocation) {
       console.log("Recomputing Custom Location change");
-      if (setName) setName("Recomputing Passes for Custom Location Change")
-      if (setModal) setModal(true)
+      if (setName) setName("Recomputing Passes for Custom Location Change");
+      if (setModal) setModal(true);
       await recomputeAllPasses(db);
-      if (setModal) setModal(false)
+      if (setModal) setModal(false);
       return;
     }
   }
-
   // Case 3: Mode has changed entirely
-  else if (OldSettings.LOCATION_MODE !== NewSetting.LOCATION_MODE) {
+  else if (OldSettings.LOCATION_MODE !== NewSettings.LOCATION_MODE) {
     console.log("Recomputing Mode Change");
-    if (setName) setName("Recomputing Passes for Location Mode Change")
+    if (setName) setName("Recomputing Passes for Location Mode Change");
     if (setModal) setModal(true);
     await recomputeAllPasses(db);
-    if (setModal) setModal(false)
+    if (setModal) setModal(false);
+    return;
+  }
+
+  // Check for minimum elevation change (requires full recompute)
+  if (OldSettings.MIN_ELEVATION !== NewSettings.MIN_ELEVATION) {
+    console.log("Recomputing due to MinElevation change");
+    if (setName) setName("Recomputing Passes for Elevation Change");
+    if (setModal) setModal(true);
+    await recomputeAllPasses(db);
+    if (setModal) setModal(false);
+    return;
+  }
+
+  // Check for days to look ahead change (only needs refresh - adjust time window)
+  if (OldSettings.DAYS_TO_LOOK_AHEAD !== NewSettings.DAYS_TO_LOOK_AHEAD) {
+    console.log("Days to look ahead has changed, refreshing");
+    if (setName) setName("Refreshing Passes for Look Ahead Time Change");
+    if (setModal) setModal(true);
+    await refreshFavouritePasses(db);
+    if (setModal) setModal(false);
     return;
   }
 }
@@ -100,10 +118,10 @@ export async function setSettings(newSettings: USER_SETTINGS, db : ExpoSQLiteDri
     console.log(newSettings);
     if (valid) {
         await AsyncStorage.setItem('userSettings', JSON.stringify(newSettings));
-        await updateIfChangedLocation(OLD_SETTINGS, newSettings, db, setCalculating, setName);
-        await updateIfChangedLookAheadTime(OLD_SETTINGS.DAYS_TO_LOOK_AHEAD,
-            newSettings.DAYS_TO_LOOK_AHEAD, db, setCalculating, setName);
-        console.log("Settings saved.");
+        await updateIfSettingsChanged(OLD_SETTINGS, newSettings, db, setCalculating, setName);
+        if (setCalculating) setCalculating(true);
+        if (setName) setName("Success")
+        if (setCalculating) setTimeout(() => {setCalculating(false);}, 500);
     }
     else{
         throw new Error("Invalid settings: validation failed")

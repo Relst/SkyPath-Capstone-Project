@@ -7,14 +7,24 @@ import { SatelliteCatalogue } from "@/DB/schema";
 import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
 import { isSatelliteInFavourites, toggleFavouriteSatellite } from "@/services/favouriteSatellites";
 import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
-import { getSettings } from "@/services/settingServices";
+import {getSettings, setSettings} from "@/services/settingServices";
 import { SatellitePass } from '@/types/satellite';
 import { DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
 import { Ionicons, MaterialIcons } from '@expo/vector-icons'; // Add this import
 import { eq } from "drizzle-orm";
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import React, {ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View} from 'react-native';
+import React, {
+    ActivityIndicator,
+    Modal,
+    Pressable,
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    TouchableWithoutFeedback,
+    View
+} from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
 
 export const navigationOptions = {
@@ -64,11 +74,17 @@ export default function SatelliteDetails() {
   const db = useDrizzleDB();
   const [isFavourite, setIsFavourite] = useState<boolean>(false);
 
+  const [showSettingsDropdown, setShowSettingsDropdown] = useState(false);
+  const [showElevationInput, setShowElevationInput] = useState(false);
+  const [newElevation, setNewElevation] = useState('');
+  const [showMode, setShowMode] = useState('X');
+
+
 
   const [passes, setPasses] = useState<SatellitePass[]>([]);
   const [calculating, setCalculating] = useState(false);
   const [viewingPassId, setViewingPassId] = useState<number>(0); // 0 = none selected
-  const [settings, setSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
+  const [settings, setCurrentSettings] = useState<USER_SETTINGS>(DEFAULT_USER_SETTINGS);
   const [foundPassCount, setFoundPassCount] = useState(0);
   const [geosynchronous, setGeosynchronous] = useState<
     string>("N/A")
@@ -122,7 +138,7 @@ export default function SatelliteDetails() {
     async function loadPasses() {
       setCalculating(true);
       const settings = await getSettings();
-      setSettings(settings);
+      setCurrentSettings(settings);
       const daysLookAhead = (settings).DAYS_TO_LOOK_AHEAD;
       const computed = await computeSatellitePassesForSatellite(
           db,
@@ -145,6 +161,7 @@ export default function SatelliteDetails() {
                     // No target pass provided, use default behavior
                     const now = new Date();
                     const firstUpcomingIndex = pass.findIndex(p => immediatePassIndex(p, now));
+
                     setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : prev);
                   }
                 }
@@ -161,7 +178,7 @@ export default function SatelliteDetails() {
           if (!changedRef.current) {
                 const now = new Date();
                 const firstUpcomingIndex = computed.findIndex(pass => immediatePassIndex(pass, now));
-                setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : prev);
+                setViewingPassId(prev => firstUpcomingIndex !== -1 ? firstUpcomingIndex + 1 : (prev !== 0 ? prev : 1));
           }
       }
       setCalculating(false);
@@ -237,71 +254,250 @@ export default function SatelliteDetails() {
         </TouchableOpacity>
       </Pressable>
 
-      {/* Pop-out Section Modal (sibling of header so taps outside will register correctly) */}
-      <Modal
-        transparent
-        visible={menuVisible}
-        animationType="fade"
-        onRequestClose={() => setMenuVisible(false)}
-      >
-        <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
-          <View style={{
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.2)',
-          }}>
-            <TouchableWithoutFeedback>
-              <View style={{
-                position: 'absolute',
-                top: 40,
-                right: 16,
-                flexDirection: 'row',
-                zIndex: 20,
-              }}>
-                <View style={{
-                  backgroundColor: '#202a3c',
-                  borderRadius: 12,
-                  flexDirection: 'row',
-                  paddingVertical: 6,
-                  paddingHorizontal: 3,
-                  elevation: 8,
-                  shadowColor: '#000',
-                  shadowOpacity: 0.2,
-                  shadowRadius: 8,
-                  shadowOffset: { width: 0, height: 2 },
-                }}>
-                  <Pressable
+      {/* Pop-out Section Modal */}
+        <Modal
+          transparent
+          visible={menuVisible}
+          animationType="fade"
+          onRequestClose={() => setMenuVisible(false)}
+        >
+          <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+            <View
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(0,0,0,0.2)',
+              }}
+            >
+              <TouchableWithoutFeedback>
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 40,
+                    right: 16,
+                    flexDirection: 'row',
+                    zIndex: 20,
+                  }}
+                >
+                  <View
                     style={{
-                      marginHorizontal: 2,
-                      padding: 8,
-                      borderRadius: 8,
-                      backgroundColor: '#26334d',
-                      alignItems: 'center',
-                      justifyContent: 'center',
+                      backgroundColor: '#202a3c',
+                      borderRadius: 12,
+                      flexDirection: 'row',
+                      paddingVertical: 6,
+                      paddingHorizontal: 3,
+                      elevation: 8,
+                      shadowColor: '#000',
+                      shadowOpacity: 0.2,
+                      shadowRadius: 8,
+                      shadowOffset: { width: 0, height: 2 },
                     }}
-                    android_ripple={{ color: '#415A77' }}
                   >
-                    <Ionicons name="settings-outline" size={24} color="#FFFFFF" />
-                  </Pressable>
-                    <FavouriteButton
-                        noradCatId={noradId}
-                        isFavourite={isFavourite}
-                        onToggle={toggleFavourite}
-                        style={{
-                      marginHorizontal: 2,
-                      padding: 8,
-                      borderRadius: 8,
-                      backgroundColor: '#26334d',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+                    {/* ⚙️ Settings Button */}
+                    <Pressable
+                      onPress={() => setShowSettingsDropdown((prev) => !prev)}
+                      style={{
+                        marginHorizontal: 2,
+                        padding: 8,
+                        borderRadius: 8,
+                        backgroundColor: '#26334d',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                      android_ripple={{ color: '#415A77' }}
                     >
-                    </FavouriteButton>
+                      <Ionicons name="settings-outline" size={24} color="#FFFFFF" />
+                    </Pressable>
+
+                    {/* ⭐ Favourite */}
+                    <FavouriteButton
+                      noradCatId={noradId}
+                      isFavourite={isFavourite}
+                      onToggle={toggleFavourite}
+                      style={{
+                        marginHorizontal: 2,
+                        padding: 8,
+                        borderRadius: 8,
+                        backgroundColor: '#26334d',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    />
+                  </View>
+
+                  {/* ⚙️ Dropdown for settings options */}
+                  {showSettingsDropdown && (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: 40,
+                        right: 0,
+                        backgroundColor: '#26334d',
+                        borderRadius: 10,
+                        paddingVertical: 6,
+                        paddingHorizontal: 10,
+                        shadowColor: '#000',
+                        shadowOpacity: 0.3,
+                        shadowRadius: 10,
+                        elevation: 10,
+                      }}
+                    >
+                      <TouchableOpacity
+                        onPress={() => {
+                          setShowSettingsDropdown(false);
+                          setMenuVisible(false);
+                          setShowElevationInput(true);
+                        }}
+                        style={{ paddingVertical: 8 }}
+                      >
+                        <Text style={{ color: '#fff', fontSize: 15 }}>
+                          Change Minimum Elevation
+                        </Text>
+                      </TouchableOpacity>
+
+                      {showMode === 'X' ? (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setShowMode('0');
+                          setShowSettingsDropdown(false);
+                          setMenuVisible(false);
+                        }}
+                        style={{ paddingVertical: 8 }}
+                      >
+                        <Text style={{ color: '#fff', fontSize: 15 }}>Start Pass from 0°</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setShowMode('X');
+                          setShowSettingsDropdown(false);
+                          setMenuVisible(false);
+                        }}
+                        style={{ paddingVertical: 8 }}
+                      >
+                        <Text style={{ color: '#fff', fontSize: 15 }}>
+                          Start Pass from {settings.MIN_ELEVATION}°
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    </View>
+                  )}
+                </View>
+              </TouchableWithoutFeedback>
+            </View>
+          </TouchableWithoutFeedback>
+        </Modal>
+        {/* Change Minimum Elevation Modal */}
+        <Modal
+          transparent
+          visible={showElevationInput}
+          animationType="fade"
+          onRequestClose={() => setShowElevationInput(false)}
+        >
+          <TouchableWithoutFeedback onPress={() => setShowElevationInput(false)}>
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor: 'rgba(0,0,0,0.4)',
+                }}
+              >
+                <View
+                  style={{
+                    backgroundColor: '#202a3c',
+                    borderRadius: 12,
+                    padding: 20,
+                    width: '80%',
+                    maxWidth: 320,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: '#fff',
+                      fontSize: 16,
+                      fontWeight: '600',
+                      marginBottom: 12,
+                    }}
+                  >
+                    Enter new minimum elevation (°)
+                  </Text>
+
+                  <View>
+                    <TextInput
+                      value={newElevation}
+                      onChangeText={(text) => {
+                        const filtered = text.replace(/[^0-9]/g, '');
+                        setNewElevation(filtered);
+                      }}
+                      placeholder={`${settings.MIN_ELEVATION}`}
+                      placeholderTextColor="#8994b6"
+                      keyboardType="numeric"
+                      style={{
+                        borderWidth: 1,
+                        borderColor: '#8994b6',
+                        borderRadius: 8,
+                        color: '#fff',
+                        padding: 10,
+                        fontSize: 16,
+                        marginBottom: 4,
+                      }}
+                    />
+                    <Text style={{ color: '#8994b6', fontSize: 12, marginBottom: 16 }}>
+                      Minimum: 6°
+                    </Text>
+                  </View>
+
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <TouchableOpacity
+                      onPress={() => setShowElevationInput(false)}
+                      style={{
+                        backgroundColor: '#415A77',
+                        paddingVertical: 10,
+                        paddingHorizontal: 18,
+                        borderRadius: 8,
+                      }}
+                    >
+                      <Text style={{ color: '#fff', fontWeight: '600' }}>Cancel</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={async () => {
+                        const value = parseInt(newElevation, 10);
+                        if (!newElevation || value < 6) return;
+
+                        const updated = { ...settings, MIN_ELEVATION: value };
+                        await setSettings(updated, db);
+
+                        // reload same screen with same pass
+                        router.replace({
+                          pathname: `/satelliteDetails`,
+                          params: {
+                            id: noradId,
+                            passAos: currentPass.aos,
+                            passLos: currentPass.los,
+                          },
+                        });
+
+                        setShowElevationInput(false);
+                        setNewElevation('');
+                      }}
+                      disabled={!newElevation || parseInt(newElevation, 10) < 6}
+                      style={{
+                        backgroundColor: (!newElevation || parseInt(newElevation, 10) < 6) ? '#415A77' : '#007AFF',
+                        paddingVertical: 10,
+                        paddingHorizontal: 18,
+                        borderRadius: 8,
+                        opacity: (!newElevation || parseInt(newElevation, 10) < 6) ? 0.5 : 1,
+                      }}
+                    >
+                      <Text style={{ color: '#fff', fontWeight: '600' }}>Save</Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
+        </Modal>
+
 
       <View style={{ paddingTop: 94, paddingBottom: 12 }}>
         <Text
@@ -333,8 +529,8 @@ export default function SatelliteDetails() {
         <View style={{ marginLeft: 16, marginRight: 16 }}>
           <SatellitePassViewField
             ViewingPassId={viewingPassId}
-            start={new Date(currentPass.aos)}
-            end={new Date(currentPass.los)}
+            start={showMode == "X" ? new Date(currentPass.aos) : new Date(currentPass.aos0)}
+            end={showMode == "X" ? new Date(currentPass.los) : new Date(currentPass.los0)}
             tle1={satelliteData.tle1}
             tle2={satelliteData.tle2}
             resolution={20}

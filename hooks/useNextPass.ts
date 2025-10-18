@@ -1,8 +1,9 @@
 import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
 import { computeNextPass } from "@/services/satellitePassService";
 import { useEffect, useRef, useState } from "react";
+import {USER_SETTINGS} from "@/types/Settings";
 
-interface NextPass {
+export interface NextPass {
   id: number;
   satelliteName: string;
   aos0: string;
@@ -14,16 +15,17 @@ interface NextPass {
 }
 
 interface PassCache {
-  pass: NextPass;
+  pass: NextPass | null;
   timeoutId: ReturnType< typeof setTimeout> | null;
 }
 
 interface UseNextPassesParams {
   satellites: { name: string; noradId: number }[];
   db: ExpoSQLiteDrizzleDB;
+  currentSettings : USER_SETTINGS;
 }
 
-export function useNextPasses({ satellites, db }: UseNextPassesParams) {
+export function useNextPasses({ satellites, db , currentSettings}: UseNextPassesParams) {
   const [nextPasses, setNextPasses] = useState<NextPass[]>([]);
   const [loadingPasses, setLoadingPasses] = useState<Set<number>>(new Set());
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -68,6 +70,7 @@ export function useNextPasses({ satellites, db }: UseNextPassesParams) {
           tle1: result.tle1,
           tle2: result.tle2,
         };
+        console.log(result)
 
 
         // Clear any existing timeout for this satellite
@@ -117,12 +120,19 @@ export function useNextPasses({ satellites, db }: UseNextPassesParams) {
       } else {
         console.log(`No pass found for ${name}`);
         // Remove from cache and state if no pass found
-        const existingCache = passCache.current.get(noradId);
-        if (existingCache?.timeoutId) {
-          clearTimeout(existingCache.timeoutId);
-        }
-        passCache.current.delete(noradId);
+        // Schedule retry after 5 hours
+        const retryTimeout = setTimeout(() => {
+          console.log(`Retrying pass computation for ${name} after no pass found`);
+          computePassForSatellite(sat, false);
+        }, 5 * 60 * 60 * 1000); // 5 hours
 
+        // Store in cache only for retry tracking
+        passCache.current.set(noradId, {
+          pass: null, // safe here, not used in nextPasses
+          timeoutId: retryTimeout,
+        });
+
+        // Ensure nextPasses state stays clean
         setNextPasses(prev => prev.filter(p => p.id !== noradId));
       }
     } catch (error) {
@@ -136,6 +146,23 @@ export function useNextPasses({ satellites, db }: UseNextPassesParams) {
       });
     }
   };
+  useEffect(() => {
+    if (!currentSettings) return;
+
+    console.log("Settings changed, recomputing all cached satellites...");
+
+    passCache.current.forEach((cache, id) => {
+      const sat = satellites.find(s => s.noradId === id);
+      if (!sat) return;
+
+      if (cache.timeoutId) clearTimeout(cache.timeoutId);
+
+      cache.timeoutId = setTimeout(() => computePassForSatellite(sat, true), 0);
+    });
+  }, [currentSettings]);
+
+
+
 
   // Main effect: handle satellite list changes
   useEffect(() => {
@@ -184,7 +211,7 @@ export function useNextPasses({ satellites, db }: UseNextPassesParams) {
     return () => {
       // Don't clear timeouts on unmount, only on satellite changes
     };
-  }, [satellites, db]);
+  }, [satellites, db, currentSettings]);
 
   // Cleanup on unmount
   useEffect(() => {

@@ -126,8 +126,8 @@ export function formatTimeUntil(aosIso: string, losIso: string, now: number = Da
     const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     if (days > 0) return `Ends in, ${days}d ${hrs}h`;
-    if (hrs > 0) return `Ends in, now, ${hrs}h ${mins}m ${secs}`;
-    if (mins > 0) return `Ends innow, ${mins}m ${secs}s`;
+    if (hrs > 0) return `Ends in, ${hrs}h ${mins}m ${secs}`;
+    if (mins > 0) return `Ends in, ${mins}m ${secs}s`;
     return `Ends in, now, ${secs}s`;
   }
 };

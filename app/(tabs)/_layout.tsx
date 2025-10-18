@@ -47,7 +47,7 @@ export default function TabLayout() {
           tabBarButton: HapticTab,
           tabBarBackground: TabBarBackground,
           tabBarStyle: Platform.select({
-            ios: { position: "absolute" }, // overlay on iOS
+            ios: { position: "relative"}, // overlay on iOS
             default: {},
           }),
         }}
