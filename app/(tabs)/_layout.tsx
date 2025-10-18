@@ -9,6 +9,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
+import {baseNoradIds} from "@/app/(tabs)/settings";
+import {DEFAULT_USER_SETTINGS} from "@/types/Settings";
 
 
 
@@ -21,17 +25,37 @@ export default function TabLayout() {
   const [name, setName] = useState("");
   const backgroundUpdater = useAppBackgroundUpdater(setShowModal, success, setName);
   const router = useRouter();
+
   // Control modal visibility
 
     useEffect(() => {
         console.log("Errors", error, "|| Undefined == GOOD")
     }, [error]);
 
+
+  useEffect(() =>{
+      const initFavorites = async () => {
+        try {
+          const firstLaunch = await AsyncStorage.getItem("FirstEverLaunch");
+          console.log("Is First Ever Launch", firstLaunch);
+
+          if (firstLaunch == null) {
+            await addBackFavouriteSatellites(baseNoradIds, db);
+            await AsyncStorage.setItem("FirstEverLaunch", "true");
+            await AsyncStorage.setItem("userSettings", JSON.stringify(DEFAULT_USER_SETTINGS));
+            console.log("Default favorites initialized");
+          }
+        } catch (e) {
+          console.error("Failed to initialize favorites:", e);
+        }
+      };
+
+      initFavorites();
+  },[])
+
   if (!success) {
-  return;
+  return null;
   }
-
-
 
   return (
     <>

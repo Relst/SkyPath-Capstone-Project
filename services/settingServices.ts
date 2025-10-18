@@ -13,7 +13,8 @@ export async function getSettings(): Promise<USER_SETTINGS> {
         return valid ? parsed : DEFAULT_USER_SETTINGS;
 
     } else {
-        console.log("Settings not found, loading defaults.");
+        console.log("Settings not found, loading defaults and setting as default.");
+        await AsyncStorage.setItem('userSettings', JSON.stringify(DEFAULT_USER_SETTINGS))
         return DEFAULT_USER_SETTINGS;
     }
 }
