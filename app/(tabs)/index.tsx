@@ -94,6 +94,7 @@ export default function HomeScreen() {
     db,
     currentSettings,
   });
+  const [currentTime, setCurrentTime] = useState(new Date());
 
 
 
@@ -160,10 +161,14 @@ export default function HomeScreen() {
     fetchPasses();
     fetchSettings();
     const interval = setInterval(fetchPasses, 30 * 1000)
+    const timerInterval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
 
     // optional cleanup
     return () => {
       clearInterval(interval);
+      clearInterval(timerInterval);
       console.log("HomeScreen lost focus")
 
     };
@@ -278,7 +283,7 @@ export default function HomeScreen() {
                 <Text style={styles.savedPassTime}>AOS {formatPassTime(pass.aos0)}</Text>
                 <Text style={styles.savedPassTime}>LOS {formatPassTime(pass.los0)}</Text>
                 <Text style={styles.savedPassCountdown}>
-                  <CountdownTimer aos={pass.aos0} los={pass.los0} />
+                  <CountdownTimer aos={pass.aos0} los={pass.los0} currentTime={currentTime}/>
                 </Text>
               </View>
 
@@ -296,7 +301,9 @@ export default function HomeScreen() {
           </ScrollView>
 
         </View>
-        <PassViewer nextPasses={nextPasses} navigateToDetailsToSpecificPass={navigateToDetailsToSpecificPass} />
+        <PassViewer nextPasses={nextPasses}
+                    navigateToDetailsToSpecificPass={navigateToDetailsToSpecificPass}
+                    currentTime={currentTime}/>
       </ScrollView>
     </View>
 
