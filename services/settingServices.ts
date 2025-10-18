@@ -82,6 +82,15 @@ async function updateIfSettingsChanged(
     return;
   }
 
+  if (OldSettings.PREDICTION_QUALITY !== NewSettings.PREDICTION_QUALITY) {
+      console.log("Recomputing Passes for PREDICTION_QUALITY");
+      if (setName) setName("Recomputing Passes for PREDICTION Change");
+      if (setModal) setModal(true);
+      await recomputeAllPasses(db);
+      if (setModal) setModal(false);
+      return;
+  }
+
   // Check for days to look ahead change (only needs refresh - adjust time window)
   if (OldSettings.DAYS_TO_LOOK_AHEAD !== NewSettings.DAYS_TO_LOOK_AHEAD) {
     console.log("Days to look ahead has changed, refreshing");

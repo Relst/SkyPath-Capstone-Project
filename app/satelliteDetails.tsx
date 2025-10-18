@@ -155,7 +155,6 @@ export default function SatelliteDetails() {
                       setViewingPassId(targetIndex + 1); // 1-indexed
                       setPassFound(true);
                       changedRef.current = true;
-                      console.log(`Found target pass at index ${targetIndex + 1}`);
                     }
                   } else if (!passAos && !passLos) {
                     // No target pass provided, use default behavior
@@ -463,10 +462,11 @@ export default function SatelliteDetails() {
                     <TouchableOpacity
                       onPress={async () => {
                         const value = parseInt(newElevation, 10);
-                        if (!newElevation || value < 6) return;
+                        if (!newElevation || value < 6 || value > 90) return;
 
                         const updated = { ...settings, MIN_ELEVATION: value };
                         await setSettings(updated, db);
+                        setShowElevationInput(false);
 
                         // reload same screen with same pass
                         router.replace({
@@ -478,12 +478,11 @@ export default function SatelliteDetails() {
                           },
                         });
 
-                        setShowElevationInput(false);
                         setNewElevation('');
                       }}
-                      disabled={!newElevation || parseInt(newElevation, 10) < 6}
+                      disabled={!newElevation || parseInt(newElevation, 10) < 6 || parseInt(newElevation) > 90}
                       style={{
-                        backgroundColor: (!newElevation || parseInt(newElevation, 10) < 6) ? '#415A77' : '#007AFF',
+                        backgroundColor: (!newElevation || parseInt(newElevation, 10) < 6 || parseInt(newElevation) > 90) ? '#415A77' : '#007AFF',
                         paddingVertical: 10,
                         paddingHorizontal: 18,
                         borderRadius: 8,

@@ -16,6 +16,17 @@ const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
 
+export async function remakeTables(db : ExpoSQLiteDrizzleDB) {
+  db.run(sql`DROP TABLE IF EXISTS Satellites`);
+  db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
+  db.run(sql`DROP TABLE IF EXISTS Favourites`);
+  db.run(sql`DROP TABLE IF EXISTS FavouriteSatellitePasses`);
+  db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
+
+  await migrate(db, migrations);
+  console.log('Migrations Finished');
+}
+
 async function resetAndShowTables(db : ExpoSQLiteDrizzleDB,
                                   showModal: (b : boolean) => void,
                                   setName : (s : string) => void
