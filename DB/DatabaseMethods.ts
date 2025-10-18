@@ -267,6 +267,8 @@ export async function storePasses(
             aos: pass.aos,
             los: pass.los,
             maxElevation: pass.maxElevation,
+            aos0 : pass.aos0,
+            los0 : pass.los0,
             maxElevationTime: pass.maxElevationTime,
             duration: pass.duration,
           })

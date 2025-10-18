@@ -92,3 +92,83 @@ export function azimuthToCompass(deg: number): string {
     const index = Math.round(deg / 22.5) % 16;
     return directions[index];
 }
+export function formatTimeUntil(aosIso: string, losIso: string, now: number = Date.now()){
+    const aos = new Date(aosIso).getTime();
+    const los = new Date(losIso).getTime();
+
+    if (now < aos) {
+    // Pass hasn't started yet
+    let diff = aos - now;
+    const secs = Math.floor(diff / 1000) % 60;
+    const mins = Math.floor(diff / (1000 * 60)) % 60;
+    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `Starts in: ${days}d ${hrs}h`;
+    if (hrs > 0) return `Starts in: ${hrs}h ${mins}m ${secs}`;
+    if (mins > 0) return `Starts in: ${mins}m ${secs}s`;
+    return `Starts in: ${secs}s`;
+  } else if (now > los) {
+    // Pass has ended
+    let diff = now - los;
+    const secs = Math.floor(diff / 1000) % 60;
+    const mins = Math.floor(diff / (1000 * 60)) % 60;
+    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `Completed: ${days}d ${hrs}h ago`;
+    if (hrs > 0) return `Completed: ${hrs}h ${mins}m ${secs} ago`;
+    if (mins > 0) return ` Completed: ${mins}m ${secs}s ago`;
+    return `${secs}s ago`;
+  } else {
+    // Currently passing
+    let diff = los - now;
+    const secs = Math.floor(diff / 1000) % 60;
+    const mins = Math.floor(diff / (1000 * 60)) % 60;
+    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `Ends in, ${days}d ${hrs}h`;
+    if (hrs > 0) return `Ends in, now, ${hrs}h ${mins}m ${secs}`;
+    if (mins > 0) return `Ends innow, ${mins}m ${secs}s`;
+    return `Ends in, now, ${secs}s`;
+  }
+};
+
+export function formatTimeUntilForDetails(aosIso: string, losIso: string){
+    const now = Date.now();
+    const aos = new Date(aosIso).getTime();
+    const los = new Date(losIso).getTime();
+
+    if (now < aos) {
+    // Pass hasn't started yet
+    let diff = aos - now;
+    const secs = Math.floor(diff / 1000) % 60;
+    const mins = Math.floor(diff / (1000 * 60)) % 60;
+    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `in ${days}d ${hrs}h`;
+    if (hrs > 0) return `in ${hrs}h ${mins}m ${secs}`;
+    if (mins > 0) return `in ${mins}m ${secs}s`;
+    return `in ${secs}s`;
+  } else if (now > los) {
+    // Pass has ended
+    let diff = now - los;
+    const secs = Math.floor(diff / 1000) % 60;
+    const mins = Math.floor(diff / (1000 * 60)) % 60;
+    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `${days}d ${hrs}h ago`;
+    if (hrs > 0) return `${hrs}h ${mins}m ${secs} ago`;
+    if (mins > 0) return `${mins}m ${secs}s ago`;
+    return `${secs}s ago`;
+  } else {
+    // Currently passing
+    let diff = los - now;
+    const secs = Math.floor(diff / 1000) % 60;
+    const mins = Math.floor(diff / (1000 * 60)) % 60;
+    const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `now, ${days}d ${hrs}h left`;
+    if (hrs > 0) return `now, ${hrs}h ${mins}m ${secs} left`;
+    if (mins > 0) return `now, ${mins}m ${secs}s left`;
+    return `now, ${secs}s left`;
+  }
+  };
