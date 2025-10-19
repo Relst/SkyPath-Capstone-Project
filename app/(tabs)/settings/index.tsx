@@ -124,11 +124,12 @@ export default function ApplicationSettings() {
             <View style={styles.menuTextBlock}>
               <Text style={styles.menuTitle}>Database</Text>
               <Text style={styles.menuDescription}>
-                Manage your local satellite data: repopulate the catalogue with latest TLEs, recalculate upcoming passes, or clear saved favourites.
+                Manage satellite data, upcoming passes, and saved favourites.
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
           </TouchableOpacity>
+
 
           {/*Additional Resources*/}
           <TouchableOpacity

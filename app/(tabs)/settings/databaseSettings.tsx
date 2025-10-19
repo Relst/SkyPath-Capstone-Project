@@ -3,25 +3,48 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satellites} from "@/DB/schema";
+import {checkAndUpdateCatalogue, recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
+import CompletionModal from "@/app/modals/CompletionModal";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
 
-async function repopulateSatelliteDatabase(db: ExpoSQLiteDrizzleDB) {
-  // Await Karanbir implementation
-  console.log("Repopulating Satellite Database");
+async function repopulateSatelliteDatabase(
+  db: ExpoSQLiteDrizzleDB,
+  showModal: (b: boolean) => void,
+  setName?: (s: string) => void
+) {
+  await db.delete(SatelliteCatalogue);
+  await db.delete(Satellites);
+  await checkAndUpdateCatalogue(db, showModal, setName);
 }
 
-async function recalculateSatellitePasses(db: ExpoSQLiteDrizzleDB) {
-  // Await Karanbir implementation
-  console.log("Recalculating Satellite Passes");
+async function recalculateSatellitePasses(
+  db: ExpoSQLiteDrizzleDB,
+  showModal: (b: boolean) => void,
+  setName?: (s: string) => void
+) {
+  await db.delete(FavouriteSatellitePasses);
+  if (setName) setName("Recalculating All Passes");
+  if (showModal) showModal(true);
+  await recomputeAllPasses(db);
+  if (showModal) showModal(false);
 }
 
-async function clearFavouriteSatellites(db: ExpoSQLiteDrizzleDB) {
-  // Await Karanbir implementation
-  console.log("Clearing Favourite Satellites");
+async function clearFavouriteSatellites(
+  db: ExpoSQLiteDrizzleDB,
+  showModal: (b: boolean) => void,
+  setName?: (s: string) => void
+) {
+  if (setName) setName("Removing All Favourite Satellites");
+  await new Promise(resolve => setTimeout(resolve, 500));
+  if (showModal) showModal(true);
+  await db.delete(FavouriteSatellites);
+  if (showModal) showModal(false);
 }
 
 export default function DatabaseOptions() {
@@ -30,26 +53,80 @@ export default function DatabaseOptions() {
   const [showRepopInfo, setShowRepopInfo] = useState(false);
   const [showRecalcInfo, setShowRecalcInfo] = useState(false);
   const [showClearInfo, setShowClearInfo] = useState(false);
+  const [showWorkingModal, setShowWorkingModal] = useState(false);
+  const [workingMessage, setWorkingMessage] = useState("Processing...");
+  const [completionMessage, setCompletionMessage] = useState("");
+  const [showCompletion, setShowCompletion] = useState(false);
 
   const handleDatabaseRepopulation = () => {
-    Alert.alert("Confirm Repopulate", "Are you sure you want to repopulate the satellite data?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Repopulate", style: "destructive", onPress: (() => repopulateSatelliteDatabase(db)) },
-    ]);
+    Alert.alert(
+      "Repopulate Database",
+      "Are you sure you want to repopulate the satellite data? This will download the latest TLE and Catalogue data.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Repopulate",
+          style: "destructive",
+          onPress: async () => {
+            setShowCompletion(false);
+            setWorkingMessage("Updating Satellite Data...");
+            setShowWorkingModal(true);
+            await repopulateSatelliteDatabase(db, setShowWorkingModal, setWorkingMessage);
+            setShowWorkingModal(false);
+            setCompletionMessage("Satellite database has been successfully repopulated.");
+            setShowCompletion(true);
+          }
+        },
+      ]
+    );
   };
 
   const handlePassRecalculation = () => {
-    Alert.alert("Confirm Recalculate", "Are you sure you want to recalculate satellite passes?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Recalculate", style: "destructive", onPress: (() => recalculateSatellitePasses(db)) },
-    ]);
+    Alert.alert(
+      "Recalculate Passes",
+      "Are you sure you want to recalculate all satellite passes?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Recalculate",
+          style: "destructive",
+          onPress: async () => {
+            setShowCompletion(false);
+            setWorkingMessage("Recalculating Passes...");
+            setShowWorkingModal(true);
+            await recalculateSatellitePasses(db, setShowWorkingModal, setWorkingMessage);
+            await new Promise(resolve => setTimeout(resolve, 500));
+            setShowWorkingModal(false);
+            setCompletionMessage("All satellite passes have been successfully recalculated.");
+            setShowCompletion(true);
+          }
+        },
+      ]
+    );
   };
 
   const handleClearFavourites = () => {
-    Alert.alert("Confirm Clear", "Are you sure you want to clear all favourite satellites?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Clear", style: "destructive", onPress: (() => clearFavouriteSatellites(db)) },
-    ]);
+    Alert.alert(
+      "Clear Favourites",
+      "Are you sure you want to clear all favourite satellites? This action cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Clear",
+          style: "destructive",
+          onPress: async () => {
+            setShowCompletion(false);
+            setWorkingMessage("Clearing Favourites...");
+            setShowWorkingModal(true);
+            await clearFavouriteSatellites(db, setShowWorkingModal, setWorkingMessage);
+            await new Promise(resolve => setTimeout(resolve, 500));
+            setShowWorkingModal(false);
+            setCompletionMessage("All favourite satellites have been removed.");
+            setShowCompletion(true);
+          }
+        },
+      ]
+    );
   };
 
   return (
@@ -57,6 +134,16 @@ export default function DatabaseOptions() {
       <Text style={styles.subtitle}>
         Manage your local satellite data: repopulate the satellite database with the latest TLEs, recalculate upcoming satellite passes, or clear saved favourite satellites.
       </Text>
+
+      {showWorkingModal && (
+        <RefreshApplicationModal visible={showWorkingModal} message={workingMessage} />
+      )}
+
+      <CompletionModal
+        visible={showCompletion}
+        message={completionMessage}
+        onClose={() => setShowCompletion(false)}
+      />
 
       <View style={styles.buttonSection}>
         <View style={styles.repopulateWrapper}>
@@ -67,15 +154,22 @@ export default function DatabaseOptions() {
           >
             <Text style={styles.menuButtonText}>Repopulate Satellite Data</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.infoOverlay} onPress={() => setShowRepopInfo(v => !v)} accessibilityLabel="Repopulate info">
+          <TouchableOpacity
+            style={styles.infoOverlay}
+            onPress={() => setShowRepopInfo(v => !v)}
+            accessibilityLabel="Repopulate info"
+          >
             <View style={styles.infoCircleSmall}>
               <MaterialIcons name="info-outline" size={28} color="#222" />
             </View>
           </TouchableOpacity>
-        </View>
-        {showRepopInfo && (
-          <Text style={styles.repopHiddenText}>Downloads the latest TLE data and repopulates the satellite database. This happens automatically and can be configured through the user specifications page.</Text>
+          {showRepopInfo && (
+          <Text style={styles.repopHiddenText}>
+            Manually downloads the latest TLE data and repopulates the satellite database.
+
+          </Text>
         )}
+        </View>
 
         <View style={styles.repopulateWrapper}>
           <TouchableOpacity
@@ -85,15 +179,21 @@ export default function DatabaseOptions() {
           >
             <Text style={styles.menuButtonText}>Recalculate Satellite Passes</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.infoOverlay} onPress={() => setShowRecalcInfo(v => !v)} accessibilityLabel="Recalculate info">
+          <TouchableOpacity
+            style={styles.infoOverlay}
+            onPress={() => setShowRecalcInfo(v => !v)}
+            accessibilityLabel="Recalculate info"
+          >
             <View style={styles.infoCircleSmall}>
               <MaterialIcons name="info-outline" size={28} color="#222" />
             </View>
           </TouchableOpacity>
-        </View>
-        {showRecalcInfo && (
-          <Text style={styles.repopHiddenText}>Recalculates upcoming passes using current satellite and observer data; may take a few seconds.</Text>
+          {showRecalcInfo && (
+          <Text style={styles.repopHiddenText}>
+            Recalculates upcoming passes using current satellite and observer data; may take a few seconds.
+          </Text>
         )}
+        </View>
 
         <View style={styles.repopulateWrapper}>
           <TouchableOpacity
@@ -103,15 +203,22 @@ export default function DatabaseOptions() {
           >
             <Text style={styles.menuButtonText}>Clear Favourite Satellites</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.infoOverlay} onPress={() => setShowClearInfo(v => !v)} accessibilityLabel="Clear favourites info">
+          <TouchableOpacity
+            style={styles.infoOverlay}
+            onPress={() => setShowClearInfo(v => !v)}
+            accessibilityLabel="Clear favourites info"
+          >
             <View style={styles.infoCircleSmall}>
               <MaterialIcons name="info-outline" size={28} color="#222" />
             </View>
           </TouchableOpacity>
-        </View>
-        {showClearInfo && (
-          <Text style={styles.repopHiddenText}>Removes all favourite satellites from local storage. This action cannot be undone.</Text>
+          {showClearInfo && (
+          <Text style={styles.repopHiddenText}>
+            Removes all favourite satellites from local storage. This action cannot be undone.
+          </Text>
         )}
+        </View>
+
       </View>
     </SafeAreaView>
   );
@@ -122,22 +229,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: BG_COLOUR,
   },
-  backButton: {
-    marginRight: 8,
-    height: 40,
-    width: 40,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  title: {
-    color: TEXT_COLOR,
-    fontSize: 22,
-    fontWeight: "bold",
-    textAlign: "center",
-    flex: 1,
-    marginRight: 40,
-    letterSpacing: 0.5,
-  },
   subtitle: {
     color: SUBTEXT_COLOR,
     fontSize: 14,
@@ -146,26 +237,6 @@ const styles = StyleSheet.create({
     textAlign: "left",
     lineHeight: 18,
     paddingHorizontal: 16,
-  },
-  buttonText: {
-    color: SUBTEXT_COLOR,
-    fontSize: 14,
-    textAlign: "center",
-    marginBottom: 18,
-    lineHeight: 18,
-    paddingHorizontal: 16, 
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 12,
-    paddingHorizontal: 16,
-  },
-  infoInlineText: {
-    color: SUBTEXT_COLOR,
-    fontSize: 14,
-    paddingRight: 16,
   },
   buttonSection: {
     paddingHorizontal: 16,
@@ -192,6 +263,7 @@ const styles = StyleSheet.create({
   },
   repopulateWrapper: {
     position: 'relative',
+    marginBottom: 8,
   },
   infoOverlay: {
     position: 'absolute',
@@ -211,6 +283,9 @@ const styles = StyleSheet.create({
     color: SUBTEXT_COLOR,
     fontSize: 13,
     paddingHorizontal: 16,
-    marginBottom: 15,
+    marginBottom: 10,
+    lineHeight: 15,
+    letterSpacing: 0.4,
+    textAlign: 'center',
   },
 });
