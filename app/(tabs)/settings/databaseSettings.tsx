@@ -1,12 +1,12 @@
+import CompletionModal from "@/app/modals/CompletionModal";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satellites } from "@/DB/schema";
+import { checkAndUpdateCatalogue, recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import {FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satellites} from "@/DB/schema";
-import {checkAndUpdateCatalogue, recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
-import CompletionModal from "@/app/modals/CompletionModal";
-import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
