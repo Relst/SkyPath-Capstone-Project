@@ -137,7 +137,7 @@ export function SatellitePasses({ passes, minElevation, calculating, viewingPass
             />
 
             <DetailRow
-              label={`Status (${selectedPass.maxElevation.toFixed(0)}°)`}
+              label={`Status (${minElevation.toFixed(0)}°)`}
               value={formatTimeUntilForDetails(selectedPass.aos, selectedPass.los)}
             />
           </View>
