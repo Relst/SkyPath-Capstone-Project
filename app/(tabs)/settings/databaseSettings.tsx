@@ -165,7 +165,8 @@ export default function DatabaseOptions() {
           </TouchableOpacity>
           {showRepopInfo && (
           <Text style={styles.repopHiddenText}>
-            Manually downloads the latest TLE data and repopulates the satellite database.
+            Manually downloads the latest TLE data and repopulates the satellite database.{"\n\n"}
+            <Text style={styles.warningText}>ONLY USE IF NECESSARY TO AVOID TIMEOUT/BAN FROM CELESTRAK API.</Text>
 
           </Text>
         )}
@@ -287,5 +288,9 @@ const styles = StyleSheet.create({
     lineHeight: 15,
     letterSpacing: 0.4,
     textAlign: 'center',
+  },
+  warningText: {
+    fontStyle: "italic",
+    fontWeight: "bold"
   },
 });
