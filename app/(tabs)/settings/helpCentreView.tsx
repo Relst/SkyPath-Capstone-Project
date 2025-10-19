@@ -48,11 +48,40 @@ const faqs = [
   },
   {
     q: "Where do we get our satellite data from?",
-    a: "Satellite data is sourced from publicly available space-tracking databases and APIs, updated regularly."
+    a: () => (
+      <Text style={styles.faqA}>
+        Satellite data is sourced from publicly available space-tracking databases and APIs, updated regularly. Currently we are sourcing our data from{' '}
+        <Text style={styles.link} onPress={() => Linking.openURL('https://celestrak.org')}>
+          CelesTrak
+        </Text>.
+      </Text>
+    )
   },
   {
     q: "How do you calculate the trajectory of the satellite?",
-    a: "Placeholder text - to be updated with actual information."
+    a: () => (
+    <Text style={styles.faqA}>
+      We make use of TLE information from{' '}
+      <Text
+        style={styles.link}
+        onPress={() => Linking.openURL('https://celestrak.org')}
+      >
+        CelesTrak
+      </Text>
+      , in conjunction with{' '}
+      <Text
+        style={styles.link}
+        onPress={() => Linking.openURL('https://github.com/shashwatak/satellite-js')}
+      >
+        Satellite.js
+      </Text>{' '}
+      to propagate satellite positions and velocities.
+    </Text>
+    )
+  },
+  {
+    q: "What does Reset Application do?",
+    a: "Reset Application will completely reset the database from scratch, fetch all satellite information, and act similarly to the first launch of the application. \n*Settings will not be reset."
   }
 
 ];
@@ -69,6 +98,10 @@ export default function HelpCentreView() {
   //Defining the handler
   const handleContactPress = () => {
     Linking.openURL(CONTACT_URL);
+  };
+
+  const goToCelestrak = () => {
+    Linking.openURL('https://celestrak.org');
   };
 
   return (
@@ -120,7 +153,7 @@ export default function HelpCentreView() {
         <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
         <View style={styles.faqBlock}>
           {faqs.map((f, i) => (
-            <View key={f.q}>
+            <View key={f.q + ""}>
               <TouchableOpacity
                 style={styles.faqRow}
                 activeOpacity={0.7}
@@ -135,7 +168,7 @@ export default function HelpCentreView() {
                 />
               </TouchableOpacity>
               {openFaq === i && (
-                <Text style={styles.faqA}>{f.a}</Text>
+              typeof f.a === 'function' ? f.a() : <Text style={styles.faqA}>{f.a}</Text>
               )}
             </View>
           ))}
@@ -331,4 +364,9 @@ const styles = StyleSheet.create({
   contactIcon: {
     marginLeft: 8,
   },
+  link: {
+    color: '#1e90ff',
+    textDecorationLine: 'underline',
+    cursor: 'pointer',
+  }
 });
