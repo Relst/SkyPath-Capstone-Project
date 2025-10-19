@@ -173,7 +173,14 @@ export default function SatelliteDetails() {
 
       setPasses(computed);
       if (computed.length > 0) {
-          // If all passes are in the past, fallback to the first pass
+          if (!changedRef.current && passAos && passLos && !passFound) {
+              const targetIndex = findTargetPassIndex(computed, passAos, passLos);
+              if (targetIndex !== -1) {
+                  setViewingPassId(targetIndex + 1); // 1-indexed
+                  setPassFound(true);
+                  changedRef.current = true;
+              }
+          }
           if (!changedRef.current) {
                 const now = new Date();
                 const firstUpcomingIndex = computed.findIndex(pass => immediatePassIndex(pass, now));
