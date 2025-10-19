@@ -1,9 +1,9 @@
 // app/error.tsx
-import { useEffect, useState } from "react";
-import { useErrorStore } from "@/Errors/helpers";
 import { dalFormatErrorMessage } from "@/Errors/error-handlers";
+import { useErrorStore } from "@/Errors/helpers";
 import { router } from "expo-router";
-import { View, Text, Button, ScrollView } from "react-native";
+import { useEffect, useState } from "react";
+import { Button, ScrollView, Text, View } from "react-native";
 
 export default function ErrorScreen() {
   const { currentError, setError } = useErrorStore();

@@ -1,4 +1,7 @@
-import { useRouter, useFocusEffect } from "expo-router";
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
+import { asc, eq } from "drizzle-orm";
+import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   Alert,
@@ -8,9 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useDrizzleDB } from "@/DB/Drizzle-Provider";
-import {FavouriteSatellitePasses, Satellites} from "@/DB/schema";
-import {asc, desc, eq} from "drizzle-orm";
 
 // Example type for a saved pass
 interface SavedPass {

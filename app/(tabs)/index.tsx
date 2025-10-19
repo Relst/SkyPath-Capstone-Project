@@ -1,18 +1,15 @@
+import { CountdownTimer } from "@/components/CountdownTimer";
+import PassViewer from "@/components/PassViewer";
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
+import { useNextPasses } from "@/hooks/useNextPass";
 import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
+import { getSettings } from "@/services/settingServices";
+import { USER_SETTINGS } from "@/types/Settings";
 import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
-import {ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
-import {SatellitePassViewField} from "@/components/SatellitePassViewField";
-import { computeNextPass } from "@/services/satellitePassService";
-import {formatTimeUntil} from "@/services/utils";
-import {useNextPasses} from "@/hooks/useNextPass";
-import {CountdownTimer} from "@/components/CountdownTimer";
-import PassViewer from "@/components/PassViewer";
-import {getSettings, setSettings} from "@/services/settingServices";
-import {USER_SETTINGS} from "@/types/Settings";
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 
 

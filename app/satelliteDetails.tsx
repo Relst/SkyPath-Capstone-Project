@@ -7,7 +7,7 @@ import { SatelliteCatalogue } from "@/DB/schema";
 import { useSatelliteTracking } from '@/hooks/useSatelliteTracking';
 import { isSatelliteInFavourites, toggleFavouriteSatellite } from "@/services/favouriteSatellites";
 import { computeSatellitePassesForSatellite } from '@/services/satellitePassService';
-import {getSettings, setSettings} from "@/services/settingServices";
+import { getSettings, setSettings } from "@/services/settingServices";
 import { SatellitePass } from '@/types/satellite';
 import { DEFAULT_USER_SETTINGS, USER_SETTINGS } from "@/types/Settings";
 import { Ionicons, MaterialIcons } from '@expo/vector-icons'; // Add this import
@@ -15,15 +15,15 @@ import { eq } from "drizzle-orm";
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import React, {
-    ActivityIndicator,
-    Modal,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    View
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View
 } from 'react-native';
 import { DropdownSelect } from "react-native-input-select";
 
