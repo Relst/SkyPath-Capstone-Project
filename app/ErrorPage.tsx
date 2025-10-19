@@ -3,7 +3,7 @@ import { dalFormatErrorMessage } from "@/Errors/error-handlers";
 import { useErrorStore } from "@/Errors/helpers";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Button, ScrollView, Text, View } from "react-native";
+import React, { Button, ScrollView, Text, View } from "react-native";
 
 export default function ErrorScreen() {
   const { currentError, setError } = useErrorStore();
