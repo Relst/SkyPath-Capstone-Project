@@ -6,7 +6,7 @@ import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "r
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
-import { checkAndUpdateCatalogue, checkAndUpdateSatellites } from "@/hooks/useAppBackgroundUpdater";
+import {checkAndUpdateCatalogue, checkAndUpdateSatellites, recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
 import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
@@ -53,6 +53,12 @@ async function resetAndShowTables(db : ExpoSQLiteDrizzleDB,
   await checkAndUpdateCatalogue(db, showModal, setName, "Fetching");
   await checkAndUpdateSatellites(db, showModal, setName);
   await addBackFavouriteSatellites(baseNoradIds, db);
+  if (setName) setName("Recomputing Passes");
+  if (showModal) showModal(true);
+  await new Promise(resolve => setTimeout(resolve, 500));
+  await recomputeAllPasses(db);
+  await new Promise(resolve => setTimeout(resolve, 500));
+  if (showModal) showModal(false);
 
 
 }
