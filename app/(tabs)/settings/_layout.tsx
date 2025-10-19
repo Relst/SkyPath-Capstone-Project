@@ -45,6 +45,14 @@ export default function SettingsLayout() {
           headerTransparent: true,
         }}
       />
+    <Stack.Screen
+        name="applicationManagementView"
+        options={{
+          title: "Application Management",
+          headerStyle: { backgroundColor: 'transparent'},
+          headerTransparent: true,
+        }}
+      />
     </Stack>
   );
 }
