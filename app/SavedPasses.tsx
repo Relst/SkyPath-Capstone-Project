@@ -1,6 +1,7 @@
 import { useRouter, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
+  Alert,
   FlatList,
   StyleSheet,
   Text,
@@ -22,10 +23,22 @@ interface SavedPass {
   maxElevation: number;
 }
 
+async function downloadSavedPasses() {
+  // Await Karanbir implementation
+  console.log("Downloading Saved Passes");
+}
+
 export default function SavedPassesPage() {
   const router = useRouter();
   const db = useDrizzleDB();
   const [passes, setPasses] = useState<SavedPass[]>([]);
+
+  const handlePassDownload = () => {
+    Alert.alert("Confirm Download", "Are you sure you want to download the saved passes?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Download", style: "default", onPress: downloadSavedPasses },
+    ]);
+  };
 
   const navigateToDetailsToSpecificPass = useCallback(
     (pass: SavedPass) => {
@@ -145,7 +158,14 @@ export default function SavedPassesPage() {
         onPress={() => router.back()}
         style={styles.backButton}
       >
-        <Text style={styles.backText}>← Back</Text>
+        <Text style={styles.buttonText}>← Back</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={handlePassDownload}
+        style={styles.saveButton}
+      >
+        <Text style={styles.buttonText}>↓ Save</Text>
       </TouchableOpacity>
 
       <Text style={styles.header}>Upcoming Passes</Text>
@@ -183,10 +203,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#8994b6ff",
   },
-  backText: {
+  buttonText: {
     color: "#bfc8e6",
     fontWeight: "600",
     fontSize: 16,
+  },
+  saveButton: {
+    position: "absolute",
+    top: 50,
+    right: 16,
+    zIndex: 10,
+    backgroundColor: "#202a3c",
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: "#8994b6ff",
   },
   header: {
     fontSize: 28,
