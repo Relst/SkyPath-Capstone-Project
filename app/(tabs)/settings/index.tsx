@@ -7,10 +7,10 @@ import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
 import { checkAndUpdateCatalogue, checkAndUpdateSatellites } from "@/hooks/useAppBackgroundUpdater";
+import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import React, { useState } from "react";
-import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
@@ -124,7 +124,7 @@ export default function ApplicationSettings() {
             <View style={styles.menuTextBlock}>
               <Text style={styles.menuTitle}>Database</Text>
               <Text style={styles.menuDescription}>
-                Delve into the satellite database in more depth, delete satellites, or change the multiple query flags in your own bidding
+                Manage your local satellite data: repopulate the catalogue with latest TLEs, recalculate upcoming passes, or clear saved favourites.
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
