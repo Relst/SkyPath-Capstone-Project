@@ -17,6 +17,8 @@ interface SavedPass {
   satelliteName: string;
   passTime: string; // ISO string
   passEndTime: string; // ISO string
+  aos0: string; // ISO string
+  los0: string; // ISO string
   maxElevation: number;
 }
 
@@ -28,15 +30,15 @@ export default function SavedPassesPage() {
   const navigateToDetailsToSpecificPass = useCallback(
     (pass: SavedPass) => {
       const satId = pass.id;
-      const aos = pass.passTime;
-      const los = pass.passEndTime;
-      if (!satId || !aos || !los) return;
+      const aos0 = pass.aos0;
+      const los0 = pass.los0;
+      if (!satId || !aos0 || !los0) return;
       router.push({
         pathname: '/satelliteDetails',
         params: {
           id: satId,
-          passAos: aos,
-          passLos: los
+          passAos: aos0,
+          passLos: los0
         }
       });
     },
@@ -54,6 +56,8 @@ export default function SavedPassesPage() {
                 satelliteName: Satellites.name,
                 passTime: FavouriteSatellitePasses.aos,
                 passEndTime : FavouriteSatellitePasses.los,
+                aos0 : FavouriteSatellitePasses.aos0,
+                los0 : FavouriteSatellitePasses.los0,
                 maxElevation: FavouriteSatellitePasses.maxElevation
             })
             .from(FavouriteSatellitePasses)
@@ -114,7 +118,7 @@ export default function SavedPassesPage() {
   };
 
   const renderItem = ({ item }: { item: SavedPass }) => (
-    <TouchableOpacity style={styles.passItem} activeOpacity={0.7}>
+    <TouchableOpacity style={styles.passItem} activeOpacity={0.7} onPress={() =>navigateToDetailsToSpecificPass(item)}>
       <View style={styles.passHeader}>
         <Text style={styles.passName}>{item.satelliteName}</Text>
           <View style={styles.passTimes}>
