@@ -8,9 +8,98 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
 import {FavouriteSatellitePasses, Satellites} from "@/DB/schema";
 import {asc, desc, eq} from "drizzle-orm";
+import {getSettings} from "@/services/settingServices";
+import * as Sharing from "expo-sharing";
+import {File, Paths} from "expo-file-system";
+import Papa from "papaparse";
+
+async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
+  const settings = await getSettings();
+  const MIN_ELEVATION = settings.MIN_ELEVATION;
+
+  const passes = db
+    .select({
+      noradId: FavouriteSatellitePasses.noradId,
+      name: Satellites.name,
+      tle1: Satellites.tle1,
+      tle2: Satellites.tle2,
+      aos: FavouriteSatellitePasses.aos,
+      los: FavouriteSatellitePasses.los,
+      aos0: FavouriteSatellitePasses.aos0,
+      los0: FavouriteSatellitePasses.los0,
+      maxElevation: FavouriteSatellitePasses.maxElevation,
+      maxElevationTime: FavouriteSatellitePasses.maxElevationTime,
+      duration: FavouriteSatellitePasses.duration,
+    })
+    .from(FavouriteSatellitePasses)
+    .innerJoin(Satellites, eq(FavouriteSatellitePasses.noradId, Satellites.noradId))
+    .all();
+
+  return { passes, MIN_ELEVATION };
+}
+
+function formatCSV(passes: any[], MIN_ELEVATION: number) {
+  const data = passes.map(pass => ({
+    [`NORAD_ID`]: pass.noradId,
+    [`NAME`]: pass.name,
+    [`TLE`]: `${pass.tle1}\n${pass.tle2}`,       // combine TLE lines
+    [`AOS_0°`]: pass.aos0,
+    [`LOS_0°`]: pass.los0,
+    [`AOS_${MIN_ELEVATION}°`]: pass.aos,       // adjusted AOS
+    [`LOS_${MIN_ELEVATION}°`]: pass.los,       // adjusted LOS
+    [`MAX_ELEVATION`]: pass.maxElevation,
+    [`MAX_ELEVATION_TIME`]: pass.maxElevationTime,
+    [`DURATION`]: pass.duration,
+  }));
+
+  return Papa.unparse(data);
+}
+
+function getLocalTimestamp(prefix = "satellite_passes") {
+  const now = new Date();
+
+  // Format using local timezone
+  const parts = now.toLocaleString("en-NZ", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).replace(/[/, ]/g, "_"); // Replace slashes/spaces with underscores
+
+  return `${prefix}_${parts}`;
+}
+
+export async function shareFavouritePassesCSV(db: ExpoSQLiteDrizzleDB) {
+  const { passes, MIN_ELEVATION } = await downloadSavedPasses(db);
+
+  if (passes.length === 0) {
+    alert("No favourite passes to export.");
+    return;
+  }
+
+  const csvString = formatCSV(passes, MIN_ELEVATION);
+  const uri = getLocalTimestamp("satellite_passes") + ".csv";
+  const file = new File(Paths.cache, uri);
+  file.write(csvString);
+
+  // Open sharing dialog
+  const canShare = await Sharing.isAvailableAsync();
+  if (canShare) {
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'text/csv',
+      dialogTitle: 'Share Satellite Passes CSV',
+      UTI: 'public.comma-separated-values-text',
+    });
+  } else {
+    alert("Sharing not available on this device. CSV saved at: " + file.uri);
+  }
+}
+
 
 // Example type for a saved pass
 interface SavedPass {
@@ -23,10 +112,6 @@ interface SavedPass {
   maxElevation: number;
 }
 
-async function downloadSavedPasses() {
-  // Await Karanbir implementation
-  console.log("Downloading Saved Passes");
-}
 
 export default function SavedPassesPage() {
   const router = useRouter();
@@ -36,7 +121,7 @@ export default function SavedPassesPage() {
   const handlePassDownload = () => {
     Alert.alert("Confirm Download", "Are you sure you want to download the saved passes?", [
       { text: "Cancel", style: "cancel" },
-      { text: "Download", style: "default", onPress: downloadSavedPasses },
+      { text: "Download", style: "default", onPress: (() => shareFavouritePassesCSV(db)) },
     ]);
   };
 

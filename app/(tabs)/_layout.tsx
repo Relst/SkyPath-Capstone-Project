@@ -30,6 +30,9 @@ export default function TabLayout() {
 
     useEffect(() => {
         console.log("Errors", error, "|| Undefined == GOOD")
+        if (error){
+            alert(`Error occurred.\n Please Reset Application.\n${error.message}\n`);
+        }
     }, [error]);
 
 
