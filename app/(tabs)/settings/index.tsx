@@ -6,7 +6,7 @@ import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "r
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
-import {checkAndUpdateCatalogue, checkAndUpdateSatellites, recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
+import { checkAndUpdateCatalogue, checkAndUpdateSatellites, recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
 import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
@@ -183,19 +183,6 @@ export default function ApplicationSettings() {
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.resetButtonContainer}>
-          <TouchableOpacity
-            style={styles.resetButton}
-            activeOpacity={0.7}
-            onPress={async () => {
-            await resetAndShowTables(db, setShowModal, setName);
-            await logTables();
-            }}
-          >
-            <Text style={styles.resetButtonText}>Reset Application</Text>
           </TouchableOpacity>
         </View>
       </View>
