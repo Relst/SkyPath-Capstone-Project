@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { Image, Linking, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const ABOUT_TAIAHO_URL= "https://taiaho.nz/#";
 const Dashboard_URL= "https://dashboard.taiaho.nz/";
