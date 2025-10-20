@@ -10,7 +10,7 @@ import { USER_SETTINGS } from "@/types/Settings";
 import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import {ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 
 
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 14,
     opacity: 0.75,
-    marginRight: 4,
+    marginRight: 8, // DEFAULT: 4 - MATT KEANE - change as needed
     marginBottom: 14,
   },
 
