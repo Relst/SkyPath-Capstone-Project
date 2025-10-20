@@ -18,7 +18,7 @@ export default function SettingsLayout() {
           presentation: "card",
           headerStyle: { backgroundColor: 'transparent' },
           headerTransparent: true,
-
+          headerTintColor: "#fff", // MATT KEANE - change as needed
         }}
       />
       <Stack.Screen
@@ -27,6 +27,7 @@ export default function SettingsLayout() {
           title: "Database Settings",
           headerStyle: { backgroundColor: 'transparent' },
           headerTransparent: true,
+          headerTintColor: "#fff", // MATT KEANE - change as needed
         }}
       />
       <Stack.Screen
@@ -35,6 +36,7 @@ export default function SettingsLayout() {
           title: "Additional Resources",
           headerStyle: { backgroundColor: 'transparent'},
           headerTransparent: true,
+          headerTintColor: "#fff", // MATT KEANE - change as needed
         }}
       />
       <Stack.Screen
@@ -43,6 +45,7 @@ export default function SettingsLayout() {
           title: "Help Centre",
           headerStyle: { backgroundColor: 'transparent'},
           headerTransparent: true,
+          headerTintColor: "#fff", // MATT KEANE - change as needed
         }}
       />
     <Stack.Screen
@@ -51,6 +54,7 @@ export default function SettingsLayout() {
           title: "Application Management",
           headerStyle: { backgroundColor: 'transparent'},
           headerTransparent: true,
+          headerTintColor: "#fff", // MATT KEANE - change as needed
         }}
       />
     </Stack>
