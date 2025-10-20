@@ -1,9 +1,9 @@
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { getPathAzmElev } from "@/services/satellitePassService";
 import { AzmElevPoint } from "@/types/satellite";
 import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
 
 interface Props {
   ViewingPassId: number;

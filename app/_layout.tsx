@@ -15,9 +15,8 @@ import { VerifySuccess } from "@/Errors/error-handlers";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { SQLiteDatabase, SQLiteProvider } from "expo-sqlite";
 
+import { RunStartupLogic } from "@/services/initService";
 import { ActivityIndicator } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import {RunStartupLogic} from "@/services/initService";
 export const NUMBER_OF_SINGULAR_SATELLITE_REFRESHES = 5;
 export const NUMBER_OF_BULK_SATELLITE_REFRESHES = 5;
 

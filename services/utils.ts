@@ -1,33 +1,32 @@
+import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
+import { getSettings, setSettings } from "@/services/settingServices";
+import { DEFAULT_USER_SETTINGS, LOCATION, USER_SETTINGS } from "@/types/Settings";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {LOCATION, USER_SETTINGS, DEFAULT_USER_SETTINGS} from "@/types/Settings";
-import {getSettings, setSettings} from "@/services/settingServices";
 import * as LocationServices from 'expo-location';
-import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 import {
-    getSatelliteName,
-    getCatalogNumber,
-    getCOSPAR,
-    getClassification,
-    getIntDesignatorYear,
-    getIntDesignatorLaunchNumber,
-    getIntDesignatorPieceOfLaunch,
-    getEpochYear,
-    getEpochDay,
-    getFirstTimeDerivative,
-    getSecondTimeDerivative,
-    getBstarDrag,
-    getOrbitModel,
-    getTleSetNumber,
-    getChecksum1,
-    getInclination,
-    getRightAscension,
-    getEccentricity,
-    getPerigee,
-    getMeanAnomaly,
-    getMeanMotion,
-    getRevNumberAtEpoch,
-    getChecksum2,
-    isValidTLE, parseTLE
+  getBstarDrag,
+  getCatalogNumber,
+  getChecksum1,
+  getChecksum2,
+  getClassification,
+  getCOSPAR,
+  getEccentricity,
+  getEpochDay,
+  getEpochYear,
+  getFirstTimeDerivative,
+  getInclination,
+  getIntDesignatorLaunchNumber,
+  getIntDesignatorPieceOfLaunch,
+  getIntDesignatorYear,
+  getMeanAnomaly,
+  getMeanMotion,
+  getOrbitModel,
+  getPerigee,
+  getRevNumberAtEpoch,
+  getRightAscension,
+  getSecondTimeDerivative,
+  getTleSetNumber,
+  isValidTLE, parseTLE
 } from "tle.js";
 
 

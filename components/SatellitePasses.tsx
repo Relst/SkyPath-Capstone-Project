@@ -1,10 +1,9 @@
 //Pass Table
 import { formatLocalUTCStyle } from "@/services/satelliteServices";
+import { formatTimeUntilForDetails } from "@/services/utils";
 import { SatellitePass } from '@/types/satellite';
-import React from "react";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import {formatTimeUntilForDetails} from "@/services/utils";
+import React, { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export function SatellitePasses({ passes, minElevation, calculating, viewingPassId, passesFound }: { passes: SatellitePass[], minElevation: number, calculating: boolean, viewingPassId: number , passesFound : number}) {
   const [currentTime, setCurrentTime] = useState(new Date());

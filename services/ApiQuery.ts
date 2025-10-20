@@ -1,4 +1,4 @@
-import {getApiUrl, getSettings} from "@/services/settingServices";
+import { getApiUrl, getSettings } from "@/services/settingServices";
 import * as network from "expo-network";
 
 /**
@@ -152,9 +152,9 @@ export function canDownloadTLE(name : string = "satellite data"): Promise<boolea
 
 
 // hooks/useRefreshQuota.ts
-import { useState, useEffect, useCallback } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {Alert} from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Alert } from "react-native";
 
 const STORAGE_KEY = "refresh_state";
 const MAX_SINGULAR = 5;

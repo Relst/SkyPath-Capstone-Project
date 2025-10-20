@@ -1,4 +1,4 @@
-import {loadSettings} from "@/services/utils";
+import { loadSettings } from "@/services/utils";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 

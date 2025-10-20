@@ -1,7 +1,7 @@
-import {and, eq, like, or} from 'drizzle-orm';
+import type { SearchFilters } from '@/components/AdvancedSearchDropdown';
+import { and, eq, like, or } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import type { SQLiteTableWithColumns } from 'drizzle-orm/sqlite-core';
-import type { SearchFilters } from '@/components/AdvancedSearchDropdown';
 
 interface LazyLoadOptions {
   pageSize?: number;

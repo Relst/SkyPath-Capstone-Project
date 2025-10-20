@@ -1,19 +1,17 @@
+import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
 import {
   FavouriteSatellitePasses, FavouriteSatellites,
   SatelliteCatalogue,
   SatelliteCatalogueInsert,
-  SatelliteCatalogueType, SatelliteInsert,
-  Satellites,
-  SatelliteType
+  SatelliteInsert,
+  Satellites
 } from "@/DB/schema";
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
+import { recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
+import { canDownloadTLE, fetchAllSatellites } from "@/services/ApiQuery";
+import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
+import { SatellitePass } from "@/types/satellite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {inArray, notInArray, sql} from "drizzle-orm";
-import {canDownloadTLE, fetchAllSatellites} from "@/services/ApiQuery";
-import {SatellitePass} from "@/types/satellite";
-import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
-import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
-import {recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
+import { notInArray, sql } from "drizzle-orm";
 
 export const BLOCK_SIZE = 200;
 

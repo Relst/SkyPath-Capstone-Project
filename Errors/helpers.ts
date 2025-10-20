@@ -1,6 +1,6 @@
+import { CustomError, CustomReturn } from "@/Errors/types";
 import { router, type Href } from "expo-router";
 import { create } from "zustand";
-import { CustomError, CustomReturn } from "@/Errors/types";
 
 /**
  * Global store to hold the most recent error.

@@ -6,7 +6,7 @@ import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "r
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
 import migrations from "@/drizzle/migrations";
-import {checkAndUpdateCatalogue, checkAndUpdateSatellites, recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
+import { checkAndUpdateCatalogue, checkAndUpdateSatellites, recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
 import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
@@ -112,13 +112,29 @@ export default function ApplicationSettings() {
           >
             <Ionicons name="person-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
-              <Text style={styles.menuTitle}>User specifications</Text>
+              <Text style={styles.menuTitle}>User Specifications</Text>
               <Text style={styles.menuDescription}>
                 Customize the way how you want to update your satellites, check locations, and check other user information
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
           </TouchableOpacity>
+
+        {/* Application management */}
+          <TouchableOpacity
+            style={styles.menuItem}
+            activeOpacity={0.7}
+            onPress={() => router.push("/settings/applicationManagementView")}
+            >
+              <Ionicons name="phone-portrait-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+              <View style={styles.menuTextBlock}>
+                <Text style={styles.menuTitle}>Application Management</Text>
+                <Text style={styles.menuDescription}>
+                  Adjust core app options or reset Skypath to its original setup.
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
+            </TouchableOpacity>
 
           {/*Database*/}
           <TouchableOpacity
@@ -161,25 +177,12 @@ export default function ApplicationSettings() {
           >
             <Ionicons name="help-circle-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
-              <Text style={styles.menuTitle}>Help center</Text>
+              <Text style={styles.menuTitle}>Help Center</Text>
               <Text style={styles.menuDescription}>
                 Need help? Browse FAQs or contact our support team.
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.resetButtonContainer}>
-          <TouchableOpacity
-            style={styles.resetButton}
-            activeOpacity={0.7}
-            onPress={async () => {
-            await resetAndShowTables(db, setShowModal, setName);
-            await logTables();
-            }}
-          >
-            <Text style={styles.resetButtonText}>Reset Application</Text>
           </TouchableOpacity>
         </View>
       </View>

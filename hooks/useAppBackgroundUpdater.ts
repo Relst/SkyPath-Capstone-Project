@@ -1,12 +1,12 @@
-import { RefObject, useEffect, useRef} from "react";
+import { fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses } from "@/DB/DatabaseMethods";
+import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satellites } from "@/DB/schema";
+import { computePassesInRange } from "@/services/satellitePassService";
+import { getSettings } from "@/services/settingServices";
+import { useBackgroundStore } from "@/stores/backgroundStores";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {desc, lt, eq, asc, or, gt} from "drizzle-orm";
-import {SatelliteCatalogue, Satellites, FavouriteSatellitePasses, FavouriteSatellites} from "@/DB/schema";
-import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses} from "@/DB/DatabaseMethods";
-import {getSettings} from "@/services/settingServices";
-import {computePassesInRange} from "@/services/satellitePassService";
-import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {useBackgroundStore} from "@/stores/backgroundStores";
+import { asc, eq, gt, lt, or } from "drizzle-orm";
+import { useEffect, useRef } from "react";
 
 let refreshPassesAbortController: AbortController | null = null;
 let recomputePassesAbortController: AbortController | null = null;

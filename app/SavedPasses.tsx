@@ -1,5 +1,13 @@
-import { useRouter, useFocusEffect } from "expo-router";
-import React, {useCallback, useEffect, useState} from "react";
+import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
+import { getSettings } from "@/services/settingServices";
+import { useBackgroundStore } from "@/stores/backgroundStores";
+import { asc, eq } from "drizzle-orm";
+import { File, Paths } from "expo-file-system";
+import { useFocusEffect, useRouter } from "expo-router";
+import * as Sharing from "expo-sharing";
+import Papa from "papaparse";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -9,14 +17,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {FavouriteSatellitePasses, Satellites} from "@/DB/schema";
-import {asc, desc, eq} from "drizzle-orm";
-import {getSettings} from "@/services/settingServices";
-import * as Sharing from "expo-sharing";
-import {File, Paths} from "expo-file-system";
-import Papa from "papaparse";
-import {useBackgroundStore} from "@/stores/backgroundStores";
 
 async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
   const settings = await getSettings();

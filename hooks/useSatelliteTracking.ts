@@ -1,9 +1,9 @@
+import { useDrizzleDB } from "@/DB/Drizzle-Provider";
+import { Satellites } from "@/DB/schema";
+import { getLocationFromSettings } from "@/services/utils";
+import { eq } from "drizzle-orm";
 import { useEffect, useState } from 'react';
 import * as satellite from 'satellite.js';
-import {getLocationFromSettings} from "@/services/utils";
-import {useDrizzleDB} from "@/DB/Drizzle-Provider";
-import {Satellites} from "@/DB/schema";
-import {eq} from "drizzle-orm";
 
 export function useSatelliteTracking(noradId: number) {
   const [satelliteData, setSatelliteData] = useState<any>(null);

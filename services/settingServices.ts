@@ -1,7 +1,7 @@
-import {DEFAULT_USER_SETTINGS, USER_SETTINGS, validateSettings} from "@/types/Settings";
+import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
+import { recomputeAllPasses, refreshFavouritePasses } from "@/hooks/useAppBackgroundUpdater";
+import { DEFAULT_USER_SETTINGS, USER_SETTINGS, validateSettings } from "@/types/Settings";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {recomputeAllPasses, refreshFavouritePasses} from "@/hooks/useAppBackgroundUpdater";
-import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 
 export async function getSettings(): Promise<USER_SETTINGS> {
     let settingsString = await AsyncStorage.getItem('userSettings');

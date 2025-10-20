@@ -1,5 +1,5 @@
-import {CustomError, CustomReturn} from "@/Errors/types";
-import {ErrorRedirect} from "@/Errors/helpers";
+import { ErrorRedirect } from "@/Errors/helpers";
+import { CustomError, CustomReturn } from "@/Errors/types";
 
 export function dalFormatErrorMessage(error: CustomError): string {
   switch (error.type) {

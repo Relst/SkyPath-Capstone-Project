@@ -1,13 +1,10 @@
-import {drizzle} from "drizzle-orm/expo-sqlite";
-import {useSQLiteContext, type SQLiteDatabase} from "expo-sqlite";
 import * as schema from "@/DB/schema";
-import {Paths} from "expo-file-system";
-export const DATABASE_NAME = 'satelliteDatabaseV1.db';
+import { createErrorReturn, createSuccessReturn } from "@/Errors/types";
 import migrations from "@/drizzle/migrations";
-import {useMigrations} from "drizzle-orm/expo-sqlite/migrator";
-import {Platform} from "react-native";
-import {createErrorReturn, createSuccessReturn} from "@/Errors/types";
-import {remakeTables} from "@/app/(tabs)/settings";
+import { drizzle } from "drizzle-orm/expo-sqlite";
+import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { useSQLiteContext, type SQLiteDatabase } from "expo-sqlite";
+export const DATABASE_NAME = 'satelliteDatabaseV1.db';
 
 
 /**

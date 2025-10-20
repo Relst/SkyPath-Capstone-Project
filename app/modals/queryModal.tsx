@@ -1,4 +1,4 @@
-import { Modal, View, Text, Button, StyleSheet } from "react-native";
+import { Button, Modal, StyleSheet, Text, View } from "react-native";
 
 interface Props {
   visible: boolean;

@@ -1,3 +1,4 @@
+import { baseNoradIds } from "@/app/(tabs)/settings";
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { HapticTab } from "@/components/HapticTab";
 import TabBarBackground from "@/components/ui/TabBarBackground";
@@ -5,14 +6,13 @@ import { Colors } from "@/constants/Colors";
 import { useDrizzleDB, useDrizzleWithMigrations } from "@/DB/Drizzle-Provider";
 import { useAppBackgroundUpdater } from "@/hooks/useAppBackgroundUpdater";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
+import { DEFAULT_USER_SETTINGS } from "@/types/Settings";
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Tabs, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
-import {baseNoradIds} from "@/app/(tabs)/settings";
-import {DEFAULT_USER_SETTINGS} from "@/types/Settings";
 
 
 

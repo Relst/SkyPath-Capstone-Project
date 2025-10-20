@@ -1,9 +1,8 @@
 //Infor table
-import {azimuthToCompass, getTleObject, TLEData} from '@/services/utils';
+import { azimuthToCompass, getTleObject, TLEData } from '@/services/utils';
 import { SatelliteData } from '@/types/satellite';
+import React, { useState } from "react";
 import { Alert, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import * as tle from "tle.js";
-import React, {useState} from "react";
 
 export function SatelliteInfo({ data , geosynchronous}: { data: SatelliteData , geosynchronous : string}) {
   const [tleExpanded, setTleExpanded] = useState(false);
