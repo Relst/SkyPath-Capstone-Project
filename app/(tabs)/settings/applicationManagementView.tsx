@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: BG_COLOUR,
     paddingHorizontal: 0,
-    paddingTop: 0,
+    paddingTop: 50,
   },
   headerRow: {
     flexDirection: "row",

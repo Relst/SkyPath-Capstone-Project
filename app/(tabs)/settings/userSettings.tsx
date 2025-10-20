@@ -547,5 +547,6 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#18213B",
+    paddingTop: 50,
   },
 });

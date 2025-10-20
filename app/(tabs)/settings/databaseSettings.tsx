@@ -238,6 +238,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: BG_COLOUR,
+    paddingTop: 50,
   },
   subtitle: {
     color: SUBTEXT_COLOR,
