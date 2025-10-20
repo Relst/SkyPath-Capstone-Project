@@ -6,7 +6,10 @@ import {fetchAndStoreAllSatellites, fetchAndStoreSatelliteCatalogue, storePasses
 import {getSettings} from "@/services/settingServices";
 import {computePassesInRange} from "@/services/satellitePassService";
 import {ExpoSQLiteDrizzleDB, useDrizzleDB} from "@/DB/Drizzle-Provider";
+import {useBackgroundStore} from "@/stores/backgroundStores";
 
+let refreshPassesAbortController: AbortController | null = null;
+let recomputePassesAbortController: AbortController | null = null;
 
 // constants
 const ONE_HOUR = 60 * 60 * 1000;
@@ -16,31 +19,81 @@ const PASS_LOOK_AHEAD_DAYS = 3;
 const PASS_CLEANUP_INTERVAL = 3 * 60 * 1000; // 3 min
 
 export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
-    console.log("Recomputing all passes ");
-    const favourites = await db.select().from(FavouriteSatellites);
-    await db.delete(FavouriteSatellitePasses);
-    console.log("Left with ", await db.$count(FavouriteSatellitePasses))
-    const settings = await getSettings();
-    console.log("RECOMPUTE SETTINGS", settings)
-    const now = new Date();
-    const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * 24 * ONE_HOUR);
-    console.log("END TIME", endTime.toLocaleString("en-GB", {
-        weekday: "short",   // e.g. Wed
-        day: "2-digit",     // 15
-        month: "short",     // Oct
-        year: "numeric",    // 2025
-        hour: "2-digit",    // 04
-        minute: "2-digit",  // 23
-        second: "2-digit",  // 10
-        hour12: false,      // use 24-hour format
-    }))
-
-    for (const {noradId} of favourites) {
-        const newPasses = await computePassesInRange(db, noradId, now, endTime);
-        await storePasses(db, noradId, newPasses);
+    // Cancel any existing recompute
+    if (recomputePassesAbortController) {
+        recomputePassesAbortController.abort();
+        console.log("Cancelling previous recomputeAllPasses...");
     }
 
-    console.log("All passes recomputed.");
+    recomputePassesAbortController = new AbortController();
+    const signal = recomputePassesAbortController.signal;
+
+    const { setRefreshingSatellites } = useBackgroundStore.getState();
+
+    try {
+        setRefreshingSatellites(true);
+
+        if (signal.aborted) return;
+
+        console.log("Recomputing all passes ");
+        const favourites = await db.select().from(FavouriteSatellites);
+
+        if (signal.aborted) return;
+
+        await db.delete(FavouriteSatellitePasses);
+        console.log("Left with ", await db.$count(FavouriteSatellitePasses));
+
+        if (signal.aborted) return;
+
+        const settings = await getSettings();
+        console.log("RECOMPUTE SETTINGS", settings);
+
+        const now = new Date();
+        const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * 24 * ONE_HOUR);
+
+        console.log("END TIME", endTime.toLocaleString("en-GB", {
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+        }));
+
+        for (const {noradId} of favourites) {
+            if (signal.aborted) {
+                console.log("Recompute aborted, stopping...");
+                return;
+            }
+
+            try {
+                const newPasses = await computePassesInRange(db, noradId, now, endTime);
+                if (signal.aborted) return;
+                await storePasses(db, noradId, newPasses);
+            } catch (err: any) {
+                if (err?.message?.includes('FOREIGN KEY constraint failed')) {
+                    console.log(`Satellite ${noradId} was removed, skipping...`);
+                    continue;
+                }
+                throw err;
+            }
+        }
+
+        console.log("All passes recomputed.");
+    } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+            console.log("Recompute was aborted");
+        } else {
+            console.error("Recompute failed:", err);
+        }
+    } finally {
+        if (recomputePassesAbortController?.signal === signal) {
+            setRefreshingSatellites(false);
+            recomputePassesAbortController = null;
+        }
+    }
 }
 
 
@@ -152,68 +205,108 @@ export async function checkAndUpdateSatellites(db: ExpoSQLiteDrizzleDB,
 
 
 export async function refreshFavouritePasses(db: ExpoSQLiteDrizzleDB) {
+    // Cancel any existing refresh
+    if (refreshPassesAbortController) {
+        refreshPassesAbortController.abort();
+        console.log("Cancelling previous refreshFavouritePasses...");
+    }
+
+    // Create new controller for this run
+    refreshPassesAbortController = new AbortController();
+    const signal = refreshPassesAbortController.signal;
+
+    const { setRefreshingPasses } = useBackgroundStore.getState();
+
     try {
+        setRefreshingPasses(true);
+
+        // Check if aborted before each major operation
+        if (signal.aborted) return;
+
         const favourites = await db.select().from(FavouriteSatellites);
         if (favourites.length === 0) return;
-        const settings = await getSettings();
 
+        if (signal.aborted) return;
+
+        const settings = await getSettings();
         const now = new Date();
         const newLookAhead = Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD);
-        const toIso = new Date(Date.now() - 30 * 60 * 1000);// only remove passes that ended more than 30 min ago
+        const toIso = new Date(Date.now() - 30 * 60 * 1000);
         const endTime = new Date(now.getTime() + newLookAhead * ONE_HOUR * 24);
+
         console.log("Remove all satellites whose aos is before ", toIso.toLocaleString("en-GB", {
-            weekday: "short",   // e.g. Wed
-            day: "2-digit",     // 15
-            month: "short",     // Oct
-            year: "numeric",    // 2025
-            hour: "2-digit",    // 04
-            minute: "2-digit",  // 23
-            second: "2-digit",  // 10
-            hour12: false,      // use 24-hour format
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
         }));
-        console.log("Remove all satellites whose aos is after ", endTime.toLocaleString("en-GB", {
-            weekday: "short",   // e.g. Wed
-            day: "2-digit",     // 15
-            month: "short",     // Oct
-            year: "numeric",    // 2025
-            hour: "2-digit",    // 04
-            minute: "2-digit",  // 23
-            second: "2-digit",  // 10
-            hour12: false,      // use 24-hour format
-        }));
+
         const nowIso = toIso.toISOString();
+
         for (const {noradId} of favourites) {
-            // Cleanup old passes
-            await db.delete(FavouriteSatellitePasses).where(
-                or(
-                    lt(FavouriteSatellitePasses.los, nowIso),
-                    gt(FavouriteSatellitePasses.aos, endTime.toISOString())
-                )
-            );
-            // Get current passes
-            const passes = await db
-                .select()
-                .from(FavouriteSatellitePasses)
-                .where(eq(FavouriteSatellitePasses.noradId, noradId))
-                .orderBy(FavouriteSatellitePasses.los);
-
-
-            if (passes.length === 0) {
-                const newPasses = await computePassesInRange(db, noradId, now, endTime);
-                await storePasses(db, noradId, newPasses);
-                continue;
+            // Check abort before processing each satellite
+            if (signal.aborted) {
+                console.log("Refresh aborted, stopping...");
+                return;
             }
 
-            const lastPass = new Date(passes[passes.length - 1].los);
-            if (lastPass < endTime) {
-                const newPasses = await computePassesInRange(db, noradId, lastPass, endTime);
-                await storePasses(db, noradId, newPasses);
+            try {
+                await db.delete(FavouriteSatellitePasses).where(
+                    or(
+                        lt(FavouriteSatellitePasses.los, nowIso),
+                        gt(FavouriteSatellitePasses.aos, endTime.toISOString())
+                    )
+                );
+
+                if (signal.aborted) return;
+
+                const passes = await db
+                    .select()
+                    .from(FavouriteSatellitePasses)
+                    .where(eq(FavouriteSatellitePasses.noradId, noradId))
+                    .orderBy(FavouriteSatellitePasses.los);
+
+                if (signal.aborted) return;
+
+                if (passes.length === 0) {
+                    const newPasses = await computePassesInRange(db, noradId, now, endTime);
+                    if (signal.aborted) return;
+                    await storePasses(db, noradId, newPasses);
+                    continue;
+                }
+
+                const lastPass = new Date(passes[passes.length - 1].los);
+                if (lastPass < endTime) {
+                    const newPasses = await computePassesInRange(db, noradId, lastPass, endTime);
+                    if (signal.aborted) return;
+                    await storePasses(db, noradId, newPasses);
+                }
+            } catch (err: any) {
+                if (err?.message?.includes('FOREIGN KEY constraint failed')) {
+                    console.log(`Satellite ${noradId} was removed, skipping...`);
+                    continue;
+                }
+                console.log(err);
             }
         }
 
         console.log("Favourite passes refreshed.");
     } catch (err) {
-        console.error("Failed to refresh passes:", err);
+        if (err instanceof Error && err.name === 'AbortError') {
+            console.log("Refresh was aborted");
+        } else {
+            console.error("Failed to refresh passes:", err);
+        }
+    } finally {
+        // Only clear flag if this is still the active controller
+        if (refreshPassesAbortController?.signal === signal) {
+            setRefreshingPasses(false);
+            refreshPassesAbortController = null;
+        }
     }
 }
 

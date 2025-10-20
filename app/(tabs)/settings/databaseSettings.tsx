@@ -7,6 +7,7 @@ import {FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satel
 import {checkAndUpdateCatalogue, recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
 import CompletionModal from "@/app/modals/CompletionModal";
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
+import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
@@ -18,9 +19,16 @@ async function repopulateSatelliteDatabase(
   showModal: (b: boolean) => void,
   setName?: (s: string) => void
 ) {
+  const favourites = db
+  .select()
+  .from(FavouriteSatellites)
+  .all()
+  .flatMap(row => row.noradId);
   await db.delete(SatelliteCatalogue);
   await db.delete(Satellites);
   await checkAndUpdateCatalogue(db, showModal, setName);
+  if (favourites.length > 0) {await addBackFavouriteSatellites(favourites,db)};
+  await recomputeAllPasses(db);
 }
 
 async function recalculateSatellitePasses(

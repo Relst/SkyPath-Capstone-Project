@@ -13,6 +13,7 @@ import {canDownloadTLE, fetchAllSatellites} from "@/services/ApiQuery";
 import {SatellitePass} from "@/types/satellite";
 import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
 import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
+import {recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
 
 export const BLOCK_SIZE = 200;
 
@@ -102,6 +103,7 @@ export async function fetchAndStoreAllSatellites(db : ExpoSQLiteDrizzleDB): Prom
   if (favourites.length > 0) {
     await addBackFavouriteSatellites(favourites, db);
   }
+  await recomputeAllPasses(db);
 console.log("All satellites stored successfully");
   return satellites.length;
 }

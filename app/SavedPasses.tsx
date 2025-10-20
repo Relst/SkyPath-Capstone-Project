@@ -1,6 +1,7 @@
 import { useRouter, useFocusEffect } from "expo-router";
-import React, { useCallback, useState } from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   StyleSheet,
@@ -15,6 +16,7 @@ import {getSettings} from "@/services/settingServices";
 import * as Sharing from "expo-sharing";
 import {File, Paths} from "expo-file-system";
 import Papa from "papaparse";
+import {useBackgroundStore} from "@/stores/backgroundStores";
 
 async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
   const settings = await getSettings();
@@ -112,11 +114,29 @@ interface SavedPass {
   maxElevation: number;
 }
 
+function getAllSavedPasses(db : ExpoSQLiteDrizzleDB){
+  const passes = db.select({
+                id: FavouriteSatellitePasses.noradId,
+                satelliteName: Satellites.name,
+                passTime: FavouriteSatellitePasses.aos,
+                passEndTime : FavouriteSatellitePasses.los,
+                aos0 : FavouriteSatellitePasses.aos0,
+                los0 : FavouriteSatellitePasses.los0,
+                maxElevation: FavouriteSatellitePasses.maxElevation
+            })
+            .from(FavouriteSatellitePasses)
+            .innerJoin(Satellites, eq(FavouriteSatellitePasses.noradId, Satellites.noradId))
+            .orderBy(asc(FavouriteSatellitePasses.aos))
+            .all()
+  return passes;
+}
+
 
 export default function SavedPassesPage() {
   const router = useRouter();
   const db = useDrizzleDB();
   const [passes, setPasses] = useState<SavedPass[]>([]);
+  const isRefreshingPasses = useBackgroundStore((state) => state.isRefreshingPasses);
 
   const handlePassDownload = () => {
     Alert.alert("Confirm Download", "Are you sure you want to download the saved passes?", [
@@ -147,30 +167,25 @@ export default function SavedPassesPage() {
   useFocusEffect(
     useCallback(() => {
       const fetchPasses = async () => {
-          console.log("Fetching Passes")
-        // replace with your DB fetch
-        const savedPasses =  db.select({
-                id: FavouriteSatellitePasses.noradId,
-                satelliteName: Satellites.name,
-                passTime: FavouriteSatellitePasses.aos,
-                passEndTime : FavouriteSatellitePasses.los,
-                aos0 : FavouriteSatellitePasses.aos0,
-                los0 : FavouriteSatellitePasses.los0,
-                maxElevation: FavouriteSatellitePasses.maxElevation
-            })
-            .from(FavouriteSatellitePasses)
-            .innerJoin(Satellites, eq(FavouriteSatellitePasses.noradId, Satellites.noradId))
-            .orderBy(asc(FavouriteSatellitePasses.aos))
-            .all()
-          ;
+        const savedPasses =  getAllSavedPasses(db);
         setPasses(savedPasses ?? []);
       };
       fetchPasses();
-      const timer = setInterval(fetchPasses, 30 * 1000); // refresh every minute
-      return () => clearInterval(timer); // cleanup on blur
+      return () => {}; // cleanup on blur
 
     }, [])
   );
+
+  useEffect(() => {
+    if (!isRefreshingPasses) {
+      const fetchPasses = async () => {
+        console.log("Fetching Passes (refresh completed)");
+        const savedPasses = getAllSavedPasses(db);
+        setPasses(savedPasses ?? []);
+      };
+      fetchPasses();
+    }
+  }, [isRefreshingPasses]);
 
   const formatPassTime = (iso: string) =>
     new Date(iso).toLocaleString(undefined, {
@@ -253,13 +268,20 @@ export default function SavedPassesPage() {
         <Text style={styles.buttonText}>↓ Save</Text>
       </TouchableOpacity>
 
-      <Text style={styles.header}>Upcoming Passes</Text>
-
+      <Text style={styles.header}>Upcoming Passes </Text>
       <FlatList
         data={passes}
         keyExtractor={(item) => `${item.id}-${item.passTime}`}
         renderItem={renderItem}
         ListEmptyComponent={renderEmpty}
+        ListHeaderComponent={
+          isRefreshingPasses ? (
+            <View style={styles.refreshingHeader}>
+              <ActivityIndicator size="small" color="#fff" style={{ marginRight: 8 }} />
+              <Text style={styles.refreshingText}>Updating passes...</Text>
+            </View>
+          ) : null
+        }
         contentContainerStyle={
           passes.length === 0 ? styles.emptyContent : styles.listContent
         }
@@ -370,4 +392,18 @@ const styles = StyleSheet.create({
     color: "#bfc8e6",
     fontSize: 16,
   },
+  refreshingHeader: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  paddingVertical: 12,
+  backgroundColor: "#232C48",
+  borderRadius: 12,
+  marginHorizontal: 16,
+  marginBottom: 12,
+},
+refreshingText: {
+  color: "#bfc8e6",
+  fontSize: 14,
+},
 });

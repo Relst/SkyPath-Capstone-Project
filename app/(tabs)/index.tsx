@@ -3,7 +3,7 @@ import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
 import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
 import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useState } from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import {ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 import {SatellitePassViewField} from "@/components/SatellitePassViewField";
 import { computeNextPass } from "@/services/satellitePassService";
@@ -13,6 +13,7 @@ import {CountdownTimer} from "@/components/CountdownTimer";
 import PassViewer from "@/components/PassViewer";
 import {getSettings, setSettings} from "@/services/settingServices";
 import {USER_SETTINGS} from "@/types/Settings";
+import {useBackgroundStore} from "@/stores/backgroundStores";
 
 
 
@@ -33,6 +34,7 @@ async function getSavedPasses(db: any) {
   })
   .from(FavouriteSatellitePasses)
   .innerJoin(Satellites, eq(FavouriteSatellitePasses.noradId, Satellites.noradId))
+  .limit(11)//Limit so we only get 11 and don't overload the system
   .orderBy(asc(FavouriteSatellitePasses.aos))
   .all() ?? [];
 }
@@ -81,6 +83,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const [satellites, setSatellites] = useState<{ name: string; noradId: number; }[]>([])
   const db = useDrizzleDB();
+  const isRefreshingPasses = useBackgroundStore((state) => state.isRefreshingPasses);
+
   // Discover info
   const [modalVisible, setModalVisible] = useState(false);
   const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
@@ -151,30 +155,47 @@ export default function HomeScreen() {
       const passes = await getSavedPasses(db);
       setSavedPasses(passes);
     }
-    const fetchSettings = async() =>{
+    const fetchSettings = async() => {
       const settings = await getSettings();
-      setCurrentSettings(settings);
+      setCurrentSettings(prev => {
+        if (JSON.stringify(prev) === JSON.stringify(settings)) {
+          return prev;
+        }
+        return settings;
+      });
     }
 
 
     fetchSatellites();
     fetchPasses();
     fetchSettings();
-    const interval = setInterval(fetchPasses, 30 * 1000)
     const timerInterval = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
-    setTimeout(fetchPasses, 2000);
-    setTimeout(fetchPasses, 5000);
     // optional cleanup
     return () => {
-      clearInterval(interval);
       clearInterval(timerInterval);
       console.log("HomeScreen lost focus")
 
     };
     }, [])
   );
+
+
+  useEffect(() => {
+    if (!isRefreshingPasses) {
+      const timer = setTimeout(() => {
+        const fetchPasses = async () => {
+          console.log("Fetching Passes (refresh complete)")
+          const passes = await getSavedPasses(db);
+          setSavedPasses(passes);
+        }
+        fetchPasses();
+      }, 500); // Wait 500ms before fetching
+
+      return () => clearTimeout(timer);
+    }
+  }, [isRefreshingPasses]);
 
   return (
     <View style={styles.container}>
@@ -257,11 +278,16 @@ export default function HomeScreen() {
 
       <View style={styles.watchlistContainer}>
         <View style={styles.sectionRow}>
+        <View style={styles.titleWithIndicator}>
           <Text style={styles.sectionTitle}>Upcoming Passes</Text>
-          <TouchableOpacity onPress={() => router.push("/SavedPasses")}>
-            <Text style={styles.seeAll}>See All</Text>
-          </TouchableOpacity>
+          {isRefreshingPasses && (
+            <ActivityIndicator size="small" color="#fff" style={styles.indicator} />
+          )}
         </View>
+        <TouchableOpacity onPress={() => router.push("/SavedPasses")}>
+          <Text style={styles.seeAll}>See All</Text>
+        </TouchableOpacity>
+      </View>
 
         {/* Horizontal scroll of saved passes (similar to Favourites) */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}
@@ -296,7 +322,7 @@ export default function HomeScreen() {
               onPress={() => router.push("/SavedPasses")}
               style={[styles.savedPassBox, { justifyContent: "center", alignItems: "center" }]}
             >
-              <Text style={{ textAlign: "center" , color: "#fff"}}>{`See ALL ${savedPasses.length} Passes`}</Text>
+              <Text style={{ textAlign: "center" , color: "#fff"}}>{`See All Passes`}</Text>
             </TouchableOpacity>
           )}
           </ScrollView>
@@ -304,7 +330,7 @@ export default function HomeScreen() {
         </View>
         <PassViewer nextPasses={nextPasses}
                     navigateToDetailsToSpecificPass={navigateToDetailsToSpecificPass}
-                    currentTime={currentTime}/>
+                    />
       </ScrollView>
     </View>
 
@@ -643,4 +669,12 @@ const styles = StyleSheet.create({
     color: "#bfc8e6",
     fontSize: 16,
   },
+  titleWithIndicator: {
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+indicator: {
+  marginLeft: 8,
+  marginBottom: 18,
+},
 });
