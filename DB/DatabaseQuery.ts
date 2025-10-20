@@ -78,8 +78,8 @@ export async function lazyLoadFromDatabase<
         conditions.push(like(table.launchSite, `%${filters.launchSite.trim()}%`));
       }
 
-      if (filters.opsStatus?.trim() && 'opsStatusCode' in table) {
-        conditions.push(like(table.opsStatusCode, `%${filters.opsStatus.trim()}%`));
+      if (filters.opsStatusCode?.trim() && 'opsStatusCode' in table) {
+        conditions.push(like(table.opsStatusCode, `%${filters.opsStatusCode.trim()}%`));
       }
 
       if (filters.objectType?.trim() && 'objectType' in table) {

@@ -17,7 +17,7 @@ export const useErrorStore = create<{
 /**
  * Redirects to the error page with the given error. Or another page if required.
  */
-export function ErrorRedirect<T>(
+export function ErrorRedirect<T, U>(
   dalReturn: CustomReturn<T, U, CustomError>,
   redirectPath: Href = "/ErrorPage"
 ) {

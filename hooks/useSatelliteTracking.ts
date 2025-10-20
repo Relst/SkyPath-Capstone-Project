@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import * as satellite from 'satellite.js';
-import { querySatelliteById } from '@/services/dbService';
 import {getLocationFromSettings} from "@/services/utils";
 import {useDrizzleDB} from "@/DB/Drizzle-Provider";
 import {Satellites} from "@/DB/schema";
@@ -29,7 +28,7 @@ export function useSatelliteTracking(noradId: number) {
       let location = await getLocationFromSettings(db);
       const observerLat = location.LATITUDE;
       const observerLon = location.LONGITUDE;
-      const observerHeightKm = location.ALTITUDE;
+      const observerHeightKm = location.ALTITUDE/1000; // as provided in m
 
       interval = setInterval(() => {
         const now = new Date();
