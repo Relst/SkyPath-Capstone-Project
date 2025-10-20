@@ -32,12 +32,14 @@ interface AdvancedSearchDropdownProps {
   filters: SearchFilters;
   onFiltersChange: (filters: SearchFilters) => void;
   onApplyFilters: () => void;
+  onClose: () => void;
 }
 
 export default function AdvancedSearchDropdown({
   filters,
   onFiltersChange,
   onApplyFilters,
+  onClose,
 }: AdvancedSearchDropdownProps) {
   const handleFilterChange = (
     key: keyof SearchFilters,
@@ -350,17 +352,12 @@ export default function AdvancedSearchDropdown({
           >
             <Text style={styles.actionButtonLabel}>Clear All Filters</Text>
           </TouchableOpacity>
-          {/* <TouchableOpacity
-              style={[styles.actionButton, styles.applyActionButton]}
-            >
-              
-              <Text
-                style={styles.actionButtonLabel}
-                onPress={() => console.log(filters)}
-              >
-                Apply Filters
-              </Text>
-            </TouchableOpacity> */}
+          <TouchableOpacity
+            style={[styles.actionButton, styles.doneActionButton]}
+            onPress={onClose}
+          >
+            <Text style={styles.actionButtonLabel}>Done</Text>
+          </TouchableOpacity>
         </View>
       </View>
       {/* )} from isOpen, no longer used */}
@@ -509,7 +506,7 @@ const styles = StyleSheet.create({
   clearActionButton: {
     backgroundColor: "#BB4430",
   },
-  applyActionButton: {
+  doneActionButton: {
     backgroundColor: "#778DA9",
   },
 });
