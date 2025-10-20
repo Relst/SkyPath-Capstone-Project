@@ -229,7 +229,12 @@ export function SatelliteInfo({ data , geosynchronous}: { data: SatelliteData , 
                   <Text style={styles.tleItemValue}>{tleData.orbitModel}</Text>
                 </View>
               </View>
-
+              <View style={styles.tleItem}>
+                <Text style={styles.tleBullet}>•</Text>
+                <View style={styles.tleRow}>
+                  <Text style={[styles.tleItemValue, {textAlign: "left"}]}>{`${data.tle1}\n${data.tle2}`}</Text>
+                </View>
+              </View>
             </View>
           )}
         </View>

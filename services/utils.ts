@@ -254,12 +254,11 @@ export function getTleObject(twoLineTLE: string): TLEData | undefined {
       const centuryPrefix = currentYear.toString().slice(0,2);
       const trueYear = parseInt(centuryPrefix + year.toString().padStart(2, '0'));
       const startOfYear = new Date(Date.UTC(trueYear, 0, 1,0,0,0,0));
-      console.log(startOfYear);
+
 
 
       const millisecondsPerDay = 24 * 60 * 60 * 1000;
       const epochTimestamp = startOfYear.getTime() + (dayOfYear - 1) * millisecondsPerDay;
-      console.log(new Date(epochTimestamp));
       return epochTimestamp;
   }
 
