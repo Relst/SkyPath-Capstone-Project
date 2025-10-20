@@ -10,7 +10,7 @@ import { USER_SETTINGS } from "@/types/Settings";
 import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View} from "react-native";
 
 
 
