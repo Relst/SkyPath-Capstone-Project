@@ -232,7 +232,7 @@ export default function SatelliteList() {
           <Text style={styles.payloadType}>Type: {item.objectType}</Text>
           <Text style={styles.owner}>Owner: {item.owner ?? 'Unknown'}</Text>
           {item.launchSite && (
-            <Text style={styles.owner}>Object Type: {item.launchSite ?? 'Unknown'}</Text>
+            <Text style={styles.owner}>Object Launch Site: {item.launchSite ?? 'Unknown'}</Text>
           )}
           {item.opsStatusCode && (
             <Text style={styles.owner}>Ops Status: {item.opsStatusCode ?? 'Unknown'}</Text>
