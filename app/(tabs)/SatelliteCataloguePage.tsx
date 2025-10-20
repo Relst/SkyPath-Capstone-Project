@@ -445,6 +445,7 @@ export default function SatelliteList() {
               filters={searchFilters}
               onFiltersChange={handleFiltersChange}
               onApplyFilters={async () => {await loadSatellites(0, false, debouncedQuery, searchFilters)}}
+              onClose={() => setFilterModalVisible(false)}
             />
             {/* </View> */}
             {/* <TouchableOpacity
