@@ -1,7 +1,7 @@
 import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
 import { computeNextPass } from "@/services/satellitePassService";
+import { USER_SETTINGS } from "@/types/Settings";
 import { useEffect, useRef, useState } from "react";
-import {USER_SETTINGS} from "@/types/Settings";
 
 export interface NextPass {
   id: number;

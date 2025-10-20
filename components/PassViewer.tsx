@@ -1,18 +1,15 @@
+import { NextPass } from "@/hooks/useNextPass";
 import React, { useRef } from "react";
 import {
-  View,
-  Text,
+  Animated,
+  Dimensions,
   Pressable,
   StyleSheet,
-  Dimensions,
-  Animated,
-  FlatList,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  Text,
+  View
 } from "react-native";
 import { CountdownTimer } from "./CountdownTimer";
 import { SatellitePassViewField } from "./SatellitePassViewField";
-import { NextPass } from "@/hooks/useNextPass";
 
 type PassType = NextPass;
 

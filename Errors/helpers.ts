@@ -1,6 +1,6 @@
+import { CustomError, CustomReturn } from "@/Errors/types";
 import { router, type Href } from "expo-router";
 import { create } from "zustand";
-import { CustomError, CustomReturn } from "@/Errors/types";
 
 /**
  * Global store to hold the most recent error.
@@ -17,7 +17,7 @@ export const useErrorStore = create<{
 /**
  * Redirects to the error page with the given error. Or another page if required.
  */
-export function ErrorRedirect<T>(
+export function ErrorRedirect<T, U>(
   dalReturn: CustomReturn<T, U, CustomError>,
   redirectPath: Href = "/ErrorPage"
 ) {

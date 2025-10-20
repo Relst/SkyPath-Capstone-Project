@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
   ActivityIndicator,
+  Animated,
+  Modal,
+  StyleSheet,
+  Text,
   TouchableWithoutFeedback,
-  Animated
+  View
 } from "react-native";
 
 interface ProgressState {

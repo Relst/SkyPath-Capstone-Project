@@ -1,4 +1,4 @@
-import {DrizzleQueryError} from "drizzle-orm";
+import { DrizzleQueryError } from "drizzle-orm";
 
 export type CustomReturn<T, U, E extends CustomError = CustomError> =
   | {

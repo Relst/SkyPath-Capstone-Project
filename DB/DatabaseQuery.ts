@@ -1,7 +1,7 @@
-import {and, eq, like, or} from 'drizzle-orm';
+import type { SearchFilters } from '@/components/AdvancedSearchDropdown';
+import { and, eq, like, or } from 'drizzle-orm';
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import type { SQLiteTableWithColumns } from 'drizzle-orm/sqlite-core';
-import type { SearchFilters } from '@/components/AdvancedSearchDropdown';
 
 interface LazyLoadOptions {
   pageSize?: number;
@@ -78,8 +78,8 @@ export async function lazyLoadFromDatabase<
         conditions.push(like(table.launchSite, `%${filters.launchSite.trim()}%`));
       }
 
-      if (filters.opsStatus?.trim() && 'opsStatusCode' in table) {
-        conditions.push(like(table.opsStatusCode, `%${filters.opsStatus.trim()}%`));
+      if (filters.opsStatusCode?.trim() && 'opsStatusCode' in table) {
+        conditions.push(like(table.opsStatusCode, `%${filters.opsStatusCode.trim()}%`));
       }
 
       if (filters.objectType?.trim() && 'objectType' in table) {

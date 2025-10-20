@@ -3,6 +3,7 @@ import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satellites } from "@/DB/schema";
 import { checkAndUpdateCatalogue, recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
+import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
@@ -18,9 +19,16 @@ async function repopulateSatelliteDatabase(
   showModal: (b: boolean) => void,
   setName?: (s: string) => void
 ) {
+  const favourites = db
+  .select()
+  .from(FavouriteSatellites)
+  .all()
+  .flatMap(row => row.noradId);
   await db.delete(SatelliteCatalogue);
   await db.delete(Satellites);
   await checkAndUpdateCatalogue(db, showModal, setName);
+  if (favourites.length > 0) {await addBackFavouriteSatellites(favourites,db)};
+  await recomputeAllPasses(db);
 }
 
 async function recalculateSatellitePasses(

@@ -1,3 +1,4 @@
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import FavouriteButton from "@/components/FavouriteButton";
 import { SatelliteInfo } from '@/components/SatelliteInfo';
 import { SatellitePasses } from '@/components/SatellitePasses';
@@ -91,6 +92,8 @@ export default function SatelliteDetails() {
   const [menuVisible, setMenuVisible] = useState(false); // Add this state
   const [passFound, setPassFound] = useState(false); // Track if target pass was found
   const changedRef = useRef(false);
+  const [showModal, setShowModal] = useState(false);
+  const [name, setName] = useState("");
 
   async function toggleFavourite(){
       await toggleFavouriteSatellite(noradId, db);
@@ -204,6 +207,7 @@ export default function SatelliteDetails() {
 
   return (
     <ScrollView style={{ flex: 1, padding: 0, backgroundColor: '#1B263B' }}>
+      <RefreshApplicationModal visible={showModal} message={name}></RefreshApplicationModal>
       {/* Top header containing back + options wrapped in a single clickable area */}
       <Pressable
         onPress={() => setMenuVisible(true)} // parent button action (child buttons still handle their own presses)
@@ -340,6 +344,7 @@ export default function SatelliteDetails() {
                         backgroundColor: '#26334d',
                         borderRadius: 10,
                         paddingVertical: 6,
+                        marginTop: 10,
                         paddingHorizontal: 10,
                         shadowColor: '#000',
                         shadowOpacity: 0.3,
@@ -353,7 +358,7 @@ export default function SatelliteDetails() {
                           setMenuVisible(false);
                           setShowElevationInput(true);
                         }}
-                        style={{ paddingVertical: 8 }}
+                        style={{paddingVertical: 10}}
                       >
                         <Text style={{ color: '#fff', fontSize: 15 }}>
                           Change Minimum Elevation
@@ -405,16 +410,17 @@ export default function SatelliteDetails() {
                   flex: 1,
                   justifyContent: 'center',
                   alignItems: 'center',
-                  backgroundColor: 'rgba(0,0,0,0.4)',
+                  backgroundColor: 'rgba(0,0,0,0.5)',
                 }}
               >
                 <View
                   style={{
-                    backgroundColor: '#202a3c',
+                    backgroundColor: '#232C48',
                     borderRadius: 12,
-                    padding: 20,
+                    padding: 30,
                     width: '80%',
                     maxWidth: 320,
+                    alignItems: "center"
                   }}
                 >
                   <Text
@@ -423,12 +429,13 @@ export default function SatelliteDetails() {
                       fontSize: 16,
                       fontWeight: '600',
                       marginBottom: 12,
+                      textAlign: "center"
                     }}
                   >
                     Enter new minimum elevation (°)
                   </Text>
 
-                  <View>
+                  <View style={{ width: '100%', alignItems: 'flex-start' }}>
                     <TextInput
                       value={newElevation}
                       onChangeText={(text) => {
@@ -446,6 +453,7 @@ export default function SatelliteDetails() {
                         padding: 10,
                         fontSize: 16,
                         marginBottom: 4,
+                        width: "100%",
                       }}
                     />
                     <Text style={{ color: '#8994b6', fontSize: 12, marginBottom: 16 }}>
@@ -453,17 +461,23 @@ export default function SatelliteDetails() {
                     </Text>
                   </View>
 
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%', gap: 12 }}>
                     <TouchableOpacity
                       onPress={() => setShowElevationInput(false)}
                       style={{
-                        backgroundColor: '#415A77',
+                        flex: 1,
+                        borderWidth: 2,
+                        borderColor: '#BFC5D6',
+                        borderRadius: 32,
                         paddingVertical: 10,
-                        paddingHorizontal: 18,
-                        borderRadius: 8,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: 'transparent',
                       }}
                     >
-                      <Text style={{ color: '#fff', fontWeight: '600' }}>Cancel</Text>
+                      <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16, letterSpacing: 0.5 }}>
+                          Cancel
+                      </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -472,7 +486,9 @@ export default function SatelliteDetails() {
                         if (!newElevation || value < 6 || value > 90) return;
 
                         const updated = { ...settings, MIN_ELEVATION: value };
-                        await setSettings(updated, db);
+                        setMenuVisible(false);
+                        setShowElevationInput(false);
+                        await setSettings(updated, db, setShowModal, setName);
                         setShowElevationInput(false);
 
                         // reload same screen with same pass
@@ -489,14 +505,22 @@ export default function SatelliteDetails() {
                       }}
                       disabled={!newElevation || parseInt(newElevation, 10) < 6 || parseInt(newElevation) > 90}
                       style={{
-                        backgroundColor: (!newElevation || parseInt(newElevation, 10) < 6 || parseInt(newElevation) > 90) ? '#415A77' : '#007AFF',
+                        flex: 1,
+                        borderWidth: 2,
+                        borderColor: (!newElevation || parseInt(newElevation, 10) < 6 || parseInt(newElevation) > 90)
+                          ? '#8994b6'
+                          : '#BFC5D6',
+                        borderRadius: 32,
                         paddingVertical: 10,
-                        paddingHorizontal: 18,
-                        borderRadius: 8,
-                        opacity: (!newElevation || parseInt(newElevation, 10) < 6) ? 0.5 : 1,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: 'transparent',
+                        opacity: (!newElevation || parseInt(newElevation, 10) < 6 || parseInt(newElevation) > 90) ? 0.5 : 1,
                       }}
-                    >
-                      <Text style={{ color: '#fff', fontWeight: '600' }}>Save</Text>
+                        >
+                      <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16, letterSpacing: 0.5 }}>
+                        Save
+                      </Text>
                     </TouchableOpacity>
                   </View>
                 </View>

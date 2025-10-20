@@ -1,8 +1,6 @@
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
-import {FavouriteSatellites, SatelliteCatalogue, Satellites} from "@/DB/schema";
-import {eq, inArray} from "drizzle-orm";
-import * as schema from "@/DB/schema";
-import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
+import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
+import { FavouriteSatellites, Satellites } from "@/DB/schema";
+import { eq, inArray } from "drizzle-orm";
 
 export async function addBackFavouriteSatellites(
   noradIds: number[],

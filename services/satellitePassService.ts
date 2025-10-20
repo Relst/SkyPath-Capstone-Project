@@ -1,14 +1,12 @@
 //Pass Service
-import { querySatelliteById } from "@/services/dbService";
-import {getLocationFromSettings, getStepSizeFromSettings} from "@/services/utils";
+import { getLocationFromSettings, getStepSizeFromSettings } from "@/services/utils";
 import { AzmElevPoint, SatellitePass } from '@/types/satellite';
 import * as satellite from 'satellite.js';
 
+import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
+import { Satellites } from "@/DB/schema";
 import { getSettings } from "@/services/settingServices";
-import {Satellites} from "@/DB/schema";
-import {eq} from "drizzle-orm";
-import {ExpoSQLiteDatabase} from "drizzle-orm/expo-sqlite";
-import {ExpoSQLiteDrizzleDB} from "@/DB/Drizzle-Provider";
+import { eq } from "drizzle-orm";
 
 function getObserverGd(latitude: number, longitude: number, heightKm = 0) {
   return {

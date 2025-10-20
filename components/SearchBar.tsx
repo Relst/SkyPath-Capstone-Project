@@ -1,6 +1,6 @@
 // components/SearchBar.tsx
 import { memo } from "react";
-import { TextInput, StyleSheet } from "react-native";
+import React, { StyleSheet, TextInput } from "react-native";
 
 interface SearchBarProps {
   value: string;

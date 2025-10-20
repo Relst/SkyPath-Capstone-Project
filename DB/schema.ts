@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real, primaryKey} from 'drizzle-orm/sqlite-core';
+import { integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const Satellites = sqliteTable("Satellites", {
   id: integer("id").primaryKey({ autoIncrement: true }),

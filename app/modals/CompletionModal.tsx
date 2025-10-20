@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
 import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
   Animated,
   Dimensions,
+  Modal,
+  StyleSheet,
+  Text,
   TouchableOpacity,
+  View,
 } from "react-native";
 
 interface CompletionModalProps {

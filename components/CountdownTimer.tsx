@@ -1,5 +1,5 @@
-import {useEffect, useState} from "react";
-import {formatTimeUntil} from "@/services/utils";
+import { formatTimeUntil } from "@/services/utils";
+import { useEffect, useState } from "react";
 
 
 // In your CountdownTimer component
