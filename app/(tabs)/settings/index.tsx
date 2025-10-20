@@ -1,7 +1,7 @@
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
@@ -11,6 +11,7 @@ import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import React, { useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";

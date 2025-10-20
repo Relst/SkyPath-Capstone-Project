@@ -7,7 +7,8 @@ import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
@@ -237,6 +238,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: BG_COLOUR,
+    paddingTop: 50,
   },
   subtitle: {
     color: SUBTEXT_COLOR,

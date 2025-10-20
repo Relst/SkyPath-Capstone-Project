@@ -2,7 +2,8 @@ import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { sql } from "drizzle-orm";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { Satellites } from "@/DB/schema";
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: BG_COLOUR,
     paddingHorizontal: 0,
-    paddingTop: 0,
+    paddingTop: 50,
   },
   headerRow: {
     flexDirection: "row",
