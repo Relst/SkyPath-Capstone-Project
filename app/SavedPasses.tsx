@@ -1,7 +1,9 @@
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
 import { getSettings } from "@/services/settingServices";
+import { formatTimeUntil, getLocationFromSettings } from "@/services/utils";
 import { useBackgroundStore } from "@/stores/backgroundStores";
+import { LOCATION } from "@/types/Settings";
 import { asc, eq } from "drizzle-orm";
 import { File, Paths } from "expo-file-system";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -17,8 +19,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {formatTimeUntil, getLocationFromSettings} from "@/services/utils";
-import {LOCATION} from "@/types/Settings";
 
 async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
   const settings = await getSettings();
@@ -240,7 +240,7 @@ export default function SavedPassesPage() {
         <Text style={styles.buttonText}>↓ Save</Text>
       </TouchableOpacity>
 
-      <Text style={styles.header}>Upcoming Passes {passes.length}</Text>
+      <Text style={styles.header}>Upcoming Passes ({passes.length})</Text>
       <FlatList
         data={passes}
         keyExtractor={(item) => `${item.id}-${item.passTime}`}
