@@ -563,7 +563,7 @@ export default function SatelliteDetails() {
             end={showMode == "X" ? new Date(currentPass.los) : new Date(currentPass.los0)}
             tle1={satelliteData.tle1}
             tle2={satelliteData.tle2}
-            resolution={20}
+            resolution={70}
           />
         </View>
       )}
