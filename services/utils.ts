@@ -151,10 +151,10 @@ export function formatTimeUntil(aosIso: string, losIso: string, now: number = Da
     const mins = Math.floor(diff / (1000 * 60)) % 60;
     const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days > 0) return `Ends in, ${days}d ${hrs}h`;
-    if (hrs > 0) return `Ends in, ${hrs}h ${mins}m ${secs}`;
-    if (mins > 0) return `Ends in, ${mins}m ${secs}s`;
-    return `Ends in, now, ${secs}s`;
+    if (days > 0) return `Ends in: ${days}d ${hrs}h`;
+    if (hrs > 0) return `Ends in: ${hrs}h ${mins}m ${secs}`;
+    if (mins > 0) return `Ends in: ${mins}m ${secs}s`;
+    return `Ends in: ${secs}s`;
   }
 };
 
@@ -181,10 +181,10 @@ export function formatTimeUntilForDetails(aosIso: string, losIso: string){
     const mins = Math.floor(diff / (1000 * 60)) % 60;
     const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days > 0) return `${days}d ${hrs}h ago`;
-    if (hrs > 0) return `${hrs}h ${mins}m ${secs} ago`;
-    if (mins > 0) return `${mins}m ${secs}s ago`;
-    return `${secs}s ago`;
+    if (days > 0) return `passed ${days}d ${hrs}h ago`;
+    if (hrs > 0) return `passed ${hrs}h ${mins}m ${secs} ago`;
+    if (mins > 0) return `passed ${mins}m ${secs}s ago`;
+    return `passed ${secs}s ago`;
   } else {
     // Currently passing
     let diff = los - now;
@@ -192,10 +192,10 @@ export function formatTimeUntilForDetails(aosIso: string, losIso: string){
     const mins = Math.floor(diff / (1000 * 60)) % 60;
     const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if (days > 0) return `now, ${days}d ${hrs}h left`;
-    if (hrs > 0) return `now, ${hrs}h ${mins}m ${secs} left`;
-    if (mins > 0) return `now, ${mins}m ${secs}s left`;
-    return `now, ${secs}s left`;
+    if (days > 0) return `passing, ${days}d ${hrs}h left`;
+    if (hrs > 0) return `passing, ${hrs}h ${mins}m ${secs} left`;
+    if (mins > 0) return `passing, ${mins}m ${secs}s left`;
+    return `passing, ${secs}s left`;
   }
   };
 
