@@ -17,6 +17,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import {getLocationFromSettings} from "@/services/utils";
+import {LOCATION} from "@/types/Settings";
 
 async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
   const settings = await getSettings();
@@ -43,18 +45,21 @@ async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
   return { passes, MIN_ELEVATION };
 }
 
-function formatCSV(passes: any[], MIN_ELEVATION: number) {
+function formatCSV(passes: any[], MIN_ELEVATION: number, location : LOCATION) {
   const data = passes.map(pass => ({
     [`NORAD_ID`]: pass.noradId,
     [`NAME`]: pass.name,
     [`TLE`]: `${pass.tle1}\n${pass.tle2}`,       // combine TLE lines
-    [`AOS_0°`]: pass.aos0,
-    [`LOS_0°`]: pass.los0,
-    [`AOS_${MIN_ELEVATION}°`]: pass.aos,       // adjusted AOS
-    [`LOS_${MIN_ELEVATION}°`]: pass.los,       // adjusted LOS
+    [`AOS_0`]: pass.aos0,
+    [`LOS_0`]: pass.los0,
+    [`AOS_${MIN_ELEVATION}`]: pass.aos,       // adjusted AOS
+    [`LOS_${MIN_ELEVATION}`]: pass.los,       // adjusted LOS
     [`MAX_ELEVATION`]: pass.maxElevation,
     [`MAX_ELEVATION_TIME`]: pass.maxElevationTime,
     [`DURATION`]: pass.duration,
+    [`USER_LONGITUDE`] : location.LONGITUDE,
+    [`USER_LATITUDE`] : location.LATITUDE,
+    [`USER_ALTITUDE`] : location.ALTITUDE,
   }));
 
   return Papa.unparse(data);
@@ -83,8 +88,9 @@ export async function shareFavouritePassesCSV(db: ExpoSQLiteDrizzleDB) {
     alert("No favourite passes to export.");
     return;
   }
+  const location = await getLocationFromSettings(db);
 
-  const csvString = formatCSV(passes, MIN_ELEVATION);
+  const csvString = formatCSV(passes, MIN_ELEVATION, location);
   const uri = getLocalTimestamp("satellite_passes") + ".csv";
   const file = new File(Paths.cache, uri);
   file.write(csvString);
