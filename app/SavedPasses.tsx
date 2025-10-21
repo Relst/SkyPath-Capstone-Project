@@ -274,7 +274,7 @@ export default function SavedPassesPage() {
         <Text style={styles.buttonText}>↓ Save</Text>
       </TouchableOpacity>
 
-      <Text style={styles.header}>Upcoming Passes </Text>
+      <Text style={styles.header}>Upcoming Passes {passes.length}</Text>
       <FlatList
         data={passes}
         keyExtractor={(item) => `${item.id}-${item.passTime}`}

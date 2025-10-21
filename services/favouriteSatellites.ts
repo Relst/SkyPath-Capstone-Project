@@ -1,6 +1,7 @@
 import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellites, Satellites } from "@/DB/schema";
 import { eq, inArray } from "drizzle-orm";
+import {Alert} from "react-native";
 
 export async function addBackFavouriteSatellites(
   noradIds: number[],
@@ -24,7 +25,7 @@ export async function addBackFavouriteSatellites(
   }
 }
 
-
+const MAX_NUMBER_OF_FAVOURITES = 20;
 
 export async function toggleFavouriteSatellite(noradID: number, db : ExpoSQLiteDrizzleDB) {
   const existing = db
@@ -38,8 +39,20 @@ export async function toggleFavouriteSatellite(noradID: number, db : ExpoSQLiteD
     db.delete(FavouriteSatellites).where(eq(FavouriteSatellites.noradId, noradID)).run();
     return false; // not favourite anymore
   } else {
-    db.insert(FavouriteSatellites).values({ noradId: noradID }).run();
-    return true;
+
+    await db.transaction(async (tx) => {
+      const count = await tx.$count(FavouriteSatellites);
+      if (count >= MAX_NUMBER_OF_FAVOURITES) {
+        Alert.alert(
+        "Unable To Add More Favourites.",
+        `Cannot track more than ${MAX_NUMBER_OF_FAVOURITES} satellites' passes at a time. Please remove some favourite satellites before trying again.`,
+        [{ text: "OK" }]
+      );
+      return false;
+      }
+      tx.insert(FavouriteSatellites).values({ noradId: noradID }).run();
+      return true;
+    });
   }
 }
 
@@ -62,12 +75,8 @@ export function getAllFavouriteSatellites(db : ExpoSQLiteDrizzleDB) {
 
 export function getAllFavouriteSatelliteIds(db: ExpoSQLiteDrizzleDB) {
   const favourites = db
-    .select({ noradId: Satellites.noradId })
-    .from(Satellites)
-    .innerJoin(
-      FavouriteSatellites,
-      eq(FavouriteSatellites.noradId, Satellites.noradId)
-    )
+    .select({ noradId: FavouriteSatellites.noradId })
+    .from(FavouriteSatellites)
     .all();
 
   // Map to a flat array of IDs

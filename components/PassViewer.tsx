@@ -58,13 +58,17 @@ const PassViewer: React.FC<PassViewerProps> = ({
         showsHorizontalScrollIndicator={false}
         snapToInterval={CARD_WIDTH + SPACING}
         decelerationRate="fast"
+        initialNumToRender={nextPasses.length}
+        maxToRenderPerBatch={nextPasses.length}
+        windowSize={nextPasses.length}
+        removeClippedSubviews={false}
         contentContainerStyle={{
         }}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { x: scrollX } } }],
           { useNativeDriver: true }
         )}
-        scrollEventThrottle={16}
+        scrollEventThrottle={32}
         renderItem={({ item, index }) => {
           const inputRange = [
             (index - 1) * (CARD_WIDTH + SPACING),

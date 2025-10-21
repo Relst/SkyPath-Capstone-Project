@@ -7,7 +7,7 @@ import {
 } from "@/services/favouriteSatellites";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
+import React, {useCallback, useEffect, useRef, useState} from "react";
 import {
   FlatList,
   StyleSheet,
@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   View
 } from "react-native";
+import {refreshFavouritePasses} from "@/hooks/useAppBackgroundUpdater";
 
 interface favouriteSatellite {
   noradId: number;
@@ -28,6 +29,7 @@ export default function FavouritesPage() {
   const [favouriteIds, setFavouriteIds] = useState<Set<number>>(new Set());
   const [favouriteSatellites, setFavouriteSatellites] = useState<favouriteSatellite[]>([]);
   const [loading, setLoading] = useState(true);
+  const timerRef = useRef<ReturnType<typeof setTimeout>|null>(null);
 
   useFocusEffect(
       useCallback(() => {
@@ -45,8 +47,19 @@ export default function FavouritesPage() {
   async function toggleFavourite(noradId: number){
       await toggleFavouriteSatellite(noradId, db);
       setFavouriteIds(getAllFavouriteSatelliteIds(db));
+      // 3. Check if the timer is already set (to avoid duplicate calls)
+      if (timerRef.current) {
+        clearTimeout(timerRef.current); // Clear previous timer if still pending
+      }
 
-  }
+      // 4. Set a new timer to refresh favourite passes after 1 second
+      timerRef.current = setTimeout(async () => {
+        await refreshFavouritePasses(db);  // This will only run 1 second after the last toggle
+        timerRef.current = null;
+      }, 3000);  // Delay of 1 second
+    }
+
+
 
   const navigateToDetails = useCallback(
     (sat: favouriteSatellite) => {
