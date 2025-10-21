@@ -126,7 +126,7 @@ const PassViewer: React.FC<PassViewerProps> = ({
                     end={new Date(item.los0)}
                     tle1={item.tle1}
                     tle2={item.tle2}
-                    resolution={20}
+                    resolution={40}
                   />
                 </View>
 
