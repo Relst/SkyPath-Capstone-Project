@@ -142,7 +142,7 @@ export function formatTimeUntil(aosIso: string, losIso: string, now: number = Da
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     if (days > 0) return `Completed: ${days}d ${hrs}h ago`;
     if (hrs > 0) return `Completed: ${hrs}h ${mins}m ${secs} ago`;
-    if (mins > 0) return ` Completed: ${mins}m ${secs}s ago`;
+    if (mins > 0) return `Completed: ${mins}m ${secs}s ago`;
     return `${secs}s ago`;
   } else {
     // Currently passing
