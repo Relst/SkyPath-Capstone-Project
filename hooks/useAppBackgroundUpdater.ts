@@ -15,14 +15,14 @@ let recomputePassesAbortController: AbortController | null = null;
 const ONE_HOUR = 60 * 60 * 1000;
 const FIFTEEN_MIN = 15 * 60 * 1000;
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
-const PASS_LOOK_AHEAD_DAYS = 3;
+const PASS_LOOK_AHEAD_DAYS = 2;
 const PASS_CLEANUP_INTERVAL = 3 * 60 * 1000; // 3 min
 
 export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
     // Cancel any existing recompute
     if (recomputePassesAbortController) {
         recomputePassesAbortController.abort();
-        console.log("Cancelling previous recomputeAllPasses...");
+        //console.log("Cancelling previous recomputeAllPasses...");
     }
 
     recomputePassesAbortController = new AbortController();
@@ -35,23 +35,23 @@ export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
 
         if (signal.aborted) return;
 
-        console.log("Recomputing all passes ");
+        //console.log("Recomputing all passes ");
         const favourites = await db.select().from(FavouriteSatellites);
 
         if (signal.aborted) return;
 
         await db.delete(FavouriteSatellitePasses);
-        console.log("Left with ", await db.$count(FavouriteSatellitePasses));
+        //console.log("Left with ", await db.$count(FavouriteSatellitePasses));
 
         if (signal.aborted) return;
 
         const settings = await getSettings();
-        console.log("RECOMPUTE SETTINGS", settings);
+        //console.log("RECOMPUTE SETTINGS", settings);
 
         const now = new Date();
         const endTime = new Date(now.getTime() + Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD) * 24 * ONE_HOUR);
 
-        console.log("END TIME", endTime.toLocaleString("en-GB", {
+        /*console.log("END TIME", endTime.toLocaleString("en-GB", {
             weekday: "short",
             day: "2-digit",
             month: "short",
@@ -60,11 +60,11 @@ export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
             minute: "2-digit",
             second: "2-digit",
             hour12: false,
-        }));
+        }));*/
 
         for (const {noradId} of favourites) {
             if (signal.aborted) {
-                console.log("Recompute aborted, stopping...");
+                //console.log("Recompute aborted, stopping...");
                 return;
             }
 
@@ -74,17 +74,17 @@ export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
                 await storePasses(db, noradId, newPasses);
             } catch (err: any) {
                 if (err?.message?.includes('FOREIGN KEY constraint failed')) {
-                    console.log(`Satellite ${noradId} was removed, skipping...`);
+                    //console.log(`Satellite ${noradId} was removed, skipping...`);
                     continue;
                 }
                 throw err;
             }
         }
 
-        console.log("All passes recomputed.");
+        //console.log("All passes recomputed.");
     } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') {
-            console.log("Recompute was aborted");
+            //console.log("Recompute was aborted");
         } else {
             console.error("Recompute failed:", err);
         }
@@ -208,7 +208,7 @@ export async function refreshFavouritePasses(db: ExpoSQLiteDrizzleDB) {
     // Cancel any existing refresh
     if (refreshPassesAbortController) {
         refreshPassesAbortController.abort();
-        console.log("Cancelling previous refreshFavouritePasses...");
+        //console.log("Cancelling previous refreshFavouritePasses...");
     }
 
     // Create new controller for this run
@@ -233,8 +233,10 @@ export async function refreshFavouritePasses(db: ExpoSQLiteDrizzleDB) {
         const newLookAhead = Math.min(PASS_LOOK_AHEAD_DAYS, settings.DAYS_TO_LOOK_AHEAD);
         const toIso = new Date(Date.now() - 30 * 60 * 1000);
         const endTime = new Date(now.getTime() + newLookAhead * ONE_HOUR * 24);
+        const sixHoursBeforeLookAheadDays = new Date(endTime.getTime() - 6 * ONE_HOUR);
 
-        console.log("Remove all satellites whose aos is before ", toIso.toLocaleString("en-GB", {
+
+       /*console.log("Remove all satellites whose aos is before ", toIso.toLocaleString("en-GB", {
             weekday: "short",
             day: "2-digit",
             month: "short",
@@ -243,14 +245,14 @@ export async function refreshFavouritePasses(db: ExpoSQLiteDrizzleDB) {
             minute: "2-digit",
             second: "2-digit",
             hour12: false,
-        }));
+        }));*/
 
         const nowIso = toIso.toISOString();
 
         for (const {noradId} of favourites) {
             // Check abort before processing each satellite
             if (signal.aborted) {
-                console.log("Refresh aborted, stopping...");
+                //console.log("Refresh aborted, stopping...");
                 return;
             }
 
@@ -280,17 +282,17 @@ export async function refreshFavouritePasses(db: ExpoSQLiteDrizzleDB) {
                 }
 
                 const lastPass = new Date(passes[passes.length - 1].los);
-                if (lastPass < endTime) {
+                if (lastPass < sixHoursBeforeLookAheadDays) {
                     const newPasses = await computePassesInRange(db, noradId, lastPass, endTime);
                     if (signal.aborted) return;
                     await storePasses(db, noradId, newPasses);
                 }
             } catch (err: any) {
                 if (err?.message?.includes('FOREIGN KEY constraint failed')) {
-                    console.log(`Satellite ${noradId} was removed, skipping...`);
+                    //console.log(`Satellite ${noradId} was removed, skipping...`);
                     continue;
                 }
-                console.log(err);
+                //console.log(err);
             }
         }
 
@@ -323,12 +325,16 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
     let isActive = true;
 
     async function initialize() {
-      console.log("Initializing background updater...");
+      //console.log("Initializing background updater...");
 
 
       const result = await checkAndUpdateCatalogue(db, showModal, setName);
       if (!result) await checkAndUpdateSatellites(db, showModal, setName);
+      setName("Refreshing Passes")
+      showModal(true);
       await refreshFavouritePasses(db);
+      showModal(false);
+
 
       timers.current.satellites = setInterval(() => checkAndUpdateSatellites(db, showModal, setName), FIFTEEN_MIN);
       timers.current.passes = setInterval(() => refreshFavouritePasses(db), PASS_CLEANUP_INTERVAL);

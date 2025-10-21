@@ -78,6 +78,7 @@ export default function SatelliteList() {
 
   const db = useDrizzleDB();
   const router = useRouter();
+  const timerRef = useRef<ReturnType<typeof setTimeout>|null>(null);
 
   // Debounce search query
   useEffect(() => {
@@ -91,9 +92,17 @@ export default function SatelliteList() {
     async function toggleFavourite(noradId: number){
       await toggleFavouriteSatellite(noradId, db);
       setFavourites(getAllFavouriteSatelliteIds(db));
-      await refreshFavouritePasses(db);
+      // 3. Check if the timer is already set (to avoid duplicate calls)
+      if (timerRef.current) {
+        clearTimeout(timerRef.current); // Clear previous timer if still pending
+      }
 
-  }
+      // 4. Set a new timer to refresh favourite passes after 1 second
+      timerRef.current = setTimeout(async () => {
+        await refreshFavouritePasses(db);  // This will only run 1 second after the last toggle
+        timerRef.current = null;
+      }, 3000);  // Delay of 1 second
+    }
 
   // Load satellites function
   const loadSatellites = useCallback(
@@ -172,6 +181,11 @@ export default function SatelliteList() {
       setFavourites(getAllFavouriteSatelliteIds(db));
       return () => {
         isMountedRef.current = false;
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+          refreshFavouritePasses(db);
+        }
+
       };
     }, [debouncedQuery, searchFilters])
   );
@@ -207,13 +221,6 @@ export default function SatelliteList() {
     }
   }, [currentPage, loading, loadingMore, hasMore, debouncedQuery, searchFilters]);
 
-
-
-  // DEBUG - log favourites to check
-  // TODO: remove later
-  useEffect(() => {
-    console.log('current favourites set:', Array.from(favourites).join(', '));
-  }, [favourites]);
 
   const renderItem = useCallback(({ item }: { item: CatalogueSatellites }) => (
     <TouchableOpacity

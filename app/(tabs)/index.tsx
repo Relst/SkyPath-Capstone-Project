@@ -23,8 +23,6 @@ async function getSavedPasses(db: any) {
   return db.select({
       id: FavouriteSatellitePasses.noradId,
       satelliteName: Satellites.name,
-      aos: FavouriteSatellitePasses.aos,
-      los: FavouriteSatellitePasses.los,
       aos0 : FavouriteSatellitePasses.aos0,
       los0 : FavouriteSatellitePasses.los0,
       maxElevation: FavouriteSatellitePasses.maxElevation,
@@ -32,7 +30,7 @@ async function getSavedPasses(db: any) {
   .from(FavouriteSatellitePasses)
   .innerJoin(Satellites, eq(FavouriteSatellitePasses.noradId, Satellites.noradId))
   .limit(11)//Limit so we only get 11 and don't overload the system
-  .orderBy(asc(FavouriteSatellitePasses.aos))
+  .orderBy(asc(FavouriteSatellitePasses.aos0))
   .all() ?? [];
 }
 
@@ -166,12 +164,8 @@ export default function HomeScreen() {
     fetchSatellites();
     fetchPasses();
     fetchSettings();
-    const timerInterval = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
     // optional cleanup
     return () => {
-      clearInterval(timerInterval);
       console.log("HomeScreen lost focus")
 
     };
@@ -288,7 +282,7 @@ export default function HomeScreen() {
 
         {/* Horizontal scroll of saved passes (similar to Favourites) */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.satelliteRow}
-          contentContainerStyle={styles.satelliteRowContent}>
+          contentContainerStyle={styles.satelliteRowContent} removeClippedSubviews={true}>
           {savedPasses.slice(0,10).map((pass) => (
             <TouchableOpacity
               key={pass.id + "-" + pass.aos0}
@@ -307,7 +301,7 @@ export default function HomeScreen() {
                 <Text style={styles.savedPassTime}>AOS {formatPassTime(pass.aos0)}</Text>
                 <Text style={styles.savedPassTime}>LOS {formatPassTime(pass.los0)}</Text>
                 <Text style={styles.savedPassCountdown}>
-                  <CountdownTimer aos={pass.aos0} los={pass.los0} currentTime={currentTime}/>
+                  <CountdownTimer aos={pass.aos0} los={pass.los0}/>
                 </Text>
               </View>
 

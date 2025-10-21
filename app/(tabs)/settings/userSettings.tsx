@@ -159,8 +159,8 @@ export default function UserSettings() {
   return (
     <SafeAreaView style={styles.safeArea}>
       {showModal && (
-            <RefreshApplicationModal visible={showModal} message={name} />
-        )}
+        <RefreshApplicationModal visible={showModal} message={name} />
+      )}
 
       <View style={styles.headerContainer}>
         <Text style={styles.headerDesc}>
@@ -423,19 +423,22 @@ export default function UserSettings() {
             )}
           />
         </View>
+      </ScrollView>
 
+      {/* Static Save Button at the bottom */}
+      <View style={styles.footerContainer}>
         <TouchableOpacity
           style={[
             styles.saveButton,
-            { backgroundColor: isValid ? "#4CAF50" : "#888" } // green if valid, gray if invalid
+            { backgroundColor: isValid ? "#4CAF50" : "#888" }
           ]}
           onPress={handleSubmit(onSubmit)}
           disabled={!isValid}
         >
           <Text style={styles.saveButtonText}>Save Settings</Text>
         </TouchableOpacity>
+      </View>
 
-      </ScrollView>
       {/* Modal and overlay rendered as siblings at root level, modal after overlay for stacking */}
       {showStepModal && (
         <View style={styles.modalRoot} pointerEvents="box-none">
@@ -488,7 +491,14 @@ const styles = StyleSheet.create({
   optionButtonActive: { backgroundColor: "#4CAF50" },
   optionText: { color: "#CCC", fontWeight: "600" },
   optionTextActive: { color: "#FFF" },
-  saveButton: { marginTop: 16, backgroundColor: "#4CAF50", paddingVertical: 14, borderRadius: 12, alignItems: "center" },
+  saveButton: {
+    marginTop: 0,
+    backgroundColor: "#4CAF50",
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    width: '100%',
+  },
   saveButtonText: { color: "#FFF", fontSize: 16, fontWeight: "bold" },
   inputError: { borderColor: "red" },
   errorText: { color: "red", fontSize: 12, marginTop: 4 },
@@ -548,5 +558,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#18213B",
     paddingTop: 50,
+  },
+  footerContainer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#18213B',
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#26334d',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 100,
   },
 });
