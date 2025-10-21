@@ -1,7 +1,7 @@
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
 import { getSettings } from "@/services/settingServices";
-import { formatTimeUntil, getLocationFromSettings } from "@/services/utils";
+import { getLocationFromSettings } from "@/services/utils";
 import { useBackgroundStore } from "@/stores/backgroundStores";
 import { LOCATION } from "@/types/Settings";
 import { asc, eq } from "drizzle-orm";
@@ -19,6 +19,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import {CountdownTimer} from "@/components/CountdownTimer";
 
 async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
   const settings = await getSettings();
@@ -143,6 +144,7 @@ export default function SavedPassesPage() {
   const db = useDrizzleDB();
   const [passes, setPasses] = useState<SavedPass[]>([]);
   const isRefreshingPasses = useBackgroundStore((state) => state.isRefreshingPasses);
+  const [currentTime, setCurrentTime] = useState<number>(Date.now());
 
   const handlePassDownload = () => {
     Alert.alert("Confirm Download", "Are you sure you want to download the saved passes?", [
@@ -202,6 +204,7 @@ export default function SavedPassesPage() {
     });
 
 
+
   const renderItem = ({ item }: { item: SavedPass }) => (
     <TouchableOpacity style={styles.passItem} activeOpacity={0.7} onPress={() =>navigateToDetailsToSpecificPass(item)}>
       <View style={styles.passHeader}>
@@ -213,7 +216,8 @@ export default function SavedPassesPage() {
       </View>
       <Text style={styles.passElevation}>Max Elev: {item.maxElevation.toFixed(2)}°</Text>
         <Text style={styles.passElevation}>Norad Id: {item.id}</Text>
-      <Text style={styles.passCountdown}>{formatTimeUntil(item.passTime, item.passEndTime)}</Text>
+
+      <Text style={styles.passCountdown}><CountdownTimer aos={item.aos0} los={item.los0} /></Text>
     </TouchableOpacity>
   );
 
