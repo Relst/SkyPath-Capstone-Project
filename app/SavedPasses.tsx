@@ -17,7 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {getLocationFromSettings} from "@/services/utils";
+import {formatTimeUntil, getLocationFromSettings} from "@/services/utils";
 import {LOCATION} from "@/types/Settings";
 
 async function downloadSavedPasses(db: ExpoSQLiteDrizzleDB) {
@@ -201,40 +201,6 @@ export default function SavedPassesPage() {
       month: "short",
     });
 
-  const formatTimeUntil = (aosIso: string, losIso: string) => {
-    const now = Date.now();
-    const aos = new Date(aosIso).getTime();
-    const los = new Date(losIso).getTime();
-
-    if (now < aos) {
-      // Pass hasn't started yet
-      let diff = aos - now;
-      const mins = Math.floor(diff / (1000 * 60)) % 60;
-      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      if (days > 0) return `Passing in ${days}d ${hrs}h`;
-      if (hrs > 0) return `Passing in ${hrs}h ${mins}m`;
-      return `Passing in ${mins}m`;
-    } else if (now > los) {
-      // Pass has ended
-      let diff = now - los;
-      const mins = Math.floor(diff / (1000 * 60)) % 60;
-      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      if (days > 0) return `Passed ${days}d ${hrs}h ago`;
-      if (hrs > 0) return `Passed ${hrs}h ${mins}m ago`;
-      return `Passed ${mins}m ago`;
-    } else {
-      // Currently passing
-      let diff = los - now;
-      const mins = Math.floor(diff / (1000 * 60)) % 60;
-      const hrs = Math.floor(diff / (1000 * 60 * 60)) % 24;
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      if (days > 0) return `Passing now ${days}d ${hrs}h left`;
-      if (hrs > 0) return `Passing now ${hrs}h ${mins}m left`;
-      return `Passing now ${mins}m left`;
-    }
-  };
 
   const renderItem = ({ item }: { item: SavedPass }) => (
     <TouchableOpacity style={styles.passItem} activeOpacity={0.7} onPress={() =>navigateToDetailsToSpecificPass(item)}>
