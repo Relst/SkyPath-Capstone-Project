@@ -53,6 +53,7 @@ export function useNextPasses({ satellites, db , currentSettings, setName, setSh
 
     processingRef.current.add(noradId);
 
+
     if (!isUpdate) {
       setLoadingPasses(prev => new Set(prev).add(noradId));
     }
@@ -90,16 +91,16 @@ export function useNextPasses({ satellites, db , currentSettings, setName, setSh
 
         // Only set timeout if LOS is in the future
         if (timeUntilLos > 0) {
-          console.log(
+          /*console.log(
             `Pass for ${name} ends in ${Math.round(timeUntilLos / 1000 / 60)} minutes ${Math.round(timeUntilLos/1000) % 60} seconds. Scheduling recomputation.`
-          );
+          );*/
 
           timeoutId = setTimeout(() => {
-            console.log(`Pass ended for ${name}, recomputing...`);
+            // console.log(`Pass ended for ${name}, recomputing...`);
             computePassForSatellite(sat, true);
           }, timeUntilLos + 1000); // Add 1 second buffer
         } else {
-          console.log(`Pass for ${name} already ended, will recompute on next cycle`);
+          // console.log(`Pass for ${name} already ended, will recompute on next cycle`);
           // If pass already ended, schedule immediate recomputation
           setTimeout(() => computePassForSatellite(sat, true), 0);
         }
@@ -118,9 +119,9 @@ export function useNextPasses({ satellites, db , currentSettings, setName, setSh
           );
         });
 
-        console.log(`✓ Pass computed for ${name}`);
+        // console.log(`✓ Pass computed for ${name}`);
       } else {
-        console.log(`No pass found for ${name}`);
+        // console.log(`No pass found for ${name}`);
         // Remove from cache and state if no pass found
         // Schedule retry after 5 hours
         const retryTimeout = setTimeout(() => {
@@ -146,7 +147,7 @@ export function useNextPasses({ satellites, db , currentSettings, setName, setSh
         newSet.delete(noradId);
         return newSet;
       });
-      if (setShowModal) setShowModal(false);
+      if (setShowModal) (setTimeout(() => setShowModal(false), 1500));
     }
   };
   useEffect(() => {

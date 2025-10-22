@@ -13,7 +13,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
+        "foregroundImage": "./assets/images/icon-android.png",
         "backgroundColor": "#18213B"
       },
       "edgeToEdgeEnabled": true,
@@ -29,8 +29,8 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/skypath-logo.png",
-          "imageWidth": 200,
+          "image": "./assets/images/skypath-logo-transparent.png",
+          "imageWidth": 50,
           "resizeMode": "contain",
           "backgroundColor": "#18213B"
         }
