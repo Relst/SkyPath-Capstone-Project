@@ -341,15 +341,9 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
           setRefreshingSatellites(false);
           console.log("Added Default items")
       }
-      const settings = await getSettings();
+
       setName("Refreshing Passes")
       showModal(true);
-      if (settings.LOCATION_MODE == 'CustomLocation'){
-        await refreshFavouritePasses(db);
-      }else{
-          await recomputeAllPasses(db);
-      }
-      showModal(false);
       const settings = await getSettings();
       if (settings.LOCATION_MODE == 'LiveTrackingCustomAltitude' || settings.LOCATION_MODE == 'LiveTracking') {
           console.log('Activating Location Watching');
@@ -357,8 +351,9 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
       }else{
           console.log('Deactivating Location Watching');
           await useBackgroundStore.getState().stopWatchingLocation();
+          await refreshFavouritePasses(db);
       }
-
+      showModal(false);
 
       timers.current.satellites = setInterval(() => checkAndUpdateSatellites(db, showModal, setName), FIFTEEN_MIN);
       timers.current.passes = setInterval(() => refreshFavouritePasses(db), PASS_CLEANUP_INTERVAL);
