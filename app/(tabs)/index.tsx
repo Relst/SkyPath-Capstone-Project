@@ -79,6 +79,7 @@ export default function HomeScreen() {
   const [satellites, setSatellites] = useState<{ name: string; noradId: number; }[]>([])
   const db = useDrizzleDB();
   const isRefreshingPasses = useBackgroundStore((state) => state.isRefreshingPasses);
+  const isRefreshingSatellites = useBackgroundStore(state => state.isRefreshingSatellites);
 
   // Discover info
   const [modalVisible, setModalVisible] = useState(false);
@@ -187,6 +188,21 @@ export default function HomeScreen() {
       return () => clearTimeout(timer);
     }
   }, [isRefreshingPasses]);
+
+  useEffect(() => {
+    if (!isRefreshingSatellites) {
+      const timer = setTimeout(() => {
+        const fetchSatellites = async () => {
+          console.log("Fetching Satellites (refresh complete)")
+          const sats = await getBaseSatellites(db);
+          setSatellites(sats);
+        }
+        fetchSatellites();
+      }, 500); // Wait 500ms before fetching
+
+      return () => clearTimeout(timer);
+    }
+  }, [isRefreshingSatellites]);
 
   return (
     <View style={styles.container}>
