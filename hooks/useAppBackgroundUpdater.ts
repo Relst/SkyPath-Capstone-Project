@@ -341,9 +341,14 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
           setRefreshingSatellites(false);
           console.log("Added Default items")
       }
+      const settings = await getSettings();
       setName("Refreshing Passes")
       showModal(true);
-      await refreshFavouritePasses(db);
+      if (settings.LOCATION_MODE == 'CustomLocation'){
+        await refreshFavouritePasses(db);
+      }else{
+          await recomputeAllPasses(db);
+      }
       showModal(false);
       const settings = await getSettings();
       if (settings.LOCATION_MODE == 'LiveTrackingCustomAltitude' || settings.LOCATION_MODE == 'LiveTracking') {
