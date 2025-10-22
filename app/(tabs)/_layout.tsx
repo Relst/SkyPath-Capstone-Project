@@ -36,31 +36,6 @@ export default function TabLayout() {
     }, [error]);
 
 
-  useEffect(() =>{
-      if (!success) {
-        return;
-      }
-      const initFavorites = async () => {
-        try {
-          const firstLaunch = await AsyncStorage.getItem("FirstEverLaunch");
-          console.log("Is First Ever Launch", firstLaunch);
-
-
-          if (firstLaunch == null) {
-            await addBackFavouriteSatellites(baseNoradIds, db);
-            await AsyncStorage.setItem("FirstEverLaunch", "false");
-            await AsyncStorage.setItem("userSettings", JSON.stringify(DEFAULT_USER_SETTINGS));
-            console.log("Default favorites initialized");
-
-          }
-        } catch (e) {
-          console.error("Failed to initialize favorites:", e);
-        }
-      };
-
-      initFavorites();
-  }, [success]);
-
   if (!success) {
   return null;
   }

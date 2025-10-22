@@ -7,6 +7,8 @@ import { useBackgroundStore } from "@/stores/backgroundStores";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { asc, eq, gt, lt, or } from "drizzle-orm";
 import { useEffect, useRef } from "react";
+import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
+import {baseNoradIds} from "@/app/(tabs)/settings";
 
 let refreshPassesAbortController: AbortController | null = null;
 let recomputePassesAbortController: AbortController | null = null;
@@ -338,6 +340,13 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
 
       timers.current.satellites = setInterval(() => checkAndUpdateSatellites(db, showModal, setName), FIFTEEN_MIN);
       timers.current.passes = setInterval(() => refreshFavouritePasses(db), PASS_CLEANUP_INTERVAL);
+      const FirstEverLaunch = await AsyncStorage.getItem("FirstEverLaunch");
+      if (FirstEverLaunch == null) {
+          await addBackFavouriteSatellites(baseNoradIds, db);
+          await AsyncStorage.setItem("FirstEverLaunch", "false");
+      }
+
+
     }
 
     initialize();
