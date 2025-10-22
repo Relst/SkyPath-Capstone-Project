@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/images/rattenbury-research-group-high-resolution-logo_crop.png",
         "backgroundColor": "#18213B"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.vlexandrov.skypath"
     },
     "web": {
       "bundler": "metro",
