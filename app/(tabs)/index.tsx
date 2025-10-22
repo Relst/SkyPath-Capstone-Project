@@ -11,6 +11,8 @@ import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
+import {backup} from "node:sqlite";
 
 
 
@@ -80,11 +82,13 @@ export default function HomeScreen() {
   const db = useDrizzleDB();
   const isRefreshingPasses = useBackgroundStore((state) => state.isRefreshingPasses);
   const isRefreshingSatellites = useBackgroundStore(state => state.isRefreshingSatellites);
-
+  const hasMovedSignificantly = useBackgroundStore((s) => s.hasMovedSignificantly);
   // Discover info
   const [modalVisible, setModalVisible] = useState(false);
   const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
   const [currentSettings, setCurrentSettings] = useState<USER_SETTINGS | null>( null);
+  const [recomputeToggle, setRecomputeToggle] = useState(false);
+
 
   // Sample saved passes (replace with real data when available)
   const [savedPasses, setSavedPasses] = useState<SavedPassType[]>([]);
@@ -94,8 +98,16 @@ export default function HomeScreen() {
     db,
     currentSettings,
   });
-  const [currentTime, setCurrentTime] = useState(new Date());
 
+  const { stopWatchingLocation, startWatchingLocation } = useBackgroundStore();
+
+  useEffect(() => {
+    if (hasMovedSignificantly) {
+      console.log("User moved >50m — recomputing passes");
+      recomputeAllPasses(db);
+      setRecomputeToggle(true);
+    }
+  }, [hasMovedSignificantly]);
 
 
 
@@ -140,6 +152,7 @@ export default function HomeScreen() {
 
 
   useFocusEffect(useCallback(() => {
+
     const fetchSatellites = async () => {
       const sats = await getBaseSatellites(db);
       setSatellites(sats);
@@ -154,6 +167,8 @@ export default function HomeScreen() {
     const fetchSettings = async() => {
       const settings = await getSettings();
       setCurrentSettings(prev => {
+        console.log(prev);
+        console.log(settings);
         if (JSON.stringify(prev) === JSON.stringify(settings)) {
           return prev;
         }
@@ -166,9 +181,9 @@ export default function HomeScreen() {
     fetchPasses();
     fetchSettings();
     // optional cleanup
+    console.log(useBackgroundStore.getState());
     return () => {
-      console.log("HomeScreen lost focus")
-
+      console.log("HomeScreen lost focus");
     };
     }, [])
   );

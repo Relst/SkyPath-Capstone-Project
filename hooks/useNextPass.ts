@@ -2,6 +2,7 @@ import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
 import { computeNextPass } from "@/services/satellitePassService";
 import { USER_SETTINGS } from "@/types/Settings";
 import { useEffect, useRef, useState } from "react";
+import {useBackgroundStore} from "@/stores/backgroundStores";
 
 export interface NextPass {
   id: number;
@@ -23,6 +24,7 @@ interface UseNextPassesParams {
   satellites: { name: string; noradId: number }[];
   db: ExpoSQLiteDrizzleDB;
   currentSettings : USER_SETTINGS;
+
 }
 
 export function useNextPasses({ satellites, db , currentSettings}: UseNextPassesParams) {
@@ -42,6 +44,7 @@ export function useNextPasses({ satellites, db , currentSettings}: UseNextPasses
     isUpdate = false
   ) => {
     const { noradId, name } = sat;
+    console.log('Computing the passes for display');
 
     // Prevent duplicate computations
     if (processingRef.current.has(noradId)) {
@@ -146,9 +149,10 @@ export function useNextPasses({ satellites, db , currentSettings}: UseNextPasses
       });
     }
   };
+  const {setHasMoved} = useBackgroundStore.getState();
+  const hasMovedSignificantly = useBackgroundStore((s) => s.hasMovedSignificantly);
   useEffect(() => {
-    if (!currentSettings) return;
-
+    if (!currentSettings ) return;
     console.log("Settings changed, recomputing all cached satellites...");
 
     passCache.current.forEach((cache, id) => {
@@ -159,7 +163,24 @@ export function useNextPasses({ satellites, db , currentSettings}: UseNextPasses
 
       cache.timeoutId = setTimeout(() => computePassForSatellite(sat, true), 0);
     });
+
   }, [currentSettings]);
+
+  useEffect(() => {
+    if (!hasMovedSignificantly) return;
+    setHasMoved(false);
+    console.log("Moved Significantly, recomputing all cached satellites...");
+
+    passCache.current.forEach((cache, id) => {
+      const sat = satellites.find(s => s.noradId === id);
+      if (!sat) return;
+
+      if (cache.timeoutId) clearTimeout(cache.timeoutId);
+
+      cache.timeoutId = setTimeout(() => computePassForSatellite(sat, true), 0);
+    });
+
+  }, [hasMovedSignificantly]);
 
 
 

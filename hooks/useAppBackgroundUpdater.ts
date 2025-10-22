@@ -31,10 +31,10 @@ export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
     recomputePassesAbortController = new AbortController();
     const signal = recomputePassesAbortController.signal;
 
-    const { setRefreshingSatellites } = useBackgroundStore.getState();
+    const { setRefreshingPasses } = useBackgroundStore.getState();
 
     try {
-        setRefreshingSatellites(true);
+        setRefreshingPasses(true);
 
         if (signal.aborted) return;
 
@@ -93,7 +93,7 @@ export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
         }
     } finally {
         if (recomputePassesAbortController?.signal === signal) {
-            setRefreshingSatellites(false);
+            setRefreshingPasses(false);
             recomputePassesAbortController = null;
         }
     }
@@ -345,6 +345,14 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
       showModal(true);
       await refreshFavouritePasses(db);
       showModal(false);
+      const settings = await getSettings();
+      if (settings.LOCATION_MODE == 'LiveTrackingCustomAltitude' || settings.LOCATION_MODE == 'LiveTracking') {
+          console.log('Activating Location Watching');
+          await useBackgroundStore.getState().startWatchingLocation();
+      }else{
+          console.log('Deactivating Location Watching');
+          await useBackgroundStore.getState().stopWatchingLocation();
+      }
 
 
       timers.current.satellites = setInterval(() => checkAndUpdateSatellites(db, showModal, setName), FIFTEEN_MIN);

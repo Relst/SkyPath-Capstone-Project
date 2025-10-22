@@ -2,6 +2,7 @@ import { ExpoSQLiteDrizzleDB } from "@/DB/Drizzle-Provider";
 import { recomputeAllPasses, refreshFavouritePasses } from "@/hooks/useAppBackgroundUpdater";
 import { DEFAULT_USER_SETTINGS, USER_SETTINGS, validateSettings } from "@/types/Settings";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import {useBackgroundStore} from "@/stores/backgroundStores";
 
 export async function getSettings(): Promise<USER_SETTINGS> {
     let settingsString = await AsyncStorage.getItem('userSettings');
@@ -65,12 +66,18 @@ async function updateIfSettingsChanged(
   }
   // Case 3: Mode has changed entirely
   else if (OldSettings.LOCATION_MODE !== NewSettings.LOCATION_MODE) {
-    console.log("Recomputing Mode Change");
-    if (setName) setName("Recomputing Passes for Location Mode Change");
-    if (setModal) setModal(true);
-    await recomputeAllPasses(db);
-    if (setModal) setModal(false);
-    return;
+    if (OldSettings.LOCATION_MODE === 'CustomLocation') {
+        await useBackgroundStore.getState().startWatchingLocation();
+        console.log("Location subscription is now",useBackgroundStore.getState().locationSubscription);
+    }
+    else if (NewSettings.LOCATION_MODE === "CustomLocation") {
+        await useBackgroundStore.getState().stopWatchingLocation();
+        if (setName) setName("Recomputing Passes for Custom Location Change");
+          if (setModal) setModal(true);
+          await recomputeAllPasses(db);
+          if (setModal) setModal(false);
+        console.log("Location subscription is now",useBackgroundStore.getState().locationSubscription);
+    }
   }
 
   // Check for minimum elevation change (requires full recompute)
