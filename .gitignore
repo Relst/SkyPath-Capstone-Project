@@ -40,3 +40,6 @@ app-example
 
 # prettier ignore file
 .prettierignore
+
+# android
+android/
