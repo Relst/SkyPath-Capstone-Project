@@ -37,7 +37,7 @@ export default function TabLayout() {
 
 
   useEffect(() =>{
-      if (!success) {
+      if (!backgroundUpdater.success) {
         return;
       }
       const initFavorites = async () => {
@@ -59,7 +59,7 @@ export default function TabLayout() {
       };
 
       initFavorites();
-  }, [success]);
+  }, [backgroundUpdater]);
 
   if (!success) {
   return null;
