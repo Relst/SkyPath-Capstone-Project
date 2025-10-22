@@ -23,9 +23,11 @@ interface UseNextPassesParams {
   satellites: { name: string; noradId: number }[];
   db: ExpoSQLiteDrizzleDB;
   currentSettings : USER_SETTINGS;
+  setName : (s : string) => void;
+  setShowModal : (s : boolean) => void;
 }
 
-export function useNextPasses({ satellites, db , currentSettings}: UseNextPassesParams) {
+export function useNextPasses({ satellites, db , currentSettings, setName, setShowModal}: UseNextPassesParams) {
   const [nextPasses, setNextPasses] = useState<NextPass[]>([]);
   const [loadingPasses, setLoadingPasses] = useState<Set<number>>(new Set());
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -144,21 +146,24 @@ export function useNextPasses({ satellites, db , currentSettings}: UseNextPasses
         newSet.delete(noradId);
         return newSet;
       });
+      if (setShowModal) setShowModal(false);
     }
   };
   useEffect(() => {
     if (!currentSettings) return;
 
     console.log("Settings changed, recomputing all cached satellites...");
-
+    if (setName) setName('Updating Displayed Satellites')
+    if (setShowModal) setShowModal(true);
     passCache.current.forEach((cache, id) => {
       const sat = satellites.find(s => s.noradId === id);
       if (!sat) return;
 
       if (cache.timeoutId) clearTimeout(cache.timeoutId);
 
-      cache.timeoutId = setTimeout(() => computePassForSatellite(sat, true), 0);
+      cache.timeoutId = setTimeout(async () => await computePassForSatellite(sat, true), 0);
     });
+
   }, [currentSettings]);
 
 

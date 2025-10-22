@@ -11,6 +11,8 @@ import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
+import {recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
 
 
 
@@ -84,6 +86,8 @@ export default function HomeScreen() {
   // Discover info
   const [modalVisible, setModalVisible] = useState(false);
   const [modalInfo, setModalInfo] = useState({ title: "", body: "" });
+  const [showModal, setShowModal] = useState(false);
+  const [name, setName] = useState("");
   const [currentSettings, setCurrentSettings] = useState<USER_SETTINGS | null>( null);
 
   // Sample saved passes (replace with real data when available)
@@ -93,9 +97,18 @@ export default function HomeScreen() {
     satellites,
     db,
     currentSettings,
+    setName,
+    setShowModal,
   });
   const [currentTime, setCurrentTime] = useState(new Date());
 
+  const refreshSavedPassesAndDisplayedPasses = async ()=>{
+    setName('Refreshing Saved Passes')
+    setShowModal(true);
+    await recomputeAllPasses(db);
+    const settings = await getSettings();
+    setCurrentSettings(settings);
+  }
 
 
 
@@ -206,6 +219,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      <RefreshApplicationModal visible={showModal} message={name} />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 20 }}
         showsVerticalScrollIndicator={false}
@@ -342,8 +356,11 @@ export default function HomeScreen() {
         <View style={styles.recalculateContainer}>
           <TouchableOpacity 
             style={styles.recalculateButton}
-            // TODO: KARANBIR - add logic
-            onPress={() => {}}
+
+            onPress={async () => {
+              await refreshSavedPassesAndDisplayedPasses();
+              }
+            }
           >
             <Text style={styles.recalculateButtonText}>
               Recalculate Saved & Displayed Passes
