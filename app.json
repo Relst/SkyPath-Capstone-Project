@@ -14,7 +14,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/rattenbury-research-group-high-resolution-logo_crop.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#18213B"
       },
       "edgeToEdgeEnabled": true
     },
@@ -31,7 +31,7 @@
           "image": "./assets/images/rattenbury-research-group-high-resolution-logo_crop.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#18213B"
         }
       ],
       "expo-sqlite"
