@@ -31,10 +31,10 @@ export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
     recomputePassesAbortController = new AbortController();
     const signal = recomputePassesAbortController.signal;
 
-    const { setRefreshingSatellites } = useBackgroundStore.getState();
+    const { setRefreshingPasses } = useBackgroundStore.getState();
 
     try {
-        setRefreshingSatellites(true);
+        setRefreshingPasses(true);
 
         if (signal.aborted) return;
 
@@ -93,7 +93,7 @@ export async function recomputeAllPasses(db: ExpoSQLiteDrizzleDB) {
         }
     } finally {
         if (recomputePassesAbortController?.signal === signal) {
-            setRefreshingSatellites(false);
+            setRefreshingPasses(false);
             recomputePassesAbortController = null;
         }
     }
@@ -341,9 +341,14 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
           setRefreshingSatellites(false);
           console.log("Added Default items")
       }
+      const settings = await getSettings();
       setName("Refreshing Passes")
       showModal(true);
-      await refreshFavouritePasses(db);
+      if (settings.LOCATION_MODE == 'CustomLocation'){
+        await refreshFavouritePasses(db);
+      }else{
+          await recomputeAllPasses(db);
+      }
       showModal(false);
 
 

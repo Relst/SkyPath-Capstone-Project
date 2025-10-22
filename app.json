@@ -4,7 +4,7 @@
     "slug": "skypath",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/rattenbury-research-group-high-resolution-logo_crop.png",
+    "icon": "./assets/images/icon.png",
     "scheme": "skypath",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -13,7 +13,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/rattenbury-research-group-high-resolution-logo_crop.png",
+        "foregroundImage": "./assets/images/icon-android.png",
         "backgroundColor": "#18213B"
       },
       "edgeToEdgeEnabled": true,
@@ -22,15 +22,15 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/rattenbury-research-group-high-resolution-logo_crop.png"
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/rattenbury-research-group-high-resolution-logo_crop.png",
-          "imageWidth": 200,
+          "image": "./assets/images/skypath-logo-transparent.png",
+          "imageWidth": 50,
           "resizeMode": "contain",
           "backgroundColor": "#18213B"
         }
