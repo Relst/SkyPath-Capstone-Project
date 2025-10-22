@@ -171,6 +171,8 @@ export function useNextPasses({ satellites, db , currentSettings, setName, setSh
 
   // Main effect: handle satellite list changes
   useEffect(() => {
+    if (setName) setName('Updating Displayed Satellites')
+    if (setShowModal) setShowModal(true);
     const currentNoradIds = new Set(satellites.map(s => s.noradId));
     const cachedNoradIds = new Set(passCache.current.keys());
 
