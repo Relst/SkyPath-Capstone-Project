@@ -7,6 +7,9 @@ import { useBackgroundStore } from "@/stores/backgroundStores";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { asc, eq, gt, lt, or } from "drizzle-orm";
 import { useEffect, useRef } from "react";
+import {addBackFavouriteSatellites} from "@/services/favouriteSatellites";
+import {baseNoradIds} from "@/app/(tabs)/settings";
+import {DEFAULT_USER_SETTINGS} from "@/types/Settings";
 
 let refreshPassesAbortController: AbortController | null = null;
 let recomputePassesAbortController: AbortController | null = null;
@@ -323,13 +326,21 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
   useEffect(() => {
     if (!initalized) return;
     let isActive = true;
-
     async function initialize() {
       //console.log("Initializing background updater...");
 
-
       const result = await checkAndUpdateCatalogue(db, showModal, setName);
       if (!result) await checkAndUpdateSatellites(db, showModal, setName);
+      const firstLaunch = await AsyncStorage.getItem("FirstEverLaunch");
+      if (firstLaunch == null) {
+          const { setRefreshingSatellites } = useBackgroundStore.getState();
+          setRefreshingSatellites(true);
+          await addBackFavouriteSatellites(baseNoradIds, db);
+          await AsyncStorage.setItem("FirstEverLaunch", "false");
+          await AsyncStorage.setItem("userSettings", JSON.stringify(DEFAULT_USER_SETTINGS));
+          setRefreshingSatellites(false);
+          console.log("Added Default items")
+      }
       setName("Refreshing Passes")
       showModal(true);
       await refreshFavouritePasses(db);
@@ -338,6 +349,7 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
 
       timers.current.satellites = setInterval(() => checkAndUpdateSatellites(db, showModal, setName), FIFTEEN_MIN);
       timers.current.passes = setInterval(() => refreshFavouritePasses(db), PASS_CLEANUP_INTERVAL);
+
     }
 
     initialize();
@@ -350,6 +362,6 @@ export function useAppBackgroundUpdater(showModal: (v: boolean) => void, initali
   return {
     recomputeAllPasses: () => recomputeAllPasses(db),
     checkAndUpdateCatalogue: () => checkAndUpdateCatalogue(db, showModal),
-    checkAndUpdateSatellites: () => checkAndUpdateSatellites(db, showModal)
+    checkAndUpdateSatellites: () => checkAndUpdateSatellites(db, showModal),
   };
 }
