@@ -338,6 +338,18 @@ export default function HomeScreen() {
         <PassViewer nextPasses={nextPasses}
                     navigateToDetailsToSpecificPass={navigateToDetailsToSpecificPass}
                     />
+
+        <View style={styles.recalculateContainer}>
+          <TouchableOpacity 
+            style={styles.recalculateButton}
+            // TODO: KARANBIR - add logic
+            onPress={() => {}}
+          >
+            <Text style={styles.recalculateButtonText}>
+              Recalculate Saved & Displayed Passes
+            </Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </View>
 
@@ -684,4 +696,21 @@ indicator: {
   marginLeft: 8,
   marginBottom: 18,
 },
+  recalculateContainer: {
+    paddingHorizontal: 12,
+    marginTop: 24,
+    marginBottom: 20,
+  },
+  recalculateButton: {
+    backgroundColor: "#FE5F55",
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 16,
+    alignItems: "center",
+  },
+  recalculateButtonText: {
+    color: "#f0efec",
+    fontSize: 16,
+    fontWeight: "600",
+  },
 });
