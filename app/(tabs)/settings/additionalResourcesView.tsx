@@ -64,7 +64,7 @@ export default function AdditionalResources() {
           style={styles.logo}
           resizeMode="contain"
         />
-        <Text style={styles.researchText}>Rattenbury Research Group</Text>
+        {/*<Text style={styles.researchText}>Rattenbury Research Group</Text>*/}
       </View>
     </SafeAreaView>
   );
