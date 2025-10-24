@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     backgroundColor: "#BFC5D6",
     borderRadius: 20,
-    paddingVertical: 14, // MATT KEANE - changed as needed - default: 8
+    paddingVertical: 10, // MATT KEANE - changed as needed - default: 8
     paddingHorizontal: 14,
     marginTop: 0,
     marginBottom: 0,
@@ -185,12 +185,12 @@ const styles = StyleSheet.create({
   },
   resetButtonText: {
     color: "#232C48",
-    fontWeight: "bold",
+    // fontWeight: "bold",
     fontSize: 15,
     paddingLeft: 2,
     paddingVertical: 2,
     textAlign: "left",
-    justifyContent: "center",
-    alignSelf: "center",
+    // justifyContent: "center",
+    // alignSelf: "center",
   },
 });

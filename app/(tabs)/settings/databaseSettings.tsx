@@ -4,7 +4,6 @@ import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satellites } from "@/DB/schema";
 import { checkAndUpdateCatalogue, recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
 import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -163,7 +162,7 @@ export default function DatabaseOptions() {
           >
             <Text style={styles.menuButtonText}>Repopulate Satellite Data</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.infoOverlay}
             onPress={() => setShowRepopInfo(v => !v)}
             accessibilityLabel="Repopulate info"
@@ -171,14 +170,14 @@ export default function DatabaseOptions() {
             <View style={styles.infoCircleSmall}>
               <MaterialIcons name="info-outline" size={28} color="#222" />
             </View>
-          </TouchableOpacity>
-          {showRepopInfo && (
+          </TouchableOpacity> */}
+          {/* {showRepopInfo && ( */}
           <Text style={styles.repopHiddenText}>
             Manually downloads the latest TLE data and repopulates the satellite database.{"\n\n"}
-            <Text style={styles.warningText}>ONLY USE IF NECESSARY TO AVOID TIMEOUT/BAN FROM CELESTRAK API.</Text>
+            <Text>NOTE: ONLY USE IF NECESSARY TO AVOID TIMEOUT/BAN FROM CELESTRAK API.</Text>
 
           </Text>
-        )}
+        {/* )} */}
         </View>
 
         <View style={styles.repopulateWrapper}>
@@ -189,7 +188,7 @@ export default function DatabaseOptions() {
           >
             <Text style={styles.menuButtonText}>Recalculate Satellite Passes</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.infoOverlay}
             onPress={() => setShowRecalcInfo(v => !v)}
             accessibilityLabel="Recalculate info"
@@ -197,12 +196,12 @@ export default function DatabaseOptions() {
             <View style={styles.infoCircleSmall}>
               <MaterialIcons name="info-outline" size={28} color="#222" />
             </View>
-          </TouchableOpacity>
-          {showRecalcInfo && (
+          </TouchableOpacity> */}
+          {/* {showRecalcInfo && ( */}
           <Text style={styles.repopHiddenText}>
             Recalculates upcoming passes using current satellite and observer data; may take a few seconds.
           </Text>
-        )}
+        {/* )} */}
         </View>
 
         <View style={styles.repopulateWrapper}>
@@ -213,7 +212,7 @@ export default function DatabaseOptions() {
           >
             <Text style={styles.menuButtonText}>Clear Favourite Satellites</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.infoOverlay}
             onPress={() => setShowClearInfo(v => !v)}
             accessibilityLabel="Clear favourites info"
@@ -221,12 +220,12 @@ export default function DatabaseOptions() {
             <View style={styles.infoCircleSmall}>
               <MaterialIcons name="info-outline" size={28} color="#222" />
             </View>
-          </TouchableOpacity>
-          {showClearInfo && (
+          </TouchableOpacity> */}
+          {/* {showClearInfo && ( */}
           <Text style={styles.repopHiddenText}>
             Removes all favourite satellites from local storage. This action cannot be undone.
           </Text>
-        )}
+        {/* )} */}
         </View>
 
       </View>
@@ -260,17 +259,17 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 18,
     marginBottom: 9,
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: 'center',
     width: '100%',
-    backgroundColor: "transparent",
+    backgroundColor: "#BFC5D6",
   },
   menuButtonText: {
-    color: TEXT_COLOR,
-    fontSize: 17,
+    color: "#232C48",
+    fontSize: 15,
     fontWeight: "400",
     letterSpacing: 0.2,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   repopulateWrapper: {
     position: 'relative',
@@ -293,11 +292,11 @@ const styles = StyleSheet.create({
   repopHiddenText: {
     color: SUBTEXT_COLOR,
     fontSize: 13,
-    paddingHorizontal: 16,
+    paddingHorizontal: 0,
     marginBottom: 10,
     lineHeight: 15,
     letterSpacing: 0.4,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   warningText: {
     fontStyle: "italic",
