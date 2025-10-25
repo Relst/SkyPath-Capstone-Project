@@ -143,7 +143,7 @@ export default function ApplicationSettings() {
             activeOpacity={0.7}
             onPress={() => router.push("/settings/databaseSettings")}
           >
-            <Ionicons name="archive-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+            <Ionicons name="analytics-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
               <Text style={styles.menuTitle}>Database</Text>
               <Text style={styles.menuDescription}>
