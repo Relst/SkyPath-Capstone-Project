@@ -42,4 +42,4 @@ app-example
 .prettierignore
 
 # android
-#android/
+android/
