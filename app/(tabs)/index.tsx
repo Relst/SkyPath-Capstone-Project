@@ -1,7 +1,9 @@
+import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import PassViewer from "@/components/PassViewer";
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellitePasses, Satellites } from "@/DB/schema";
+import { recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
 import { useNextPasses } from "@/hooks/useNextPass";
 import { getAllFavouriteSatellites } from "@/services/favouriteSatellites";
 import { getSettings } from "@/services/settingServices";
@@ -11,8 +13,6 @@ import { asc, eq } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
-import {recomputeAllPasses} from "@/hooks/useAppBackgroundUpdater";
 
 
 
@@ -283,12 +283,12 @@ export default function HomeScreen() {
               <Text style={styles.savedPassIconText}>{sat.name.charAt(0)}</Text>
             </View>
 
-            <Text style={styles.savedPassTitle}>{sat.name}</Text>
+            <Text style={styles.savedPassTitle} numberOfLines={1} ellipsizeMode="tail">{sat.name}</Text>
 
             <View style={styles.savedPassMetaRow}>
               <Text style={styles.savedPassTime}>Norad ID: {sat.noradId}</Text>
             </View>
-            <Text style={styles.savedPassSubtitle}>Tap for details</Text>
+            <Text style={styles.savedPassSubtitle}>Tap for details...</Text>
           </TouchableOpacity>
         ))}
         </ScrollView>
@@ -325,17 +325,18 @@ export default function HomeScreen() {
                 <Text style={styles.savedPassIconText}>{pass.satelliteName.charAt(0)}</Text>
               </View>
 
-              <Text style={styles.savedPassTitle}>{pass.satelliteName}</Text>
+              <Text style={styles.savedPassTitle} numberOfLines={1} ellipsizeMode="tail">{pass.satelliteName}</Text>
 
               <View style={styles.savedPassMetaRow}>
-                <Text style={styles.savedPassTime}>AOS {formatPassTime(pass.aos0)}</Text>
-                <Text style={styles.savedPassTime}>LOS {formatPassTime(pass.los0)}</Text>
                 <Text style={styles.savedPassCountdown}>
                   <CountdownTimer aos={pass.aos0} los={pass.los0}/>
                 </Text>
+                <Text style={styles.savedPassTime}>AOS {formatPassTime(pass.aos0)}</Text>
+                <Text style={styles.savedPassTime}>LOS {formatPassTime(pass.los0)}</Text>
+                <Text style={styles.savedPassTime}>Max elev {pass.maxElevation.toFixed(2)}°</Text>
               </View>
 
-              <Text style={styles.savedPassSubtitle}>Max elev {pass.maxElevation.toFixed(2)}°</Text>
+              
             </TouchableOpacity>
           ))}
           {savedPasses.length > 10 && (
@@ -550,7 +551,7 @@ const styles = StyleSheet.create({
   },
   savedPassBox: {
     width: 170,
-    height: 150, // increased from 115 to give more vertical space
+    height: 155, // increased from 115 to give more vertical space
     borderRadius: 16,
     backgroundColor: "#232C48",
     marginRight: 16,
