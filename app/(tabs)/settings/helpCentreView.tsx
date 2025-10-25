@@ -98,7 +98,7 @@ const faqs = [
     "When to use: after you've moved a significant distance from your initial location (~150 m or more) while Live Tracking is on. The app avoids continuous recalculations to improve performance; this button updates everything in one go.\n\n" +
     "What changes: pass information is updated for your current location. This only affects your saved passes (favourites) and the upcoming pass displayed on the Home page.\n\n" +
     "What doesn't change: your favourites remain; nothing is deleted.\n\n" +
-    "Note: passes in the Satellite Details page will always be updated to the latest passes relative to your current location, as passes are automatically recalculated upon clicking an individual satellite."
+    "Note: passes for a single satellite in the Satellite Details page will always be updated to the latest pass information relative to your current location, as passes are automatically recalculated upon clicking an individual satellite."
   }
 
 ];
