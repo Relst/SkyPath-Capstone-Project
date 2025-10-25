@@ -123,83 +123,85 @@ export default function HelpCentreView() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.headerDesc}>
-        Need help? Browse FAQs or contact our support team.
-      </Text>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Text style={styles.headerDesc}>
+          Need help? Browse FAQs or contact our support team.
+        </Text>
 
-      {/* Getting Started Container */}
-      <View style={styles.sectionContainer}>
-        <Text style={styles.sectionTitle}>Getting Started</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.discoverRow}
-          contentContainerStyle={styles.discoverRowContent}
-        >
-          {discoverItems.map((item) => (
-            <TouchableOpacity
-              key={item.name}
-              style={styles.discoverBox}
-              activeOpacity={0.8}
-              onPress={() => {
-                setModalInfo({ title: item.text, body: item.info });
-                setModalVisible(true);
-              }}
-            >
-              <ImageBackground
-                source={item.image}
-                style={styles.discoverBox}
-                imageStyle={{ borderRadius: 24 }}
-              >
-                <View style={styles.centeredTextContainer}>
-                  <Text style={styles.discoverText}>{item.text}</Text>
-                </View>
-              </ImageBackground>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-
-      {/* Divider Container */}
-      <View style={styles.dividerContainer}>
-        <View style={styles.divider} />
-      </View>
-
-      {/* FAQ Container */}
-      <View style={styles.sectionContainer}>
-        <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
-        <View style={styles.faqBlock}>
-          {faqs.map((f, i) => (
-            <View key={f.q + ""}>
+        {/* Getting Started Container */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Getting Started</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.discoverRow}
+            contentContainerStyle={styles.discoverRowContent}
+          >
+            {discoverItems.map((item) => (
               <TouchableOpacity
-                style={styles.faqRow}
-                activeOpacity={0.7}
-                onPress={() => setOpenFaq(openFaq === i ? null : i)}
+                key={item.name}
+                style={styles.discoverBox}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setModalInfo({ title: item.text, body: item.info });
+                  setModalVisible(true);
+                }}
               >
-                <Text style={styles.faqQ}>{f.q}</Text>
-                <Ionicons
-                  name={openFaq === i ? "chevron-up" : "chevron-down"}
-                  size={18}
-                  color="#fff"
-                  style={{ marginLeft: 8 }}
-                />
+                <ImageBackground
+                  source={item.image}
+                  style={styles.discoverBox}
+                  imageStyle={{ borderRadius: 24 }}
+                >
+                  <View style={styles.centeredTextContainer}>
+                    <Text style={styles.discoverText}>{item.text}</Text>
+                  </View>
+                </ImageBackground>
               </TouchableOpacity>
-              {openFaq === i && (
-              typeof f.a === 'function' ? f.a() : <Text style={styles.faqA}>{f.a}</Text>
-              )}
-            </View>
-          ))}
+            ))}
+          </ScrollView>
         </View>
-      </View>
 
-      {/*Contact Us*/}
-       <View style={styles.contactSection}>
-        <View style={styles.divider} />
-        <TouchableOpacity style={styles.contactRow} activeOpacity={0.7} onPress={handleContactPress}>
-          <Text style={styles.contactText}>Contact us</Text>
-          <Ionicons name="arrow-redo-outline" size={18} color="#fff" style={styles.contactIcon} />
-        </TouchableOpacity>
-      </View>
+        {/* Divider Container */}
+        <View style={styles.dividerContainer}>
+          <View style={styles.divider} />
+        </View>
+
+        {/* FAQ Container */}
+        <View style={styles.sectionContainer}>
+          <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
+          <View style={styles.faqBlock}>
+            {faqs.map((f, i) => (
+              <View key={f.q + ""}>
+                <TouchableOpacity
+                  style={styles.faqRow}
+                  activeOpacity={0.7}
+                  onPress={() => setOpenFaq(openFaq === i ? null : i)}
+                >
+                  <Text style={styles.faqQ}>{f.q}</Text>
+                  <Ionicons
+                    name={openFaq === i ? "chevron-up" : "chevron-down"}
+                    size={18}
+                    color="#fff"
+                    style={{ marginLeft: 8 }}
+                  />
+                </TouchableOpacity>
+                {openFaq === i && (
+                typeof f.a === 'function' ? f.a() : <Text style={styles.faqA}>{f.a}</Text>
+                )}
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/*Contact Us*/}
+        <View style={styles.contactSection}>
+          <View style={styles.divider} />
+          <TouchableOpacity style={styles.contactRow} activeOpacity={0.7} onPress={handleContactPress}>
+            <Text style={styles.contactText}>Contact us</Text>
+            <Ionicons name="arrow-redo-outline" size={18} color="#fff" style={styles.contactIcon} />
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
 
       {/* Modal for Getting Started Info */}
       <Modal
