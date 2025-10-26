@@ -160,8 +160,6 @@ export default function HelpCentreView() {
                   </ImageBackground>
                 ) : (
                   <View style={styles.centeredTextContainer}>
-                    {/* Outline layer behind the main text */}
-                    <Text style={styles.discoverTextOutline}>{item.text}</Text>
                     <Text style={styles.discoverText}>{item.text}</Text>
                   </View>
                 )}  
@@ -294,7 +292,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    position: "relative", // needed for absolute-positioned outline text
   },
   discoverText: {
     color: "#f0efec",
@@ -302,29 +299,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontWeight: "600",
     width: "100%",
-    // Optional extra pop via shadow (iOS) - leave if desired
-    textShadowColor: 'rgba(0,0,0,0.45)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-  },
-  // dark outline text placed behind main text
-  discoverTextOutline: {
-    position: "absolute",
-    color: "#000",
-    fontSize: 14,
-    fontWeight: "700",
-    textAlign: "center",
-    width: "100%",
-    // Slight offsets to create a thicker outline effect
-    left: 0,
-    top: 0,
-    // scale up slightly so outline peeks around
-    transform: [{ scale: 1.02 }],
-    // fallback shadow for devices that support it
-    textShadowColor: 'rgba(0,0,0,0.9)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-    zIndex: 0,
   },
   dividerContainer: {
     paddingHorizontal: 10, 
