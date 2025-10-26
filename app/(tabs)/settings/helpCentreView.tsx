@@ -30,8 +30,10 @@ const discoverItems = [
       "The catalogue is where you can browse and search for satellites. You can look up satellites by name or use filters to narrow your search and find specific ones faster.\n\n" +
       "When you find a satellite you are interested in, you can add it to your favourites. Once you do, it will appear on your homepage so you can easily follow its passes.\n\n" +
       "The catalogue is the best place to discover new satellites and build your own list of favourites to watch.\n\n",
+      image: require("../../../assets/images/homepage-modal.png"),
   },
   {
+    
     name: "info3",
     text: "Favourites",
     info:
