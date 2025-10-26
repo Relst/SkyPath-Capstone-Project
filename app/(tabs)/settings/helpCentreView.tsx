@@ -335,7 +335,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 10,
     marginTop: 2,
-    paddingLeft: 7,
     lineHeight: 21,
   },
   modalOverlay: {
