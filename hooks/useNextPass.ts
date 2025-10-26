@@ -165,6 +165,10 @@ export function useNextPasses({ satellites, db , currentSettings, setName, setSh
       cache.timeoutId = setTimeout(async () => await computePassForSatellite(sat, true), 0);
     });
 
+    if (passCache.current.size === 0) {
+        if (setShowModal) setShowModal(false);
+    }
+
   }, [currentSettings]);
 
 
