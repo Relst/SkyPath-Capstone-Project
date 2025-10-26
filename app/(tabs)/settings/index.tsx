@@ -141,7 +141,7 @@ export default function ApplicationSettings() {
           <TouchableOpacity
             style={styles.menuItem}
             activeOpacity={0.7}
-            onPress={() => router.push("/settings/databaseSettings")
+            onPress={() => router.push("/settings/databaseSettings")}
           >
             <Ionicons name="analytics-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
