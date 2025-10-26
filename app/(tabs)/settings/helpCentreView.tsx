@@ -147,15 +147,22 @@ export default function HelpCentreView() {
                   setModalVisible(true);
                 }}
               >
-                <ImageBackground
-                  source={item.image}
-                  style={styles.discoverBox}
-                  imageStyle={{ borderRadius: 24 }}
-                >
+                {item.image ? ( 
+                  <ImageBackground
+                    source={item.image}
+                    style={styles.imageBackground}
+                    imageStyle={{ borderRadius: 24 }}
+                    resizeMode="cover"
+                  >
+                     <View style={styles.centeredTextContainer}>
+                      <Text style={styles.discoverText}>{item.text}</Text>
+                    </View>
+                  </ImageBackground>
+                ) : (
                   <View style={styles.centeredTextContainer}>
                     <Text style={styles.discoverText}>{item.text}</Text>
                   </View>
-                </ImageBackground>
+                )}  
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -274,6 +281,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
     overflow: "hidden",
+  },
+   imageBackground: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    width: "100%",
   },
   centeredTextContainer: {
     flex: 1,
