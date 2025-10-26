@@ -2,17 +2,22 @@ import CompletionModal from "@/app/modals/CompletionModal";
 import RefreshApplicationModal from "@/app/modals/RefreshApplicationModals";
 import { ExpoSQLiteDrizzleDB, useDrizzleDB } from "@/DB/Drizzle-Provider";
 import { FavouriteSatellitePasses, FavouriteSatellites, SatelliteCatalogue, Satellites } from "@/DB/schema";
-import { checkAndUpdateCatalogue, recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
+import migrations from "@/drizzle/migrations";
+import { checkAndUpdateCatalogue, checkAndUpdateSatellites, recomputeAllPasses } from "@/hooks/useAppBackgroundUpdater";
 import { addBackFavouriteSatellites } from "@/services/favouriteSatellites";
+import { sql } from "drizzle-orm";
+import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+
 const BG_COLOUR = "#18213B";
 const TEXT_COLOR = "#fff";
 const SUBTEXT_COLOR = "#BFC5D6";
 const BORDER_COLOR = "#BFC5D6";
+const baseNoradIds = [25544];
 
 async function repopulateSatelliteDatabase(
   db: ExpoSQLiteDrizzleDB,
@@ -55,6 +60,58 @@ async function clearFavouriteSatellites(
   if (showModal) showModal(false);
 }
 
+//Copied from the previous "applicationManagementView.tsx"
+export async function remakeTables(db : ExpoSQLiteDrizzleDB) {
+  db.run(sql`DROP TABLE IF EXISTS Satellites`);
+  db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
+  db.run(sql`DROP TABLE IF EXISTS Favourites`);
+  db.run(sql`DROP TABLE IF EXISTS FavouriteSatellitePasses`);
+  db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
+
+  await migrate(db, migrations);
+  console.log('Migrations Finished');
+}
+
+//Copied from the previous "applicationManagementView.tsx"
+async function resetAndShowTables(db : ExpoSQLiteDrizzleDB,
+                                  showModal: (b : boolean) => void,
+                                  setName : (s : string) => void
+) {
+
+  if (showModal) showModal(true);
+  if (setName) setName("Resetting application...");
+
+    //Drop tables
+  db.run(sql`DROP TABLE IF EXISTS Satellites`);
+  db.run(sql`DROP TABLE IF EXISTS SatelliteCatalogue`);
+  db.run(sql`DROP TABLE IF EXISTS Favourites`);
+  db.run(sql`DROP TABLE IF EXISTS FavouriteSatellitePasses`);
+  db.run(sql`DROP TABLE IF EXISTS __drizzle_migrations`);
+
+  //Run migrations to recreate tables
+  if (setName) setName("Running migrations...");
+  await migrate(db, migrations);
+  console.log('Migrations Finished');
+
+  //Now its safe to query the tables
+  const count = await db.$count(Satellites);
+  console.log('Satellite table count:', count)
+
+  setName("Fetching Satellite Catalogue");
+  await checkAndUpdateCatalogue(db, showModal, setName, "Fetching");
+  await checkAndUpdateSatellites(db, showModal, setName);
+  await addBackFavouriteSatellites(baseNoradIds, db);
+  if (setName) setName("Recomputing Passes");
+  if (showModal) showModal(true);
+  await new Promise(resolve => setTimeout(resolve, 500));
+  await recomputeAllPasses(db);
+  await new Promise(resolve => setTimeout(resolve, 500));
+  if (showModal) showModal(false);
+
+
+}
+
+
 export default function DatabaseOptions() {
   const router = useRouter();
   const db = useDrizzleDB();
@@ -65,6 +122,25 @@ export default function DatabaseOptions() {
   const [workingMessage, setWorkingMessage] = useState("Processing...");
   const [completionMessage, setCompletionMessage] = useState("");
   const [showCompletion, setShowCompletion] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [name , setName] = useState("Fetching Data");
+
+
+  //Copied from the previous "applicationManagementView.tsx"
+  const logTables = async () => {
+      const result = await db.all<{ name: string }>(
+          sql`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;`
+      );
+      const tableNames = result.map(row => row.name).join(", ");
+      alert(
+        `Application Reset and Migrations Complete!\n\n` +
+        `Tables in Database:\n` +
+        tableNames.split(", ")
+            .filter(name => !name.toLowerCase().includes("sqlite") && !name.toLowerCase().includes("migrations"))
+            .map(name => `- ${name}`)
+            .join("\n")
+      );
+    };
 
   const handleDatabaseRepopulation = () => {
     Alert.alert(
@@ -228,6 +304,19 @@ export default function DatabaseOptions() {
         {/* )} */}
         </View>
 
+        {/*Copied from the previous "applicationManagementView.tsx" */}
+        {showModal && (
+                  <RefreshApplicationModal visible={showModal} message={name} />
+              )}
+        
+              <TouchableOpacity style={styles.menuButton} activeOpacity={0.8} onPress={
+                async () => {
+                    await resetAndShowTables(db, setShowModal, setName);
+                    await logTables();
+                }}>
+                <Text style={styles.menuButtonText}>Reset Application</Text>
+              </TouchableOpacity>
+
       </View>
     </SafeAreaView>
   );
@@ -267,7 +356,7 @@ const styles = StyleSheet.create({
   menuButtonText: {
     color: "#232C48",
     fontSize: 15,
-    fontWeight: "400",
+    fontWeight: "500",
     letterSpacing: 0.2,
     textAlign: 'left',
   },
