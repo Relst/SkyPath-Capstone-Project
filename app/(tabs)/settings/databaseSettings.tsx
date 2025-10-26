@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   menuButtonText: {
     color: "#232C48",
     fontSize: 15,
-    fontWeight: "400",
+    fontWeight: "500",
     letterSpacing: 0.2,
     textAlign: 'left',
   },
