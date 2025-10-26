@@ -496,8 +496,8 @@ export default function SatelliteDetails() {
                           pathname: `/satelliteDetails`,
                           params: {
                             id: noradId,
-                            passAos: currentPass.aos,
-                            passLos: currentPass.los,
+                            passAos: currentPass?.aos,
+                            passLos: currentPass?.los,
                           },
                         });
 
