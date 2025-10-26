@@ -178,7 +178,7 @@ export default function ApplicationSettings() {
           >
             <Ionicons name="help-circle-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
-              <Text style={styles.menuTitle}>Help Center</Text>
+              <Text style={styles.menuTitle}>Help Centre</Text>
               <Text style={styles.menuDescription}>
                 Need help? Browse FAQs or contact our support team.
               </Text>
