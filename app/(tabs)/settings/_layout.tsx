@@ -24,7 +24,7 @@ export default function SettingsLayout() {
       <Stack.Screen
         name="databaseSettings"
         options={{
-          title: "Database Settings",
+          title: "Database Management",
           headerStyle: { backgroundColor: 'transparent' },
           headerTransparent: true,
           headerTintColor: "#fff", // MATT KEANE - change as needed
