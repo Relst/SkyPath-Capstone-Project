@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   buttonRow: { flexDirection: "row", gap: 12 },
   buttonColumn: { flexDirection: "column", gap: 8 },
   optionButton: { flex: 1, paddingVertical: 10, borderRadius: 8, backgroundColor: "#444", alignItems: "center" },
-  optionButtonActive: { backgroundColor: "#4CAF50" },
+  optionButtonActive: { backgroundColor: "#BFC5D6" },
   optionText: { color: "#CCC", fontWeight: "600" },
   optionTextActive: { color: "#FFF" },
   saveButton: {
