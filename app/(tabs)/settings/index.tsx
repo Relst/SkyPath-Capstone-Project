@@ -121,7 +121,7 @@ export default function ApplicationSettings() {
             <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
           </TouchableOpacity>
 
-        {/* Application management */}
+        {/* Application management
           <TouchableOpacity
             style={styles.menuItem}
             activeOpacity={0.7}
@@ -135,7 +135,7 @@ export default function ApplicationSettings() {
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={SUBTEXT_COLOR} style={styles.menuArrow} />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
 
           {/*Database*/}
           <TouchableOpacity
@@ -143,9 +143,9 @@ export default function ApplicationSettings() {
             activeOpacity={0.7}
             onPress={() => router.push("/settings/databaseSettings")}
           >
-            <Ionicons name="archive-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
+            <Ionicons name="analytics-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
-              <Text style={styles.menuTitle}>Database</Text>
+              <Text style={styles.menuTitle}>Database Management</Text>
               <Text style={styles.menuDescription}>
                 Manage satellite data, upcoming passes, and saved favourites.
               </Text>
@@ -178,7 +178,7 @@ export default function ApplicationSettings() {
           >
             <Ionicons name="help-circle-outline" size={24} color={SUBTEXT_COLOR} style={styles.menuIcon} />
             <View style={styles.menuTextBlock}>
-              <Text style={styles.menuTitle}>Help Center</Text>
+              <Text style={styles.menuTitle}>Help Centre</Text>
               <Text style={styles.menuDescription}>
                 Need help? Browse FAQs or contact our support team.
               </Text>

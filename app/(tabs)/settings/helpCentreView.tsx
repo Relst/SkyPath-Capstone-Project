@@ -30,14 +30,17 @@ const discoverItems = [
       "The catalogue is where you can browse and search for satellites. You can look up satellites by name or use filters to narrow your search and find specific ones faster.\n\n" +
       "When you find a satellite you are interested in, you can add it to your favourites. Once you do, it will appear on your homepage so you can easily follow its passes.\n\n" +
       "The catalogue is the best place to discover new satellites and build your own list of favourites to watch.\n\n",
+    image: require("../../../assets/images/catalogue-modal.png"),
   },
   {
+
     name: "info3",
     text: "Favourites",
     info:
       "The favourites page shows all the satellites you have marked as favourites. It works like a watchlist, helping you focus on the satellites that matter most to you.\n\n" +
       "Here, you can view, remove, or manage your favourite satellites whenever you want. This makes it easy to update your list and keep it organised.\n\n" +
-      "The favourites section gives you quick access to the satellites you care about and helps you keep track of them in one simple view."
+      "The favourites section gives you quick access to the satellites you care about and helps you keep track of them in one simple view.",
+    image: require("../../../assets/images/favourites-modal.png"),
   },
 ];
 
@@ -147,15 +150,22 @@ export default function HelpCentreView() {
                   setModalVisible(true);
                 }}
               >
-                <ImageBackground
-                  source={item.image}
-                  style={styles.discoverBox}
-                  imageStyle={{ borderRadius: 24 }}
-                >
+                {item.image ? ( 
+                  <ImageBackground
+                    source={item.image}
+                    style={styles.imageBackground}
+                    imageStyle={{ borderRadius: 24 }}
+                    resizeMode="cover"
+                  >
+                     <View style={styles.centeredTextContainer}>
+                      <Text style={styles.discoverText}>{item.text}</Text>
+                    </View>
+                  </ImageBackground>
+                ) : (
                   <View style={styles.centeredTextContainer}>
                     <Text style={styles.discoverText}>{item.text}</Text>
                   </View>
-                </ImageBackground>
+                )}  
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -275,6 +285,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     overflow: "hidden",
   },
+   imageBackground: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    width: "100%",
+  },
   centeredTextContainer: {
     flex: 1,
     justifyContent: "center",
@@ -319,7 +335,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 10,
     marginTop: 2,
-    paddingLeft: 7,
     lineHeight: 21,
   },
   modalOverlay: {
