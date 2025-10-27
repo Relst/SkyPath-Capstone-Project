@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     height: 34,
     resizeMode: "contain",
     marginTop: 2,
-    left: -4,
+    left: -2,
   },
   title: {
     color: "#f0efec",
