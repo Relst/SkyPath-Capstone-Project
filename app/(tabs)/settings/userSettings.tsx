@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   optionTextActive: { color: "#FFF" },
   saveButton: {
     marginTop: 0,
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#BFC5D6",
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: "center",
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
   },
   closeModalButton: {
     marginTop: 16,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#BFC5D6',
     paddingVertical: 10,
     paddingHorizontal: 24,
     borderRadius: 8,
