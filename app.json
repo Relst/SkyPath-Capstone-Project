@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/images/icon-android.png",
         "backgroundColor": "#18213B"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.team33ratatouille.skypath"
     },
     "web": {
       "bundler": "metro",
