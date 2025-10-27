@@ -316,6 +316,10 @@ export default function DatabaseOptions() {
                 }}>
                 <Text style={styles.menuButtonText}>Reset Application</Text>
               </TouchableOpacity>
+              <Text style={styles.repopHiddenText}>
+                Reset Application will completely reset the database from scratch, fetch all satellite information, and act similarly to the first launch of the application.{"\n\n"}
+                <Text>*Settings will not be reset.</Text>
+              </Text>
 
       </View>
     </SafeAreaView>

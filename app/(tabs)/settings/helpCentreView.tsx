@@ -83,10 +83,6 @@ const faqs = [
     )
   },
   {
-    q: "What does Reset Application do?",
-    a: "Reset Application will completely reset the database from scratch, fetch all satellite information, and act similarly to the first launch of the application. \n*Settings will not be reset."
-  },
-  {
     q: "How do I interpret the Live Satellite Info and Pass Information sections?",
     a: "AOS: Acquisition of Signal, when the satellite appears above the horizon relative to an observer.\n\n" +
     "LOS: Loss of Signal, when the satellite goes below the horizon relative to an observer.\n\n" +
