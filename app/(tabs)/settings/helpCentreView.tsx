@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
-  ImageBackground,
   Linking,
   Modal,
   ScrollView,
@@ -21,7 +20,7 @@ const discoverItems = [
       "The homepage is the main screen of the app. It shows the next passes of the satellites you have favourited, so you can quickly see which ones will appear soon.\n\n" +
       "You will also find a favourites section, which lists all the satellites you have chosen to follow. This helps you check them easily without searching again.\n\n" +
       "Another part of the homepage is the saved passes section. These are passes you have decided to keep for later, so you can look back at them whenever you want. The homepage brings everything together to help you keep track of your satellites in one place.\n\n",
-    image: require("../../../assets/images/homepage-modal-bg.png"),
+    // image: require("../../../assets/images/homepage-modal-bg.png"),
   },
   {
     name: "info2",
@@ -30,7 +29,7 @@ const discoverItems = [
       "The catalogue is where you can browse and search for satellites. You can look up satellites by name or use filters to narrow your search and find specific ones faster.\n\n" +
       "When you find a satellite you are interested in, you can add it to your favourites. Once you do, it will appear on your homepage so you can easily follow its passes.\n\n" +
       "The catalogue is the best place to discover new satellites and build your own list of favourites to watch.\n\n",
-    image: require("../../../assets/images/catalogue-modal.png"),
+    // image: require("../../../assets/images/catalogue-modal.png"),
   },
   {
 
@@ -40,7 +39,7 @@ const discoverItems = [
       "The favourites page shows all the satellites you have marked as favourites. It works like a watchlist, helping you focus on the satellites that matter most to you.\n\n" +
       "Here, you can view, remove, or manage your favourite satellites whenever you want. This makes it easy to update your list and keep it organised.\n\n" +
       "The favourites section gives you quick access to the satellites you care about and helps you keep track of them in one simple view.",
-    image: require("../../../assets/images/favourites-modal.png"),
+    // image: require("../../../assets/images/favourites-modal.png"),
   },
 ];
 
@@ -146,7 +145,7 @@ export default function HelpCentreView() {
                   setModalVisible(true);
                 }}
               >
-                {item.image ? ( 
+                {/* {item.image ? ( 
                   <ImageBackground
                     source={item.image}
                     style={styles.imageBackground}
@@ -161,7 +160,10 @@ export default function HelpCentreView() {
                   <View style={styles.centeredTextContainer}>
                     <Text style={styles.discoverText}>{item.text}</Text>
                   </View>
-                )}  
+                )}   */}
+                <View style={styles.centeredTextContainer}>
+                  <Text style={styles.discoverText}>{item.text}</Text>
+                </View>
               </TouchableOpacity>
             ))}
           </ScrollView>
