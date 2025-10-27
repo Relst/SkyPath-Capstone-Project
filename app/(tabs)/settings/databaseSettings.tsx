@@ -318,7 +318,8 @@ export default function DatabaseOptions() {
               </TouchableOpacity>
               <Text style={styles.repopHiddenText}>
                 Reset Application will completely reset the database from scratch, fetch all satellite information, and act similarly to the first launch of the application.{"\n\n"}
-                <Text>*Settings will not be reset.</Text>
+                *Settings will not be reset.{"\n\n"}
+                NOTE: ONLY USE IF NECESSARY TO AVOID TIMEOUT/BAN FROM CELESTRAK API.
               </Text>
 
       </View>
