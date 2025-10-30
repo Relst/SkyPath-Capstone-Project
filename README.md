@@ -9,8 +9,13 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    ```bash
    npm install --legacy-peer-deps
    ```
+2. Create Migration (if needed)
 
-2. Start the app
+   ```bash
+   npx drizzle-kit generate
+   ```
+
+3. Start the app
 
    ```bash
    npx expo start
