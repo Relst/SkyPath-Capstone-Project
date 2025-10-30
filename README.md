@@ -1,4 +1,4 @@
-# <img src="assets/images/skypath-logo.png" width="60" alt="SkyPath Logo" align="center"> SkyPath
+# <img src="assets/images/skypath-logo.png" width="80" alt="SkyPath Logo" align="center"> SkyPath
 
 This is a cross-platform satellite tracking application created using [EXPO](https://expo.dev/)
 
