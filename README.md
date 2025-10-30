@@ -1,6 +1,6 @@
 # SkyPath
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This is a cross-platform satellite tracking application created using [EXPO](https://expo.dev/)
 
 ## How to run the app
 
@@ -27,6 +27,21 @@ In the output, you'll find options to open the app in a
 - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+
+## Techonlogies Used:
+- Drizzle ORM
+- SQLite
+- EXPO
+- TypeScript
+- JavaScript
+- Async Storage
+- [Satellite.js](https://github.com/shashwatak/satellite-js)
+- [TLE.js](https://github.com/davidcalhoun/tle.js/)
+
+## Acknowledgements:
+- [Satellite.js](https://github.com/shashwatak/satellite-js) : Used for SGP4 satellite propagation.
+- [CELESTRAK](https://celestrak.org/) : Source for all satellite data.
+- [TLE.js](https://github.com/davidcalhoun/tle.js/) : Used for displaying TLE data.
 
 ## Contributors - Team Ratatouille
 
