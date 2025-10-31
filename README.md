@@ -21,12 +21,12 @@ Skypath is designed to help researchers from the Rattenbury Research Group track
 
 ## Acknowledgements:
 - [Satellite.js](https://github.com/shashwatak/satellite-js) : Used for SGP4 satellite propagation.
-- [CELESTRAK](https://celestrak.org/) : Source for all satellite data.
+- [CelesTrak](https://celestrak.org/) : Source for all satellite data.
 - [TLE.js](https://github.com/davidcalhoun/tle.js/) : Used for displaying TLE data.
 - [React Native Select](https://github.com/azeezat/react-native-select) : Used to display platform agnostic dropdown menus.
 - [Taiaho Dashboard](https://dashboard.taiaho.nz/) : Used as a references for features to implement.
 - [N2YO](https://n2yo.com/) : Used to ensure the accuracy of our path calculations and referenced in our app.
-- Nicholas Rattenbury & Joe Ashby : The clients for this project. Consulted them regarding physics and satellite tracking preferences.
+- Nicholas Rattenbury & Joe Ashby : The clients for this project. They provided guidance regarding the physics of satellite tracking, and what features to implement in the app.
 
 ## How to run the app
 
