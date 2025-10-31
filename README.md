@@ -1,7 +1,7 @@
 # <img src="assets/images/skypath-logo.png" width="80" alt="SkyPath Logo" align="center"> SkyPath
 
 This is a cross-platform satellite tracking application created using [EXPO](https://expo.dev/).  
-Managed using [GitHub Projects](https://github.com/orgs/uoa-compsci399-s2-2025/projects/24/views/1) and Discord
+Managed using [GitHub Projects](https://github.com/orgs/uoa-compsci399-s2-2025/projects/24/views/1) and Discord.
 
 ## What our project is about
 Our project is a cross-platform satellite tracking mobile application created using [EXPO](https://expo.dev/).  
@@ -23,7 +23,10 @@ Skypath is designed to help researchers from the Rattenbury Research Group track
 - [Satellite.js](https://github.com/shashwatak/satellite-js) : Used for SGP4 satellite propagation.
 - [CELESTRAK](https://celestrak.org/) : Source for all satellite data.
 - [TLE.js](https://github.com/davidcalhoun/tle.js/) : Used for displaying TLE data.
-- [React Native Select](https://github.com/azeezat/react-native-select) : Used to display platform agnostic dropdown menus
+- [React Native Select](https://github.com/azeezat/react-native-select) : Used to display platform agnostic dropdown menus.
+- [Taiaho Dashboard](https://dashboard.taiaho.nz/) : Used as a references for features to implement.
+- [N2YO](https://n2yo.com/) : Used to ensure the accuracy of our path calculations and referenced in our app.
+- Nicholas Rattenbury & Joe Ashby : The clients for this project. Consulted them regarding physics and satellite tracking preferences.
 
 ## How to run the app
 
@@ -49,7 +52,7 @@ In the output, you'll find options to open the app in a
 - [Development build](https://docs.expo.dev/develop/development-builds/introduction/)
 - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo.
 
 ## Usage Examples
 Demonstration videos of our project can be found in this [Youtube playlist](https://www.youtube.com/playlist?list=PLx5wtOJ0uM7BYVotL0mG3JDsEBELLsZ0s)
