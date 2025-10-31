@@ -55,7 +55,8 @@ In the output, you'll find options to open the app in a
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo.
 
 ## Usage Examples
-Demonstration videos of our project can be found in this [Youtube playlist](https://www.youtube.com/playlist?list=PLx5wtOJ0uM7BYVotL0mG3JDsEBELLsZ0s)
+Demonstration videos of our project can be found in this [Youtube playlist](https://www.youtube.com/playlist?list=PLx5wtOJ0uM7BYVotL0mG3JDsEBELLsZ0s).
+Screenshots of the application are available in this [Google Drive folder](https://drive.google.com/drive/folders/1v2e5ZcrS5WJAPUu25rqlK7zI_dMVGmMh?usp=sharing).
 
 ## Future Plans
 - Weather-aware planning: integrate cloud cover/precipitation/wind and surface a simple “viewability” score.
