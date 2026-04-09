@@ -7,7 +7,7 @@ Managed using [GitHub Projects](https://github.com/orgs/uoa-compsci399-s2-2025/p
 Our project is a cross-platform satellite tracking mobile application created using [EXPO](https://expo.dev/).  
 Skypath is designed to help researchers from the Rattenbury Research Group track satellites in real time and learn about upcoming passes. Our goal for this project is to solve the mobile accessibility issues from their preexisting [Taiaho Dashboard](https://dashboard.taiaho.nz/) and create a better user experience when tracking satellites.
 
-## Techonlogies Used:
+## Technologies Used:
 - React Native (0.81.4)
 - Drizzle ORM (0.44.5)
 - Expo SQLite (16.0.8)
